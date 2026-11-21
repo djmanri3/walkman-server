@@ -1,0 +1,142 @@
+/* Sony Ericsson's early Android player: square sleeve and silver transport. */
+.ericsony-only { display: none; }
+body[data-theme="ericsony"] { --ericsony-silver: #aaa6a5; --ericsony-accent: #b4b4b4; }
+body[data-theme="ericsony"] header { background: transparent; }
+#view-playing[data-theme="ericsony"] {
+  --album-size: min(calc(76vw * var(--carousel-size)), 420px, max(120px, calc(100dvh - 360px)));
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
+  justify-items: center; align-content: safe center; gap: 18px;
+}
+#view-playing[data-theme="ericsony"].active { display: grid; }
+#view-playing[data-theme="ericsony"] .carousel-wrapper { grid-row: 1; min-width: 0; }
+#view-playing[data-theme="ericsony"] .carousel-container { height: var(--album-size); margin: 0; }
+#view-playing[data-theme="ericsony"] .art-card { border-radius: 0; box-shadow: 0 3px 4px #0009; }
+#view-playing[data-theme="ericsony"] .art-card:is(.prev,.next) { display: none; }
+#view-playing[data-theme="ericsony"] .track-header-wrapper { grid-row: 2; margin: 0; max-width: 560px; align-items: start; }
+#view-playing[data-theme="ericsony"] .track-info { display: flex; flex-direction: column; border: 0; padding: 0; text-shadow: 0 2px 2px #0009; }
+#view-playing[data-theme="ericsony"] .track-artist { order: -1; font-size: clamp(18px, 2.2vw, 32px); color: #eee; margin-bottom: 8px; }
+#view-playing[data-theme="ericsony"] .track-title { font-size: clamp(25px, 3vw, 44px); color: var(--ericsony-accent); font-weight: 400; }
+#view-playing[data-theme="ericsony"] .top-btns .queue-btn-top { border: 0; background: none; box-shadow: none; backdrop-filter: none; color: #aaa; }
+#view-playing[data-theme="ericsony"] .top-btns .queue-btn-top[aria-controls] { display: none; }
+#view-playing[data-theme="ericsony"] .controls-wrapper {
+  grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%; max-width: 560px; min-width: 0; gap: 12px; align-items: center;
+}
+#view-playing[data-theme="ericsony"] .controls { grid-column: 1 / -1; grid-row: 1; justify-content: center; gap: clamp(24px, 4vw, 48px); margin: 0; }
+#view-playing[data-theme="ericsony"] .control-btn {
+  width: clamp(56px, 6vw, 90px); height: clamp(56px, 6vw, 90px); flex-shrink: 0;
+  border: 6px solid var(--ericsony-silver); background: linear-gradient(145deg, #ffffff05, #00000014);
+  opacity: .78;
+  box-shadow: inset 0 1px 2px #fff9, 0 2px 3px #000b, 0 -1px 1px #fffb;
+  color: var(--ericsony-silver); border-radius: 50%;
+}
+#view-playing[data-theme="ericsony"] .control-btn.play { width: clamp(84px, 9.5vw, 140px); height: clamp(84px, 9.5vw, 140px); border-width: 9px; }
+#view-playing[data-theme="ericsony"] .control-btn span { font-size: clamp(36px, 4.5vw, 60px); color: inherit; text-shadow: 0 1px 1px #fff9, 0 3px 2px #000; }
+#view-playing[data-theme="ericsony"] .control-btn.play span { font-size: clamp(54px, 6.5vw, 90px); }
+#view-playing[data-theme="ericsony"] .progress-container { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0; font-size: 18px; color: #eee; }
+#view-playing[data-theme="ericsony"] #time-current { grid-row: 1; grid-column: 1; }
+#view-playing[data-theme="ericsony"] #time-total { grid-row: 1; grid-column: 2; text-align: right; }
+#view-playing[data-theme="ericsony"] #progress-bar {
+  /* Three engraved grips over a translucent, bevelled silver disc. */
+  --ericsony-knob-face:
+    linear-gradient(90deg, #ffffff08, #d7d7d755, #00000014) calc(50% - 5px) 50% / 2px 12px no-repeat,
+    linear-gradient(90deg, #ffffff08, #dedede66, #00000014) 50% 50% / 2px 17px no-repeat,
+    linear-gradient(90deg, #ffffff08, #d7d7d755, #00000014) calc(50% + 5px) 50% / 2px 12px no-repeat,
+    linear-gradient(180deg, #616161da 0%, #515151cc 49%, #666666cc 52%, #a0a0a0e6 100%);
+  --ericsony-knob-shadow: inset 0 1px 2px #ffffff88, inset 0 -1px 2px #ffffff33, 0 2px 3px #000000aa;
+  --ericsony-track-face:
+    linear-gradient(var(--ericsony-accent), color-mix(in srgb, var(--ericsony-accent) 30%, #181818))
+      left center / calc(13px + (100% - 26px) * var(--played-fraction, 0)) 100% no-repeat,
+    linear-gradient(180deg, #90909066 0%, #48484888 25%, #171717aa 55%, #62626266 100%);
+  grid-row: 2; grid-column: 1 / -1; min-width: 0; width: 100%; height: 32px; background: transparent;
+}
+#view-playing[data-theme="ericsony"] #progress-bar::-webkit-slider-runnable-track {
+  height: 6px; border: 1px solid #88888866; border-radius: 0;
+  background: var(--ericsony-track-face);
+  box-shadow: inset 0 1px 1px #ffffff22, inset 0 -1px 1px #00000099, 0 1px 1px #00000088;
+}
+#view-playing[data-theme="ericsony"] #progress-bar::-moz-range-track {
+  height: 6px; border: 1px solid #88888866; border-radius: 0;
+  background: var(--ericsony-track-face);
+  box-shadow: inset 0 1px 1px #ffffff22, inset 0 -1px 1px #00000099, 0 1px 1px #00000088;
+}
+#view-playing[data-theme="ericsony"] #progress-bar::-webkit-slider-thumb {
+  width: 26px; height: 26px; margin-top: -11px; border: 1px solid #b6b6b699;
+  background: var(--ericsony-knob-face); border-radius: 50%; box-shadow: var(--ericsony-knob-shadow);
+}
+#view-playing[data-theme="ericsony"] #progress-bar::-moz-range-thumb {
+  width: 26px; height: 26px; border: 1px solid #b6b6b699;
+  background: var(--ericsony-knob-face); border-radius: 50%; box-shadow: var(--ericsony-knob-shadow);
+}
+#view-playing[data-theme="ericsony"] .ericsony-shortcuts { display: flex; grid-column: 1 / -1; grid-row: 3; justify-content: space-between; pointer-events: none; }
+#view-playing[data-theme="ericsony"] .ericsony-shortcuts button { pointer-events: auto; border: 0; background: none; color: var(--ericsony-silver); cursor: pointer; width: 48px; height: 48px; }
+#view-playing[data-theme="ericsony"] .ericsony-shortcuts span { font-size: 44px; text-shadow: 0 1px 1px #fff9, 0 3px 2px #000; }
+#view-playing[data-theme="ericsony"] .extra-controls-right { position: static; grid-row: 3; grid-column: 1 / -1; justify-self: center; gap: 16px; margin-right: 40px; }
+#view-playing[data-theme="ericsony"] .mode-btn { color: #aaa; }
+#view-playing[data-theme="ericsony"] .mode-btn.active { color: var(--ericsony-accent); }
+#view-playing[data-theme="ericsony"] .volume-container { grid-row: 3; grid-column: 1 / -1; justify-self: center; margin: 0 0 0 100px; width: 28px; position: relative; color: #aaa; }
+#view-playing[data-theme="ericsony"] .volume-bar { position: absolute; bottom: 30px; right: 0; width: 110px; visibility: hidden; opacity: 0; }
+#view-playing[data-theme="ericsony"] .volume-container:is(:hover,:focus-within) .volume-bar { visibility: visible; opacity: 1; }
+/* The portrait player places transport across the sleeve's lower edge. */
+@media (max-aspect-ratio: 6/5) {
+  #view-playing[data-theme="ericsony"] {
+    --album-size: min(calc(82vw * var(--carousel-size)), 500px, max(120px, calc(100dvh - 280px)));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    align-content: stretch; align-items: center;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 14px;
+  }
+  #view-playing[data-theme="ericsony"] .track-header-wrapper {
+    grid-column: 1; grid-row: 1; align-self: start; max-width: none;
+  }
+  #view-playing[data-theme="ericsony"] .track-artist { font-size: clamp(17px, 4.6vw, 26px); margin-bottom: 6px; }
+  #view-playing[data-theme="ericsony"] .track-title { font-size: clamp(24px, 6vw, 36px); }
+  #view-playing[data-theme="ericsony"] .carousel-wrapper {
+    grid-column: 1; grid-row: 2; transform: translateY(-5dvh);
+  }
+  #view-playing[data-theme="ericsony"] .controls-wrapper { display: contents; }
+  #view-playing[data-theme="ericsony"] .controls {
+    grid-column: 1; grid-row: 2; align-self: center; justify-self: center;
+    transform: translateY(calc(var(--album-size) / 2 - 5dvh));
+    position: relative; z-index: 6; gap: min(7vw, 32px); width: auto;
+  }
+  #view-playing[data-theme="ericsony"] .control-btn { width: min(15vw, 64px); height: min(15vw, 64px); border-width: 5px; }
+  #view-playing[data-theme="ericsony"] .control-btn.play { width: min(23vw, 96px); height: min(23vw, 96px); border-width: 7px; }
+  #view-playing[data-theme="ericsony"] .progress-container {
+    grid-column: 1; grid-row: 3; width: 100%; padding: 0 6px;
+  }
+  #view-playing[data-theme="ericsony"] #time-current { grid-column: 2; text-align: right; }
+  #view-playing[data-theme="ericsony"] #time-total { display: none; }
+  #view-playing[data-theme="ericsony"] .ericsony-shortcuts { grid-column: 1; grid-row: 4; width: 100%; }
+  #view-playing[data-theme="ericsony"] :is(.extra-controls-right,.volume-container) { display: none; }
+}
+@media (min-aspect-ratio: 6/5) {
+  #view-playing[data-theme="ericsony"] {
+    --album-size: min(calc(38vw * var(--carousel-size)), calc(100dvh - 115px), 720px);
+    grid-template-columns: var(--album-size) minmax(0, 1fr); grid-template-rows: minmax(60px, 1fr) auto;
+    align-content: stretch; align-items: start; gap: 14px 28px; padding: 20px 28px;
+  }
+  #view-playing[data-theme="ericsony"] .carousel-wrapper { grid-column: 1; grid-row: 1 / 3; align-self: center; }
+  #view-playing[data-theme="ericsony"] .track-header-wrapper { grid-column: 2; grid-row: 1; max-width: none; padding-top: 10px; }
+  #view-playing[data-theme="ericsony"] .controls-wrapper { grid-column: 2; grid-row: 2; max-width: none; align-self: end; gap: 10px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #view-playing[data-theme="ericsony"] { --album-size: min(calc(36vw * var(--carousel-size)), calc(100dvh - 85px)); padding: 10px 18px; gap: 8px 22px; }
+  #view-playing[data-theme="ericsony"] .control-btn { width: 52px; height: 52px; border-width: 4px; }
+  #view-playing[data-theme="ericsony"] .control-btn.play { width: 76px; height: 76px; border-width: 6px; }
+  #view-playing[data-theme="ericsony"] .controls-wrapper { gap: 4px; }
+  #view-playing[data-theme="ericsony"] .track-artist { margin-bottom: 4px; }
+}
+
+#view-playing[data-theme="ericsony"] .control-btn:not(.play) span { display: none; }
+#view-playing[data-theme="ericsony"] .control-btn:not(.play)::after {
+  content: ''; width: 60%; height: 60%;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23aaa6a5' stroke='%23c5c2c1' stroke-width='.7' d='M5 10h4v28H5zm5 14 16-13v26zm16 0 16-13v26z'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 2px 1px #000);
+}
+#view-playing[data-theme="ericsony"] .control-btn:last-child::after { transform: scaleX(-1); }
+#view-playing[data-theme="ericsony"] .ericsony-shortcuts button:first-child { position: relative; }
+#view-playing[data-theme="ericsony"] .ericsony-shortcuts button:first-child::after {
+  content: '♪'; position: absolute; left: 17px; top: 12px; font: bold 25px Georgia, serif; color: #342823; text-shadow: 0 1px 1px #ddd;
+}
