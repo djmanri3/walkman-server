@@ -1,0 +1,16 @@
+/* Optional artwork on Music's Home and library, sharing Playing's background. */
+body[data-theme="music"].music-home-artwork:not(.music-library-open) #view-music,
+body[data-theme="music"].music-library-artwork.music-library-open #view-music {
+  background: transparent;
+}
+body[data-theme="music"].music-home-artwork .music-library-card {
+  background: rgba(30,30,30,.45);
+}
+body[data-theme="music"].music-library-artwork.music-library-open :is(header,#music-library-tabs,#music-favorite-tabs,#music-detail-header,#list-sortbar) {
+  background: rgba(25,35,37,.45);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  backdrop-filter: blur(24px) saturate(130%);
+}
+body[data-theme="music"] :is(#music-background-settings, #music-playing-accent-settings) { display: block; }
+body[data-theme="music"] :is(#music-background-btn, #music-playing-accent-btn) { width: 100%; box-sizing: border-box; }
+.music-playing-accent-hint { margin: 10px 0 0; color: #bbb; font-size: 12px; line-height: 1.5; }

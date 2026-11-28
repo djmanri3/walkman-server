@@ -1,0 +1,8 @@
+/* Center desktop navigation independently of the side controls. */
+@media (min-width: 769px) {
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "logo tabs actions";
+  }
+}

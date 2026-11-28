@@ -1,0 +1,30 @@
+.folder-row { width: 100%; border: 0; color: inherit; text-align: left; font: inherit; }
+.folder-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 50px; width: 50px; height: 50px; font-size: 34px; color: var(--accent-color); }
+body[data-theme="music"] #items-container .folder-icon { flex-basis: 64px; width: 64px; height: 64px; }
+#music-navigation .music-nav-folders { color: #eab44c; }
+.folder-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px; }
+.folder-breadcrumb button { border: 0; border-radius: 4px; padding: 10px; background: #ffffff14; color: inherit; font: inherit; cursor: pointer; }
+
+/* Folder navigation follows the same thumbnail and row treatments as each library. */
+body:is([data-theme="modern"], [data-theme="classic"]) .folder-row:not(.list-item-shuffle) .folder-icon {
+  border-radius: 3px; background: rgba(255,255,255,.08); font-size: 30px;
+}
+body[data-theme="z1"] .folder-row:not(.list-item-shuffle) .folder-icon {
+  flex-basis: 60px; width: 60px; height: 60px; color: #c4d0d0; font-size: 40px;
+}
+body:is([data-theme="modern"], [data-theme="classic"], [data-theme="z1"]) .folder-breadcrumb {
+  gap: 0; padding: 0 0 12px; color: #aaa;
+}
+body:is([data-theme="modern"], [data-theme="classic"], [data-theme="z1"]) .folder-breadcrumb:has(> :only-child) { display: none; }
+body:is([data-theme="modern"], [data-theme="classic"], [data-theme="z1"]) .folder-breadcrumb button {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 0;
+  max-width: 100%; padding: 6px 8px; background: transparent;
+  font-size: 14px; overflow-wrap: anywhere; text-align: left;
+}
+body:is([data-theme="modern"], [data-theme="classic"], [data-theme="z1"]) .folder-breadcrumb button + button::before {
+  content: 'chevron_right'; font-family: 'Material Icons'; font-size: 20px; margin-right: 8px; color: #aaa;
+}
+body:is([data-theme="modern"], [data-theme="classic"], [data-theme="z1"]) .folder-breadcrumb button[aria-current="page"] { color: #fff; }
+body:is([data-theme="modern"], [data-theme="classic"]) .folder-breadcrumb button:hover { color: var(--accent-color); }
+body[data-theme="z1"] .folder-breadcrumb button { border-radius: 0; font-size: 18px; font-weight: 300; }
+body[data-theme="z1"] .folder-breadcrumb button:hover { background: #ffffff0d; color: white; }

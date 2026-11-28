@@ -1,0 +1,14 @@
+/* Beat glow is a separate opacity layer: the artwork palette stays stable. */
+body:is([data-theme="ericsony"], [data-theme="walkmanhires"]) #bg-container::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 45% 42%, rgb(var(--walkman-beat-color, 180 180 180) / .85) 0%, rgb(var(--walkman-beat-color, 180 180 180) / .4) 30%, transparent 78%);
+  opacity: var(--walkman-beat-level, 0); will-change: opacity;
+}
+body[data-theme="walkmanhires"]:not(.walkman-hires-playing) #bg-container::before,
+body[data-theme="walkmanhires"].walkman-hires-library-open #bg-container::before { opacity: 0; }
+body[data-theme="walkmanhires"] #z1-mini-player::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 15% 50%, rgb(var(--walkman-beat-color, 180 180 180) / .8), transparent 85%);
+  opacity: 0; will-change: opacity;
+}
+body[data-theme="walkmanhires"].walkman-hires-playing #z1-mini-player::after { opacity: var(--walkman-beat-level, 0); }

@@ -38,7 +38,8 @@ async function dispatch(url,{headers={},method='GET',navigate=false,cacheMode='d
  for(const header of ['Authorization','X-Emby-Token','X-Emby-Authorization','X-Plex-Token'])assert.equal(await dispatch('js/ui.js',{headers:{[header]:'fake'}}),null);
  assert.equal(await dispatch('js/ui.js',{method:'POST'}),null);
  assert.equal(await dispatch('js/ui.js',{cacheMode:'no-store'}),null);
- for(const url of ['js/ui.js','css/styles.css','config.js','vendor/sony-visualizer/visualizer.wasm?v=gate-rectangles-3','vendor/sony-visualizer/visualizer.data?v=gate-rectangles-3','icons/Walkman.png','images/default-album-cover.png','images/z1/artists-variant.png','images/z1/songs-variant.png','images/z1/albums-variant.png','images/z1/playlists-variant.png','images/z1/favorites-variant.png','images/music-previews/songs.png','images/music-previews/albums.png','images/music-previews/artists.png','images/music-previews/playlists.png','images/music-previews/favorites.png']){
+ const themeStyles=vm.runInContext('SHELL_ASSETS.filter(asset => asset.endsWith(".css"))',context);
+ for(const url of ['js/ui.js',...themeStyles,'config.js','vendor/sony-visualizer/visualizer.wasm?v=gate-rectangles-3','vendor/sony-visualizer/visualizer.data?v=gate-rectangles-3','icons/Walkman.png','images/default-album-cover.png','images/z1/artists-variant.png','images/z1/songs-variant.png','images/z1/albums-variant.png','images/z1/playlists-variant.png','images/z1/favorites-variant.png','images/music-previews/songs.png','images/music-previews/albums.png','images/music-previews/artists.png','images/music-previews/playlists.png','images/music-previews/favorites.png']){
   assert.equal(await (await dispatch(url)).text(),'network');
   offline=true;assert.equal(await (await dispatch(url)).text(),'network','Static asset missing offline');offline=false;
  }
