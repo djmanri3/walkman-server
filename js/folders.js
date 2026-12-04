@@ -222,7 +222,7 @@ function renderFolderView(node) {
   tracks.forEach((track, index) => {
     const row = document.createElement('div');
     row.className = 'list-item';
-    renderMediaRow(row, getEmbyImageUrl(track), track.Name, (track.Artists || []).join(', '), isHiResAudio(track));
+    renderMediaRow(row, getEmbyImageUrl(track, 64), track.Name, (track.Artists || []).join(', '), isHiResAudio(track));
     decorateMusicMediaRow(row, track, index, true);
     row.onclick = () => {
       playlist = [...tracks];

@@ -465,7 +465,7 @@
       document.getElementById('z1-mini-title').textContent = track.Name || '';
       document.getElementById('z1-mini-artist').textContent = (track.Artists || []).join(', ') || track.AlbumArtist || '';
       const img = document.getElementById('z1-mini-cover');
-      const url = getEmbyImageUrl(track);
+      const url = getEmbyImageUrl(track, 64);
       if (img.getAttribute('src') !== url) setCardImg(img, url);
       document.getElementById('z1-mini-play-icon').textContent = audio.paused ? 'play_arrow' : 'pause';
     }
@@ -600,7 +600,7 @@
           items.forEach(item => {
             const div = document.createElement('div');
             div.className = 'list-item';
-            const imgUrl = getEmbyImageUrl(item);
+            const imgUrl = getEmbyImageUrl(item, 64);
             
             renderMediaRow(div, imgUrl, item.Name, `${item.Type} • ${item.AlbumArtist || item.Artists ? (item.Artists || []).join(', ') : ''}`);
             const imgEl = div.querySelector('img');
@@ -1077,7 +1077,7 @@
       items.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        const imgUrl = getEmbyImageUrl(item);
+        const imgUrl = getEmbyImageUrl(item, listArtworkSize(item));
         
         renderMediaRow(div, imgUrl, item.Name, item.AlbumArtist || (item.Artists ? item.Artists.join(', ') : catLabel), item._hasHiRes || isHiResAudio(item));
         decorateMusicMediaRow(div, item, index);
@@ -1176,7 +1176,7 @@
       items.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        const imgUrl = getEmbyImageUrl(item);
+        const imgUrl = getEmbyImageUrl(item, listArtworkSize(item));
 
         renderMediaRow(div, imgUrl, item.Name, item.AlbumArtist || (item.Artists ? item.Artists.join(', ') : (item.Album || '')), item._hasHiRes || isHiResAudio(item));
         decorateMusicMediaRow(div, item, index);
@@ -1274,7 +1274,7 @@
       tracks.forEach((track, index) => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        const imgUrl = getEmbyImageUrl(track);
+        const imgUrl = getEmbyImageUrl(track, 64);
 
         renderMediaRow(div, imgUrl, track.Name, track.Artists ? track.Artists.join(', ') : t('unknown'), isHiResAudio(track));
         decorateMusicMediaRow(div, track, index, true);

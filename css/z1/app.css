@@ -44,12 +44,12 @@ body[data-theme="z1"] .grid-card::before { background: linear-gradient(transpare
 body[data-theme="z1"] .grid-card-content { padding: 8px; }
 body[data-theme="z1"] .grid-card-title { font-size: clamp(16px, 1.5vw, 22px); font-weight: 300; }
 body[data-theme="z1"] #home-grid .grid-card-sub { display: none; }
-body[data-theme="z1"] [data-category="artists"] { background-image: url('../../images/z1/artists-variant.png') !important; order: -3; }
-body[data-theme="z1"] [data-category="songs"] { background-image: url('../../images/z1/songs-variant.png') !important; order: -2; }
-body[data-theme="z1"] [data-category="albums"] { background-image: url('../../images/z1/albums-variant.png') !important; order: -1; }
-body[data-theme="z1"] [data-category="playlists"] { background-image: url('../../images/z1/playlists-variant.png') !important; }
-body[data-theme="z1"] [data-category="favorites"] { background-image: url('../../images/z1/favorites-variant.png') !important; }
-body[data-theme="z1"] [data-category="folders"] { background-image: url('../../images/music-previews/folders.png') !important; }
+body[data-theme="z1"] [data-category="artists"] { background-image: image-set(url('../../images/z1/artists-variant-small.webp') 1x, url('../../images/z1/artists-variant.webp') 2x) !important; order: -3; }
+body[data-theme="z1"] [data-category="songs"] { background-image: image-set(url('../../images/z1/songs-variant-small.webp') 1x, url('../../images/z1/songs-variant.webp') 2x) !important; order: -2; }
+body[data-theme="z1"] [data-category="albums"] { background-image: image-set(url('../../images/z1/albums-variant-small.webp') 1x, url('../../images/z1/albums-variant.webp') 2x) !important; order: -1; }
+body[data-theme="z1"] [data-category="playlists"] { background-image: image-set(url('../../images/z1/playlists-variant-small.webp') 1x, url('../../images/z1/playlists-variant.webp') 2x) !important; }
+body[data-theme="z1"] [data-category="favorites"] { background-image: image-set(url('../../images/z1/favorites-variant-small.webp') 1x, url('../../images/z1/favorites-variant.webp') 2x) !important; }
+body[data-theme="z1"] [data-category="folders"] { background-image: image-set(url('../../images/music-previews/folders-small.webp') 1x, url('../../images/music-previews/folders.webp') 2x) !important; }
 
 body[data-theme="z1"] [data-category="favorites"]::after { content: '♥'; position: absolute; inset: 15% 0 auto; text-align: center; font-size: 48px; color: white; text-shadow: 0 1px 5px #000; }
 body[data-theme="z1"] #fav-view { grid-column: 1 / -1; }

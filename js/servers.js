@@ -653,34 +653,25 @@ let audioQuality = null;
       };
     }
 
-    function getImageUrl(item) {
-      if (embyConfig.serverType === 'local' || item.IsLocal) return item.coverUrl || defaultPlaceholder;
-      if (embyConfig.serverType === 'plex') return getPlexImageUrl(item);
-      return getEmbyImageUrl(item);
+    function getImageUrl(item, displaySize = 0) {
+      return getEmbyImageUrl(item, displaySize);
     }
 
-    function getPlexImageUrl(item) {
-      if (!item) return defaultPlaceholder;
+    function getPlexImageUrl(item, displaySize = 0) {
+      const size = artworkPixelSize(displaySize);
+      const fallback = size ? thumbnailPlaceholder : defaultPlaceholder;
+      if (!item) return fallback;
       const host = embyConfig.host;
       const token = embyConfig.token;
-
-      if (item.Type === 'MusicArtist') {
-        const thumb = item._plexThumb || item._plexGrandparentThumb;
-        if (thumb) return `${host}${thumb}?X-Plex-Token=${token}`;
-        return defaultPlaceholder;
-      }
-
-      if (item.Type === 'Audio') {
-        const trackThumb = item._plexThumb;
-        if (trackThumb) return `${host}${trackThumb}?X-Plex-Token=${token}`;
-        const albumThumb = item._plexParentThumb || item._plexGrandparentThumb;
-        if (albumThumb) return `${host}${albumThumb}?X-Plex-Token=${token}`;
-        return defaultPlaceholder;
-      }
-
-      const thumb = item._plexThumb || item._plexGrandparentThumb;
-      if (thumb) return `${host}${thumb}?X-Plex-Token=${token}`;
-      return defaultPlaceholder;
+      const thumb = item.Type === 'Audio'
+        ? item._plexThumb || item._plexParentThumb || item._plexGrandparentThumb
+        : item._plexThumb || item._plexGrandparentThumb;
+      if (!thumb) return fallback;
+      const source = `${thumb}${thumb.includes('?') ? '&' : '?'}X-Plex-Token=${encodeURIComponent(token)}`;
+      if (!size) return host + source;
+      const query = new URLSearchParams({ url: source, width: String(size), height: String(size),
+        minSize: '0', upscale: '0', format: 'png', 'X-Plex-Token': token });
+      return `${host}/photo/:/transcode?${query}`;
     }
 
 
@@ -817,30 +808,18 @@ let audioQuality = null;
       document.getElementById('emby-modal').style.display = 'none';
     }
 
-    function getEmbyImageUrl(item) {
-      if (!item) return defaultPlaceholder;
-      if (embyConfig.serverType === 'local' || item.IsLocal) {
-        return item.coverUrl || defaultPlaceholder;
-      }
-      if (embyConfig.serverType === 'plex') return getPlexImageUrl(item);
-
-      const host = embyConfig.host;
-      const token = embyConfig.token;
-
-      // Canciones: si no tienen imagen propia, usar la del álbum que las contiene
-      if (item.Type === 'Audio' && !item.ImageTags?.Primary && !item.PrimaryImageTag && item.AlbumId) {
-        return `${host}/Items/${item.AlbumId}/Images/Primary?api_key=${token}`;
-      }
-
-      // Álbumes de música (Emby/Jellyfin): el Id listado a veces reporta imagen
-      // pero 404 al pedirla; solo es fiable el AlbumId real de sus canciones.
-      if (item.Type === 'MusicAlbum') {
-        if (item.AlbumId && item.AlbumId !== item.Id) {
-          return `${host}/Items/${item.AlbumId}/Images/Primary?api_key=${token}`;
-        }
-      }
-
-      return `${host}/Items/${item.Id}/Images/Primary?api_key=${token}`;
+    function getEmbyImageUrl(item, displaySize = 0) {
+      const size = artworkPixelSize(displaySize);
+      const fallback = size ? thumbnailPlaceholder : defaultPlaceholder;
+      if (!item) return fallback;
+      if (embyConfig.serverType === 'local' || item.IsLocal) return item.coverUrl || fallback;
+      if (embyConfig.serverType === 'plex') return getPlexImageUrl(item, displaySize);
+      let id = item.Id;
+      // Preserve the song/physical-album workaround for missing album artwork.
+      if ((item.Type === 'Audio' && !item.ImageTags?.Primary && !item.PrimaryImageTag && item.AlbumId)
+        || (item.Type === 'MusicAlbum' && item.AlbumId && item.AlbumId !== item.Id)) id = item.AlbumId;
+      const original = `${embyConfig.host}/Items/${id}/Images/Primary?api_key=${encodeURIComponent(embyConfig.token)}`;
+      return size ? `${original}&maxWidth=${size}&maxHeight=${size}&quality=100` : original;
     }
 
     // BÚSQUEDA EN EMBY EN TIEMPO REAL

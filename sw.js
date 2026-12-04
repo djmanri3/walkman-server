@@ -1,4 +1,4 @@
-const CACHE_NAME = 'walkman-v109';
+const CACHE_NAME = 'walkman-v110';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -45,20 +45,20 @@ const SHELL_ASSETS = [
   './version.json',
   './manifest.json',
   './icons/Walkman.png',
-  './images/default-album-cover.png',
-  './images/z1/artists-variant.png',
-  './images/z1/songs-variant.png',
-  './images/z1/albums-variant.png',
-  './images/z1/playlists-variant.png',
-  './images/z1/favorites-variant.png',
-  './images/music-previews/folders.png',
-  './images/music-previews/songs.png',
-  './images/music-previews/albums.png',
-  './images/music-previews/artists.png',
-  './images/music-previews/playlists.png',
-  './images/music-previews/favorites.png',
+  './images/default-album-cover.webp',
+  './images/default-album-cover-small.webp',
   'https://unpkg.com/colorthief@3/dist/umd/color-thief.global.js',
   'https://fonts.googleapis.com/icon?family=Material+Icons'
+];
+
+// Theme artwork is fetched only when its CSS is used. Cache it after first
+// use, so switching back to a visited theme also works offline.
+const ON_DEMAND_IMAGES = [
+  './images/default-album-cover.png',
+  ...['artists', 'songs', 'albums', 'playlists', 'favorites'].flatMap(name =>
+    ['.png', '.webp', '-small.webp'].map(extension => `./images/z1/${name}-variant${extension}`)),
+  ...['folders', 'songs', 'albums', 'artists', 'playlists', 'favorites'].flatMap(name =>
+    ['.png', '.webp', '-small.webp'].map(extension => `./images/music-previews/${name}${extension}`))
 ];
 
 const CACHE_OPEN_PROMISE = caches.open(CACHE_NAME);
@@ -67,9 +67,10 @@ const CACHE_OPEN_PROMISE = caches.open(CACHE_NAME);
 // always go straight to the network, regardless of the server's URL layout.
 const APP_BASE = new URL(self.registration.scope);
 const INDEX_URL = new URL('./index.html', APP_BASE).href;
-const APP_PATHS = new Set(SHELL_ASSETS.map(path => new URL(path, APP_BASE))
+const APP_PATHS = new Set([...SHELL_ASSETS, ...ON_DEMAND_IMAGES].map(path => new URL(path, APP_BASE))
   .filter(url => url.origin === APP_BASE.origin).map(url => url.pathname));
 APP_PATHS.add(new URL('./config.js', APP_BASE).pathname);
+const APP_IMAGE_PATHS = new Set([...APP_PATHS].filter(path => /\.(?:png|webp)$/i.test(path)));
 const PUBLIC_EXTERNAL_URLS = new Set(SHELL_ASSETS.map(path => new URL(path, APP_BASE))
   .filter(url => url.origin !== APP_BASE.origin).map(url => url.href));
 PUBLIC_EXTERNAL_URLS.add('https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js');
@@ -136,6 +137,11 @@ self.addEventListener('fetch', event => {
   }
 
   if (isAppAsset(url)) {
+    if (APP_IMAGE_PATHS.has(url.pathname)) {
+      event.respondWith(caches.match(request).then(cached => cached || fetch(request)
+        .then(response => saveResponse(event, request, response))));
+      return;
+    }
     event.respondWith(fetch(request, {cache: 'no-cache'})
       .then(response => saveResponse(event, request, response))
       .catch(() => caches.match(request).then(cached => cached || Response.error())));

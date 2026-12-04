@@ -244,8 +244,7 @@ function initWalkmanHiResMiniSwipe() {
     page.className = 'walkman-hires-mini-page';
     const image = document.createElement('img');
     image.alt = ''; image.draggable = false;
-    image.onerror = () => { image.onerror = null; image.src = defaultPlaceholder; };
-    image.src = item ? getEmbyImageUrl(item) : defaultPlaceholder;
+    setArtworkImage(image, getEmbyImageUrl(item, 64));
     const copy = document.createElement('span'); copy.className = 'walkman-hires-mini-page-copy';
     const title = document.createElement('span'); title.textContent = item?.Name || '';
     const artist = document.createElement('span'); artist.textContent = (item?.Artists || []).join(', ') || item?.AlbumArtist || '';
