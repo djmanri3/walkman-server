@@ -249,6 +249,14 @@
       </div>
     </div>
 
+    <div class="settings-group modern-only" id="modern-cover-settings">
+      <label class="modern-cover-count-row" for="modern-cover-count">
+        <span data-i18n="modernCoverCount">Carátulas visibles · Modern</span>
+        <input id="modern-cover-count" type="number" min="3" max="3" step="2" value="3" onchange="setModernCoverCount(this.value)" aria-describedby="modern-cover-count-hint">
+      </label>
+      <p id="modern-cover-count-hint" data-i18n="modernCoverCountHint">3, 5, 7… El máximo se adapta a la pantalla y al tamaño de las carátulas. Se muestran las disponibles en la cola.</p>
+    </div>
+
     <div class="settings-group walkman-hires-only" id="walkman-hires-cassette-settings">
       <button class="settings-btn" id="walkman-hires-cassette-toggle" type="button" onclick="setWalkmanHiResCassetteEnabled(!isWalkmanHiResCassetteEnabled())" aria-pressed="false" aria-describedby="walkman-hires-cassette-hint">
         <span class="material-icons" aria-hidden="true">settings_input_component</span>

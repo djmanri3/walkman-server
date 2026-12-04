@@ -353,6 +353,84 @@
 
     function initPlayingTheme() {
       applyPlayingTheme(loadLS('walkman_playing_theme'));
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      const observer = new ResizeObserver(() => updateModernCovers());
+      observer.observe(carousel);
+      observer.observe(document.getElementById('card-current'));
+      window.addEventListener('resize', updateModernCovers);
+    }
+
+    function modernCoverLayout() {
+      const view = document.getElementById('view-playing');
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      // Settings also open from the library, while the player is hidden.
+      // Measure it synchronously without changing the selected tab.
+      const display = view.style.display;
+      if (!view.getClientRects().length) view.style.display = 'flex';
+      const size = document.getElementById('card-current').offsetWidth;
+      const available = carousel.clientWidth;
+      view.style.display = display;
+      // Include each sleeve's reduced width when finding the outermost slot.
+      // Keep the original three on narrow screens where the sides peek out.
+      let slots = 1;
+      while (size > 0 && ((slots + 1) * .58 + modernCoverScale(slots + 1) / 2) * size <= available / 2) slots++;
+      const max = 1 + slots * 2;
+      const preferred = Math.max(3, 1 + 2 * Math.floor((Number(loadLS('walkman_modern_cover_count')) || 3) / 2));
+      const count = Math.min(max, preferred);
+      return { max, count, first: -Math.floor((count - 1) / 2), last: Math.ceil((count - 1) / 2) };
+    }
+
+    function modernCoverScale(distance) {
+      return Math.pow(.82, distance);
+    }
+
+    function setModernCoverCount(value) {
+      const count = Math.min(modernCoverLayout().max, Math.max(3, 1 + 2 * Math.floor((Number(value) || 3) / 2)));
+      saveLS('walkman_modern_cover_count', String(count));
+      document.querySelector('#view-playing .carousel-container').cancelAlbumSwipe?.();
+      updateModernCovers();
+    }
+
+    function updateModernCovers() {
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      if (document.getElementById('view-playing').dataset.theme !== 'modern') {
+        carousel.querySelectorAll('.modern-extra').forEach(card => card.remove());
+        return;
+      }
+      const { max, count, first, last } = modernCoverLayout();
+      const input = document.getElementById('modern-cover-count');
+      input.max = max;
+      input.value = count;
+      const wanted = new Set();
+      for (let slot = first; slot <= last; slot++) {
+        if (Math.abs(slot) < 2) continue;
+        const index = currentTrackIndex + slot, track = playlist[index];
+        if (!track) continue;
+        wanted.add(String(slot));
+        let card = carousel.querySelector(`[data-modern-slot="${slot}"]`);
+        if (!card) {
+          card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'art-card modern-extra';
+          card.dataset.modernSlot = slot;
+          card.style.setProperty('--modern-slot', slot);
+          card.style.setProperty('--modern-scale', modernCoverScale(Math.abs(slot)));
+          const img = document.createElement('img');
+          img.draggable = false;
+          img.alt = '';
+          card.appendChild(img);
+          card.addEventListener('click', () => playTrack(currentTrackIndex + slot));
+          const nearer = [...carousel.querySelectorAll('.modern-extra')]
+            .find(other => Math.abs(Number(other.dataset.modernSlot)) < Math.abs(slot));
+          carousel.insertBefore(card, nearer || null);
+        }
+        card.setAttribute('aria-label', track.Name || track.Album || '');
+        const img = card.querySelector('img'), url = getEmbyImageUrl(track);
+        if (img.getAttribute('src') !== url) setCardImg(img, url);
+      }
+      carousel.querySelectorAll('.modern-extra').forEach(card => {
+        if (!wanted.has(card.dataset.modernSlot)) card.remove();
+      });
     }
 
     function updatePlayingThemeData() {
@@ -1510,9 +1588,74 @@
       el.style.display = 'none';
     }
 
+    // Buttons and touch gestures share the same positions, scales and cover order.
+    function createModernCarouselMotion(source, target, initialPositions) {
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      const current = document.getElementById('card-current');
+      current.classList.remove('card-pop');
+      const rect = current.getBoundingClientRect(), root = carousel.getBoundingClientRect();
+      if (!current.offsetWidth || !rect.width) return null;
+      const zoom = rect.width / current.offsetWidth, width = current.offsetWidth;
+      const layout = modernCoverLayout();
+      const delta = source === playlist.length - 1 && target === 0 && repeatMode === 1 ? 1 : target - source;
+      const entries = new Map();
+      for (let slot = layout.first; slot <= layout.last; slot++) {
+        if (playlist[source + slot]) entries.set(source + slot, { start: slot, end: slot - delta });
+      }
+      initialPositions?.forEach((state, index) => {
+        if (playlist[index]) entries.set(index, { start: state.position, end: state.end - delta });
+      });
+      for (let slot = layout.first; slot <= layout.last; slot++) {
+        const index = target + slot;
+        if (!playlist[index]) continue;
+        if (entries.has(index)) entries.get(index).end = slot;
+        else entries.set(index, { start: slot + delta, end: slot });
+      }
+      const layer = document.createElement('div');
+      layer.className = 'album-swipe-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      carousel.appendChild(layer);
+      entries.forEach((entry, index) => {
+        const copy = current.cloneNode(true);
+        [copy, ...copy.querySelectorAll('[id], [onclick]')].forEach(el => {
+          el.removeAttribute('id'); el.removeAttribute('onclick');
+        });
+        copy.className = 'art-card swipe-card';
+        copy.dataset.trackIndex = index;
+        copy.style.cssText = `left:${(rect.left-root.left)/zoom}px;top:${(rect.top-root.top)/zoom}px;width:${width}px;height:${current.offsetHeight}px;transition:none;animation:none;pointer-events:none;opacity:1;`;
+        copy.querySelector('img').src = getEmbyImageUrl(playlist[index]);
+        const badge = copy.querySelector('.hires-badge');
+        if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(playlist[index]));
+        layer.appendChild(copy);
+        entry.copy = copy;
+      });
+      let currentProgress = 0;
+      const draw = progress => {
+        currentProgress = progress;
+        entries.forEach(({ copy, start, end }) => {
+          const position = start + (end - start) * progress, distance = Math.abs(position);
+          const edge = position < 0 ? -layout.first : layout.last;
+          copy.style.transform = `translateX(${position * width * .58}px) scale(${modernCoverScale(distance)})`;
+          copy.style.filter = `brightness(${1 - .3 * Math.min(1, distance)})`;
+          copy.style.zIndex = String(10000 - Math.round(distance * 100));
+          // Reveal entering sleeves at the edge without making them translucent.
+          const clipped = Math.min(100, Math.max(0, distance - edge) * 100);
+          copy.style.visibility = clipped >= 100 ? 'hidden' : 'visible';
+          copy.style.clipPath = clipped > 0
+            ? `inset(0 ${position > 0 ? clipped : 0}% 0 ${position < 0 ? clipped : 0}%)` : 'none';
+          const badge = copy.querySelector('.hires-badge');
+          if (badge) badge.style.opacity = String(Math.max(0, 1 - distance));
+        });
+      };
+      carousel.classList.add('album-swiping');
+      draw(0);
+      const snapshot = () => new Map([...entries].map(([index, { start, end }]) =>
+        [index, { position: start + (end - start) * currentProgress, end }]));
+      return { layer, draw, width, zoom, snapshot };
+    }
+
     function initAlbumSwipe() {
       const carousel = document.querySelector('#view-playing .carousel-container');
-      const cards = [...carousel.querySelectorAll(':scope > .art-card')];
       let gesture = null, motion = null, frame = null;
       let suppressClickUntil = 0;
 
@@ -1526,6 +1669,23 @@
       function cancel() { gesture = null; clearMotion(); }
       carousel.cancelAlbumSwipe = cancel;
       window.addEventListener('resize', cancel);
+      carousel.captureModernTransition = () => motion?.visual?.snapshot();
+      carousel.animateModernTransition = (source, target, initialPositions) => {
+        cancel();
+        const visual = createModernCarouselMotion(source, target, initialPositions);
+        if (!visual) return false;
+        motion = { layer: visual.layer, visual };
+        const started = performance.now();
+        function tick(now) {
+          if (currentTrackIndex !== target) { cancel(); return; }
+          const t = Math.min(1, (now - started) / 400);
+          visual.draw(1 - Math.pow(1 - t, 3));
+          if (t < 1) frame = requestAnimationFrame(tick);
+          else clearMotion();
+        }
+        frame = requestAnimationFrame(tick);
+        return true;
+      };
 
       function copyCard(source, layer, left, top, width, height) {
         const copy = source.cloneNode(true);
@@ -1538,6 +1698,15 @@
         return copy;
       }
       function beginMotion(g, direction) {
+        if (document.getElementById('view-playing').dataset.theme === 'modern') {
+          const index = direction < 0
+            ? (g.index + 1 < playlist.length ? g.index + 1 : (repeatMode === 1 ? 0 : g.index))
+            : Math.max(0, g.index - 1);
+          const visual = createModernCarouselMotion(g.index, index);
+          motion = { ...visual, visual, index, source: g.index, direction, progress: 0 };
+          return;
+        }
+        const cards = ['card-prev', 'card-current', 'card-next'].map(id => document.getElementById(id));
         const current = document.getElementById('card-current');
         current.classList.remove('card-pop');
         const rect = current.getBoundingClientRect(), root = carousel.getBoundingClientRect();
@@ -1601,12 +1770,14 @@
             if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(playlist[outerIndex]));
             motion.modernCards.push({copy,slot:-direction*2});
           }
+
         }
         carousel.classList.add('album-swiping');
       }
       function draw(progress) {
         const m = motion;
         m.progress = progress;
+        if (m.visual) { m.visual.draw(progress); return; }
         if (m.music) {
           m.outgoing.style.transform = `translateX(${m.direction * progress * m.width * 1.08}px)`;
           m.incoming.style.transform = `translateX(${-m.direction * (1 - progress) * m.width * 1.08}px)`;
@@ -1648,13 +1819,14 @@
             // The cover nearest the center stays opaque, so the artwork
             // behind it does not bleed through while the front order swaps.
             let opacity = distance<=1 ? Math.min(1,1.5-distance) : Math.max(0,(2-distance)*0.5);
+
             if (copy===m.incoming && m.index===m.source) opacity = 0;
             if (copy===m.outgoing && m.index!==m.source-m.direction) opacity *= 1-progress;
             copy.style.transformOrigin = 'center';
             copy.style.transform = `translateX(${position*m.width*0.58}px) scale(${scale})`;
             copy.style.opacity = String(opacity);
             copy.style.filter = `brightness(${1-0.3*Math.min(1,distance)})`;
-            copy.style.zIndex = String(10+Math.round((2-distance)*100));
+            copy.style.zIndex = String(210-Math.round(distance*100));
             const badge = copy.querySelector('.hires-badge');
             if (badge) badge.style.opacity = String(Math.max(0,1-distance));
           });
@@ -1751,6 +1923,7 @@
 
     function refreshCarouselImages() {
       updatePlayingThemeData();
+      updateModernCovers();
       const queued = ['classic', 'z1'].includes(document.getElementById('view-playing').dataset.theme);
       // Classic and Z1 stack the next two queued tracks behind the current artwork.
       const indexes = queued

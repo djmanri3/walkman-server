@@ -690,10 +690,15 @@
       clearPlaybackGestureRetry();
       
       const prevIndex = currentTrackIndex;
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      const animationState = carousel.captureModernTransition?.();
+      const wasSwiping = carousel.classList.contains('album-swiping');
+      carousel.cancelAlbumSwipe?.();
       currentTrackIndex = index;
       const track = playlist[index];
 
       const cardCurrent = document.getElementById('card-current');
+      cardCurrent.classList.remove('card-pop');
       const cardPrev = document.getElementById('card-prev');
       const cardNext = document.getElementById('card-next');
       const imgCurrentEl = document.getElementById('img-current');
@@ -703,25 +708,13 @@
       const trackTitle = document.getElementById('track-title');
       const trackArtist = document.getElementById('track-artist');
 
-      const allCards = [cardPrev, cardCurrent, cardNext];
-
       const newUrl = getEmbyImageUrl(track);
       const prevUrl = index > 0 ? getEmbyImageUrl(playlist[index - 1]) : null;
       const nextUrl = index < playlist.length - 1 ? getEmbyImageUrl(playlist[index + 1]) : null;
-      const nextAfterUrl = index < playlist.length - 2 ? getEmbyImageUrl(playlist[index + 2]) : null;
-      const prevBeforeUrl = index > 1 ? getEmbyImageUrl(playlist[index - 2]) : null;
-
-      function setBaseStyles() {
-        allCards.forEach(c => {
-          c.style.transform = '';
-          c.style.opacity = '';
-          c.style.filter = '';
-          c.style.zIndex = '';
-        });
-      }
 
       function applyImages() {
         setCardImg(imgCurrentEl, newUrl);
+        updateModernCovers();
         if (['classic', 'z1'].includes(document.getElementById('view-playing').dataset.theme)) {
           refreshCarouselImages();
           return;
@@ -759,72 +752,9 @@
 
       const canAnimate = document.getElementById('view-playing').dataset.theme === 'modern' && !skipAnimation && trackHasLoaded && prevIndex !== index;
 
-      if (canAnimate) {
-        const goingForward = index > prevIndex;
-
-        const cardW = cardCurrent.offsetWidth;
-        const sideOffset = Math.round(cardW * 0.57);
-        const farOffset = Math.round(cardW * 1.06);
-
-        const oldCurrentSrc = imgCurrentEl.src;
-        const oldNextSrc = imgNextEl.src;
-        const oldPrevSrc = imgPrevEl.src;
-
-        // Paso 1: Sin transición, posicionar en base CSS (sin cambio visual)
-        allCards.forEach(c => { c.style.transition = 'none'; });
-        setBaseStyles();
-        void cardCurrent.offsetWidth;
-
-        // Paso 2: Activar transiciones + poner destino → la animación arranca
-        allCards.forEach(c => { c.style.transition = ''; });
-
-        if (goingForward) {
-          cardPrev.style.transform = `translateX(-${farOffset}px) scale(0.6)`;
-          cardPrev.style.opacity = '0';
-          cardCurrent.style.transform = `translateX(-${sideOffset}px) scale(0.82)`;
-          cardCurrent.style.opacity = '0.5';
-          cardCurrent.style.filter = 'brightness(0.7)';
-          cardCurrent.style.zIndex = '2';
-          cardNext.style.transform = 'translateX(0) scale(1)';
-          cardNext.style.opacity = '1';
-          cardNext.style.filter = '';
-          cardNext.style.zIndex = '3';
-        } else {
-          cardNext.style.transform = `translateX(${farOffset}px) scale(0.6)`;
-          cardNext.style.opacity = '0';
-          cardCurrent.style.transform = `translateX(${sideOffset}px) scale(0.82)`;
-          cardCurrent.style.opacity = '0.5';
-          cardCurrent.style.filter = 'brightness(0.7)';
-          cardCurrent.style.zIndex = '2';
-          cardPrev.style.transform = 'translateX(0) scale(1)';
-          cardPrev.style.opacity = '1';
-          cardPrev.style.filter = '';
-          cardPrev.style.zIndex = '3';
-        }
-
-        // Paso 3: Al terminar la transición, intercambiar y limpiar
-        let cleaned = false;
-        const cleanup = () => {
-          if (cleaned) return;
-          cleaned = true;
-
-          applyImages();
-
-          // Sin transición, volver a base CSS y limpiar inline
-          allCards.forEach(c => { c.style.transition = 'none'; });
-          setBaseStyles();
-          void cardCurrent.offsetWidth;
-          allCards.forEach(c => { c.style.transition = ''; });
-
-          triggerCardPop();
-        };
-
-        cardCurrent.addEventListener('transitionend', cleanup, { once: true });
-        setTimeout(cleanup, 600);
-      } else {
-        applyImages();
-        triggerCardPop();
-      }
+      const animated = canAnimate && carousel.animateModernTransition?.(prevIndex, index, animationState);
+      applyImages();
+      if (!animated && !wasSwiping && !skipAnimation) triggerCardPop();
 
       trackHasLoaded = true;
 
