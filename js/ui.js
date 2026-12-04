@@ -882,6 +882,8 @@
     }
 
     async function refreshFeatured() {
+      if (!isFeaturedEnabled()) { applyFeaturedVisibility(); return; }
+      const source = categoryCountsSource();
       const el = document.querySelector('.featured-refresh');
       if (el) {
         el.classList.remove('spinning');
@@ -893,9 +895,11 @@
       if (!types || !types.Album) return;
       try {
         const fdata = await fetchItems(types.Album);
-        const albums = fdata.Items || fdata || [];
+        if (source !== categoryCountsSource() || !isFeaturedEnabled()) return;
+        const albums = (fdata.Items || fdata || []).slice().sort(() => Math.random() - 0.5).slice(0, 10);
         if (albums.length > 0) {
-          await resolveAlbumCoverIds(albums);
+          await resolveAlbumCoverIds(albums, false);
+          if (source !== categoryCountsSource() || !isFeaturedEnabled()) return;
           renderFeaturedAlbums(albums);
         }
       } catch (e) {}
@@ -905,12 +909,13 @@
     // veces da 404 aunque reporte imagen; el fiable es el Id de la canción,
     // que es el álbum físico que sí tiene la portada. Se reutiliza en el side
     // show, en el recuento de categorías y en la vista de álbumes.
-    async function resolveAlbumCoverIds(albums) {
+    async function resolveAlbumCoverIds(albums, scanLibrary = true) {
       if (!Array.isArray(albums) || albums.length === 0) return;
       const st = embyConfig.serverType;
       const types = SERVER_TYPES[st];
+      const source = categoryCountsSource();
       try {
-        const songsData = await fetchItems(types.Audio);
+        const songsData = scanLibrary ? await fetchItems(types.Audio) : { Items: [] };
         const idByTrackAlbum = {};
         const hiresByAlbum = {};
         (songsData.Items || []).forEach(s => {
@@ -931,13 +936,17 @@
         });
         if (st !== 'emby' && st !== 'jellyfin') return;
         const pending = albums.filter(item => !item.AlbumId || item.AlbumId === item.Id);
-        await Promise.all(pending.map(async (item) => {
-          try {
-            const sub = await fetchItems(types.Audio, item.Id);
-            const first = (sub.Items || []).find(s => s.Id);
-            if (first && first.Id) item.AlbumId = first.Id;
-            if (!item._hasHiRes && (sub.Items || []).some(s => isHiResAudio(s))) item._hasHiRes = true;
-          } catch (e) {}
+        let next = 0;
+        await Promise.all(Array.from({ length: Math.min(4, pending.length) }, async () => {
+          while (next < pending.length && source === categoryCountsSource()) {
+            const item = pending[next++];
+            try {
+              const sub = await fetchItems(types.Audio, item.Id);
+              const first = (sub.Items || []).find(s => s.Id);
+              if (first && first.Id) item.AlbumId = first.Id;
+              if (!item._hasHiRes && (sub.Items || []).some(s => isHiResAudio(s))) item._hasHiRes = true;
+            } catch (e) {}
+          }
         }));
       } catch (e) {}
     }
