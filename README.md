@@ -150,6 +150,7 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ## Player
 ### Theme Modern
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Modern.png?raw=true" />
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Modern_more.png?raw=true" />
 
 ### Theme Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Classic.png?raw=true" />
