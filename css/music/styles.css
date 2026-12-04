@@ -51,7 +51,8 @@ body:is([data-theme="music"], [data-theme="walkmanhires"]) .header-secondary-act
 body:is([data-theme="music"], [data-theme="walkmanhires"]) .header-secondary-actions > span:hover { background: #ffffff12; }
 body[data-theme="music"]:not(.music-playing) :is(.music-header-queue,.z1-header-more) { display: none; }
 #view-playing[data-theme="music"] {
-  --album-size: min(calc(82vw * var(--carousel-size)), calc(100vw - 64px), 520px, max(150px, calc(100dvh - 350px - var(--music-safe-top) - var(--music-safe-bottom))));
+  --album-size: min(calc(var(--album-base) * var(--carousel-size)), calc(100vw - 64px));
+  --album-base: min(82vw, calc(100vw - 64px), 520px, max(150px, calc(100dvh - 350px - var(--music-safe-top) - var(--music-safe-bottom))));
   display: none; grid-template-columns: minmax(0, 700px); grid-template-rows: auto auto auto;
   justify-content: center; align-content: space-evenly; align-items: center;
   gap: 24px; padding: calc(80px + var(--music-safe-top)) 24px calc(32px + var(--music-safe-bottom)); min-height: 0;
@@ -109,7 +110,7 @@ body[data-theme="music"]:not(.music-playing) :is(.music-header-queue,.z1-header-
 #view-playing[data-theme="music"].music-playing-accent #progress-bar::-moz-range-thumb { background: var(--music-playing-accent-color); }
 @media (min-width: 640px) and (min-aspect-ratio: 6/5) {
   #view-playing[data-theme="music"] {
-    --album-size: min(calc(34vw * var(--carousel-size)), calc(100dvh - 125px - var(--music-safe-top) - var(--music-safe-bottom)), 600px);
+    --album-base: min(34vw, calc(100dvh - 125px - var(--music-safe-top) - var(--music-safe-bottom)), 600px);
     grid-template-columns: var(--album-size) minmax(0, 850px); grid-template-rows: auto auto;
     gap: 24px clamp(24px, 4vw, 64px); align-content: center; padding: calc(80px + var(--music-safe-top)) 24px calc(32px + var(--music-safe-bottom));
   }
@@ -332,7 +333,7 @@ body[data-theme="music"] .queue-drawer {
   body[data-theme="music"] #items-container :is(.music-row-format,.music-row-duration) { font-size: 13px; }
   body[data-theme="music"].music-albums-grid #items-container .list-item-info { padding-right: 40px; }
   #view-playing[data-theme="music"] {
-    --album-size: min(calc(82vw * var(--carousel-size)), calc(100vw - 64px), 520px, max(100px, calc(100dvh - 420px - var(--music-safe-top) - var(--music-safe-bottom))));
+    --album-base: min(82vw, calc(100vw - 64px), 520px, max(100px, calc(100dvh - 420px - var(--music-safe-top) - var(--music-safe-bottom))));
     gap: 16px;
   }
   #view-playing[data-theme="music"] .controls-wrapper { row-gap: 16px; }

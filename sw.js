@@ -1,4 +1,4 @@
-const CACHE_NAME = 'walkman-v104';
+const CACHE_NAME = 'walkman-v106';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const SHELL_ASSETS = [
   './css/ericsony/styles.css',
   './css/walkmanhires/styles.css',
   './css/shared/beat-glow.css',
+  './css/shared/player-artwork.css',
 
   './js/utils.js',
   './js/i18n.js',

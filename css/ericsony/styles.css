@@ -3,7 +3,8 @@
 body[data-theme="ericsony"] { --ericsony-silver: #aaa6a5; --ericsony-accent: #b4b4b4; }
 body[data-theme="ericsony"] header { background: transparent; }
 #view-playing[data-theme="ericsony"] {
-  --album-size: min(calc(76vw * var(--carousel-size)), 420px, max(120px, calc(100dvh - 360px)));
+  --album-size: min(calc(var(--album-base) * var(--carousel-size)), calc(100vw - 56px));
+  --album-base: min(76vw, 420px, max(120px, calc(100dvh - 360px)));
   padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
   justify-items: center; align-content: safe center; gap: 18px;
@@ -81,9 +82,11 @@ body[data-theme="ericsony"] header { background: transparent; }
 /* The portrait player places transport across the sleeve's lower edge. */
 @media (max-aspect-ratio: 6/5) {
   #view-playing[data-theme="ericsony"] {
-    --album-size: min(calc(82vw * var(--carousel-size)), 500px, max(120px, calc(100dvh - 280px)));
+    --album-size: min(calc(var(--album-base) * var(--carousel-size)), calc(100vw - 20px));
+    --album-base: min(82vw, 500px, max(120px, calc(100dvh - 280px)));
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    /* Reserve the translated sleeve and its transport before the progress row. */
+    grid-template-rows: auto minmax(calc(var(--album-size) + 10dvh), 1fr) auto auto;
     align-content: stretch; align-items: center;
     padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 14px;
   }
@@ -113,7 +116,7 @@ body[data-theme="ericsony"] header { background: transparent; }
 }
 @media (min-aspect-ratio: 6/5) {
   #view-playing[data-theme="ericsony"] {
-    --album-size: min(calc(38vw * var(--carousel-size)), calc(100dvh - 115px), 720px);
+    --album-base: min(38vw, calc(100dvh - 115px), 720px);
     grid-template-columns: var(--album-size) minmax(0, 1fr); grid-template-rows: minmax(60px, 1fr) auto;
     align-content: stretch; align-items: start; gap: 14px 28px; padding: 20px 28px;
   }
@@ -122,7 +125,7 @@ body[data-theme="ericsony"] header { background: transparent; }
   #view-playing[data-theme="ericsony"] .controls-wrapper { grid-column: 2; grid-row: 2; max-width: none; align-self: end; gap: 10px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #view-playing[data-theme="ericsony"] { --album-size: min(calc(36vw * var(--carousel-size)), calc(100dvh - 85px)); padding: 10px 18px; gap: 8px 22px; }
+  #view-playing[data-theme="ericsony"] { --album-base: min(36vw, calc(100dvh - 85px)); padding: 10px 18px; gap: 8px 22px; }
   #view-playing[data-theme="ericsony"] .control-btn { width: 52px; height: 52px; border-width: 4px; }
   #view-playing[data-theme="ericsony"] .control-btn.play { width: 76px; height: 76px; border-width: 6px; }
   #view-playing[data-theme="ericsony"] .controls-wrapper { gap: 4px; }

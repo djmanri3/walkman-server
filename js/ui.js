@@ -416,6 +416,18 @@
 
     function updateZ1Layout() {
       const view = document.getElementById('view-playing');
+      view.classList.remove('artwork-stacked');
+      const theme = view.dataset.theme;
+      if (view.classList.contains('active') && ['classic', 'music', 'ericsony', 'walkmanhires'].includes(theme)) {
+        const style = getComputedStyle(view);
+        const available = view.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // The container resizes immediately; the sleeve itself animates for 600 ms.
+        const cover = view.querySelector('.carousel-container').offsetHeight - (theme === 'classic' ? 30 : 0);
+        const columns = style.gridTemplateColumns.split(' ').length;
+        // Large sleeves move above the metadata and transport when two columns no longer fit.
+        view.classList.toggle('artwork-stacked', Number(getComputedStyle(document.documentElement).getPropertyValue('--carousel-size')) > 1 && columns > 1 &&
+          cover * (theme === 'classic' ? 1.34 : 1) + parseFloat(style.columnGap) + 320 > available);
+      }
       view.classList.remove('z1-stacked');
       if (view.dataset.theme !== 'z1' || !view.classList.contains('active')) return;
       if (!window.matchMedia('(min-aspect-ratio: 6/5)').matches) return;
