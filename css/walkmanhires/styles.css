@@ -257,3 +257,23 @@ body[data-theme="walkmanhires"] #z1-mini-player .walkman-hires-mini-page img { w
 @media (prefers-reduced-motion: reduce) {
   body[data-theme="walkmanhires"] #z1-mini-player::before { transition: none; }
 }
+
+/* Header overflow menu shared with Music. */
+body[data-theme="walkmanhires"] .header-icons { align-items: center; }
+body[data-theme="walkmanhires"] .header-icons > .header-search {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 44px; line-height: 1;
+}
+body[data-theme="walkmanhires"] .header-secondary-actions {
+  top: 100%; max-height: calc(100dvh - 80px); overflow-y: auto;
+  background: rgba(25,35,37,.45); border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: blur(24px) saturate(130%); -webkit-backdrop-filter: blur(24px) saturate(130%);
+  box-shadow: 0 5px 18px #0006;
+}
+body[data-theme="walkmanhires"] .z1-header-more {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 44px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer;
+}
+body[data-theme="walkmanhires"] .z1-header-more .material-icons { font-size: 28px; }
+body[data-theme="walkmanhires"] .z1-header-more:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body[data-theme="walkmanhires"].walkman-hires-library-open .header-lyrics { display: none; }

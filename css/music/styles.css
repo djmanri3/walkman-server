@@ -44,11 +44,11 @@ body[data-theme="music"] .music-header-queue {
   width: 32px; height: 44px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer;
 }
 body[data-theme="music"] :is(.z1-header-back,.z1-header-more,.music-header-queue) .material-icons { font-size: 28px; }
-body[data-theme="music"] .header-secondary-actions { display: none; position: absolute; top: calc(56px + var(--music-safe-top)); right: 12px; width: 250px; padding: 6px 0; background: #303030; box-shadow: 0 6px 20px #0006; z-index: 410; }
-body[data-theme="music"] .z1-actions-open .header-secondary-actions { display: flex; flex-direction: column; }
-body[data-theme="music"] .header-secondary-actions > span { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 10px 16px; width: 100%; }
-body[data-theme="music"] .header-secondary-actions > span::after { content: attr(title); font: 14px/1.3 sans-serif; }
-body[data-theme="music"] .header-secondary-actions > span:hover { background: #ffffff12; }
+body:is([data-theme="music"], [data-theme="walkmanhires"]) .header-secondary-actions { display: none; position: absolute; top: calc(56px + var(--music-safe-top, env(safe-area-inset-top, 0px))); right: 12px; width: 250px; padding: 6px 0; background: #303030; box-shadow: 0 6px 20px #0006; z-index: 410; }
+body:is([data-theme="music"], [data-theme="walkmanhires"]) .z1-actions-open .header-secondary-actions { display: flex; flex-direction: column; }
+body:is([data-theme="music"], [data-theme="walkmanhires"]) .header-secondary-actions > span { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 10px 16px; width: 100%; }
+body:is([data-theme="music"], [data-theme="walkmanhires"]) .header-secondary-actions > span::after { content: attr(title); font: 14px/1.3 sans-serif; }
+body:is([data-theme="music"], [data-theme="walkmanhires"]) .header-secondary-actions > span:hover { background: #ffffff12; }
 body[data-theme="music"]:not(.music-playing) :is(.music-header-queue,.z1-header-more) { display: none; }
 #view-playing[data-theme="music"] {
   --album-size: min(calc(82vw * var(--carousel-size)), calc(100vw - 64px), 520px, max(150px, calc(100dvh - 350px - var(--music-safe-top) - var(--music-safe-bottom))));
