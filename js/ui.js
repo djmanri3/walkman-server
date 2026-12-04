@@ -884,6 +884,8 @@
     async function refreshFeatured() {
       if (!isFeaturedEnabled()) { applyFeaturedVisibility(); return; }
       const source = categoryCountsSource();
+      const cache = mediaCacheEntries();
+      const current = () => source === categoryCountsSource() && cache === mediaCacheEntries() && isFeaturedEnabled();
       const el = document.querySelector('.featured-refresh');
       if (el) {
         el.classList.remove('spinning');
@@ -895,56 +897,88 @@
       if (!types || !types.Album) return;
       try {
         const fdata = await fetchItems(types.Album);
-        if (source !== categoryCountsSource() || !isFeaturedEnabled()) return;
+        if (!current()) return;
         const albums = (fdata.Items || fdata || []).slice().sort(() => Math.random() - 0.5).slice(0, 10);
         if (albums.length > 0) {
           await resolveAlbumCoverIds(albums, false);
-          if (source !== categoryCountsSource() || !isFeaturedEnabled()) return;
+          if (!current()) return;
           renderFeaturedAlbums(albums);
         }
       } catch (e) {}
     }
 
-    // Fix carátulas de álbumes (Emby/Jellyfin): el Id del álbum listado a
-    // veces da 404 aunque reporte imagen; el fiable es el Id de la canción,
-    // que es el álbum físico que sí tiene la portada. Se reutiliza en el side
-    // show, en el recuento de categorías y en la vista de álbumes.
+    // Build the track-to-album lookup once for each cached library response.
+    // Prefer album IDs; names are only safe when they identify a single album.
+    const albumCoverIndexes = new WeakMap();
+
+    function albumCoverIndex(data) {
+      if (albumCoverIndexes.has(data)) return albumCoverIndexes.get(data);
+      const byId = new Map();
+      const byName = new Map();
+      const text = value => String(value || '').trim().toLowerCase();
+      for (const track of data.Items || []) {
+        if (!track.Id) continue;
+        const id = String(track.AlbumId || '');
+        const title = text(track.Album);
+        const artist = text(track.AlbumArtist || track.Artists?.[0]);
+        const merge = group => {
+          if (!group.trackId) group.trackId = track.Id;
+          group.hasHiRes ||= isHiResAudio(track);
+          if (id) group.albumIds.add(id);
+          return group;
+        };
+        const group = () => ({ trackId: '', hasHiRes: false, albumIds: new Set() });
+        if (id) byId.set(id, merge(byId.get(id) || group()));
+        if (title) {
+          if (!byName.has(title)) byName.set(title, new Map());
+          const artists = byName.get(title);
+          artists.set(artist, merge(artists.get(artist) || group()));
+        }
+      }
+      const index = { find(album) {
+        const exact = byId.get(String(album.Id));
+        if (exact) return exact;
+        const artists = byName.get(text(album.Name));
+        if (!artists) return null;
+        const artist = text(album.AlbumArtist || album.Artists?.[0]);
+        const match = artist ? artists.get(artist) : artists.size === 1 ? artists.values().next().value : null;
+        return match && match.albumIds.size <= 1 ? match : null;
+      } };
+      albumCoverIndexes.set(data, index);
+      return index;
+    }
+
     async function resolveAlbumCoverIds(albums, scanLibrary = true) {
       if (!Array.isArray(albums) || albums.length === 0) return;
       const st = embyConfig.serverType;
       const types = SERVER_TYPES[st];
-      const source = categoryCountsSource();
+      const cache = mediaCacheEntries();
+      const current = () => cache === mediaCacheEntries();
       try {
-        const songsData = scanLibrary ? await fetchItems(types.Audio) : { Items: [] };
-        const idByTrackAlbum = {};
-        const hiresByAlbum = {};
-        (songsData.Items || []).forEach(s => {
-          if (s.Id && s.Album && !idByTrackAlbum[s.Album]) {
-            idByTrackAlbum[s.Album] = s.Id;
+        const songsData = await (scanLibrary ? fetchItems(types.Audio)
+          : peekLibraryMedia(types.Audio) || Promise.resolve({ Items: [] }));
+        if (!current()) return;
+        const index = albumCoverIndex(songsData);
+        for (const item of albums) {
+          const match = index.find(item);
+          if (!match) continue;
+          if ((st === 'emby' || st === 'jellyfin') && (!item.AlbumId || item.AlbumId === item.Id)) {
+            item.AlbumId = match.trackId;
           }
-          if (s.Album && isHiResAudio(s)) {
-            hiresByAlbum[s.Album] = true;
-          }
-        });
-        albums.forEach(item => {
-          if (st === 'emby' || st === 'jellyfin') {
-            if (idByTrackAlbum[item.Name] && (!item.AlbumId || item.AlbumId === item.Id)) {
-              item.AlbumId = idByTrackAlbum[item.Name];
-            }
-          }
-          if (hiresByAlbum[item.Name]) item._hasHiRes = true;
-        });
+          item._hasHiRes = match.hasHiRes;
+        }
         if (st !== 'emby' && st !== 'jellyfin') return;
         const pending = albums.filter(item => !item.AlbumId || item.AlbumId === item.Id);
         let next = 0;
         await Promise.all(Array.from({ length: Math.min(4, pending.length) }, async () => {
-          while (next < pending.length && source === categoryCountsSource()) {
+          while (next < pending.length && current()) {
             const item = pending[next++];
             try {
-              const sub = await fetchItems(types.Audio, item.Id);
-              const first = (sub.Items || []).find(s => s.Id);
-              if (first && first.Id) item.AlbumId = first.Id;
-              if (!item._hasHiRes && (sub.Items || []).some(s => isHiResAudio(s))) item._hasHiRes = true;
+              const sub = await fetchItems(types.Audio, item.Id, 'MusicAlbum');
+              if (!current()) return;
+              const first = (sub.Items || []).find(track => track.Id);
+              if (first) item.AlbumId = first.Id;
+              item._hasHiRes = (sub.Items || []).some(isHiResAudio);
             } catch (e) {}
           }
         }));
@@ -952,16 +986,7 @@
     }
 
     async function refreshFeaturedImages() {
-      if (!isFeaturedEnabled()) return;
-      const fst = embyConfig.serverType;
-      if (!fst) return;
-      const ftypes = SERVER_TYPES[fst];
-      if (!ftypes || !ftypes.Album) return;
-      try {
-        const fdata = await fetchItems(ftypes.Album);
-        await resolveAlbumCoverIds(fdata.Items || []);
-        renderFeaturedAlbums(fdata.Items || []);
-      } catch (e) {}
+      return refreshFeatured();
     }
 
     async function playFeaturedAlbum(index) {

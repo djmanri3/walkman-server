@@ -9,7 +9,7 @@ const storage = new Map();
 const config = { serverType: 'emby', host: 'https://music.test', userId: 'user', libraryId: 'library', token: 'test-token' };
 const context = vm.createContext({
   URLSearchParams, console, localTracks: [],
-  document: { getElementById(id) {
+  document: { body: { dataset: { theme: 'classic' } }, getElementById(id) {
     if (!elements.has(id)) elements.set(id, { textContent: '--', value: '' });
     return elements.get(id);
   } },

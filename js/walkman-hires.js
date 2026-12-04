@@ -211,6 +211,7 @@ async function refreshWalkmanHiResLibrary() {
   const button = document.getElementById('walkman-hires-library-refresh');
   if (button.disabled) return;
   button.disabled = true;
+  invalidateLibraryMediaCache();
   try { await updateCategoryCounts(); }
   catch (error) { showToast(t('hiresLoadError')); }
   finally { button.disabled = false; }

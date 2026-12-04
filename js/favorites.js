@@ -97,6 +97,7 @@
       else delete bucket[key];
       item.IsFavorite = on;
       saveFavoritesStore();
+      invalidateLibraryMediaCache();
       updateFavoritesCount();
       if (typeof updateMusicThemeData === 'function') updateMusicThemeData();
       return true;

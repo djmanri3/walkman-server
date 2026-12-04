@@ -12,6 +12,85 @@
     // Lista de bibliotecas musicales disponibles del servidor conectado
     let availableLibraries = [];
 
+    // Session-only metadata cache. Credentials select the session but are never
+    // persisted. Share in-flight reads as well as recently completed results.
+    const LIBRARY_MEDIA_TTL = 60000;
+    let libraryMediaCache = { source: '', entries: new Map() };
+    const albumTrackRequests = [];
+    let activeAlbumTrackRequests = 0;
+
+    function libraryMediaSource(config = embyConfig) {
+      return JSON.stringify([categoryCountsSource(config), config.token || '']);
+    }
+
+    function invalidateLibraryMediaCache() {
+      libraryMediaCache = { source: libraryMediaSource(), entries: new Map() };
+    }
+
+    function mediaCacheEntries() {
+      if (libraryMediaCache.source !== libraryMediaSource()) invalidateLibraryMediaCache();
+      return libraryMediaCache.entries;
+    }
+
+    function libraryMediaKey(type, parentId, parentKind) {
+      return JSON.stringify([type, parentId || '', parentKind || '', document.body.dataset.theme === 'walkmanhires']);
+    }
+
+    function peekLibraryMedia(type) {
+      const entries = mediaCacheEntries();
+      const entry = entries.get(libraryMediaKey(type));
+      if (!entry || (entry.data && Date.now() - entry.loadedAt >= LIBRARY_MEDIA_TTL)) return null;
+      return entry.promise || Promise.resolve(entry.data);
+    }
+
+    function drainAlbumTrackRequests() {
+      while (activeAlbumTrackRequests < 4 && albumTrackRequests.length) {
+        const job = albumTrackRequests.shift();
+        if (job.source !== libraryMediaSource() || job.entries !== mediaCacheEntries()) {
+          job.reject(new Error('Library changed')); continue;
+        }
+        activeAlbumTrackRequests++;
+        Promise.resolve().then(job.load).then(job.resolve, job.reject).finally(() => {
+          activeAlbumTrackRequests--;
+          drainAlbumTrackRequests();
+        });
+      }
+    }
+
+    function queueAlbumTrackRequest(config, load) {
+      return new Promise((resolve, reject) => {
+        albumTrackRequests.push({ source: libraryMediaSource(config), entries: mediaCacheEntries(), load, resolve, reject });
+        drainAlbumTrackRequests();
+      });
+    }
+
+    async function cachedLibraryMedia(type, parentId, parentKind, config, load) {
+      const entries = mediaCacheEntries();
+      const key = libraryMediaKey(type, parentId, parentKind);
+      let entry = entries.get(key);
+      if (entry && (entry.promise || Date.now() - entry.loadedAt < LIBRARY_MEDIA_TTL)) return entry.promise || entry.data;
+      entry = { promise: null, data: null, loadedAt: 0 };
+      entries.set(key, entry);
+      entry.promise = (async () => {
+        try {
+          const data = await (parentKind === 'MusicAlbum' ? queueAlbumTrackRequest(config, load) : load());
+          if (!Array.isArray(data?.Items)) throw new Error('Invalid library metadata response');
+          entry.data = data;
+          entry.loadedAt = Date.now();
+          // Keep the full-library reads; bound cached album detail responses.
+          for (const [oldKey, old] of entries) {
+            if (entries.size <= 64) break;
+            if (!old.promise && oldKey !== key && JSON.parse(oldKey)[1]) entries.delete(oldKey);
+          }
+          return data;
+        } catch (error) {
+          if (entries.get(key) === entry) entries.delete(key);
+          throw error;
+        } finally { entry.promise = null; }
+      })();
+      return entry.promise;
+    }
+
     function switchServerType(type) {
       embyConfig.serverType = type;
       document.querySelectorAll('.server-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
@@ -408,8 +487,16 @@
         }
         return { Items: [], TotalRecordCount: 0 };
       }
-      if (st === 'plex') return fetchPlexItems(type, parentId, parentKind, artistName);
-      return fetchEmbyItems(type, parentId, parentKind, artistName);
+      const config = { ...embyConfig, includeGenres: document.body.dataset.theme === 'walkmanhires' };
+      const load = () => st === 'plex'
+        ? fetchPlexItems(type, parentId, parentKind, artistName, config)
+        : fetchEmbyItems(type, parentId, parentKind, artistName, config);
+      const types = SERVER_TYPES[st];
+      if (!artistName && ((!parentId && (type === types.Audio || type === types.Album))
+        || (type === types.Audio && parentKind === 'MusicAlbum'))) {
+        return cachedLibraryMedia(type, parentId, parentKind, config, load);
+      }
+      return load();
     }
 
     function plexItemId(item) {
@@ -421,14 +508,14 @@
       return '';
     }
 
-    async function fetchPlexItems(type, sectionKey, parentKind, artistName) {
-      const sk = sectionKey || embyConfig.libraryId;
+    async function fetchPlexItems(type, sectionKey, parentKind, artistName, config = { ...embyConfig }) {
+      const sk = sectionKey || config.libraryId;
       let items = [];
-      walkmanDebug('[PlexDebug] fetchPlexItems', { type, sectionKey, parentKind, artistName, libraryId: embyConfig.libraryId });
+      walkmanDebug('[PlexDebug] fetchPlexItems', { type, sectionKey, parentKind, artistName, libraryId: config.libraryId });
 
       if (type === 10 && artistName) {
         // Buscar todas las canciones de un artista por nombre mediante /search
-        const data = await fetchPlexJson(`${embyConfig.host}/search?query=${encodeURIComponent(artistName)}&X-Plex-Token=${embyConfig.token}`);
+        const data = await fetchPlexJson(`${config.host}/search?query=${encodeURIComponent(artistName)}&X-Plex-Token=${config.token}`);
         const meta = data.MediaContainer.Metadata || [];
         const a = String(artistName).toLowerCase();
         items = meta.filter(i => i.type === 10 &&
@@ -437,7 +524,7 @@
         walkmanDebug('[PlexDebug] artist search tracks', { artistName, matched: items.length });
       } else if (type === 'Playlist' || type === 15) {
         // Listar todas las playlists de audio
-        const data = await fetchPlexJson(`${embyConfig.host}/playlists?X-Plex-Token=${embyConfig.token}`);
+        const data = await fetchPlexJson(`${config.host}/playlists?X-Plex-Token=${config.token}`);
         const rawPlaylists = data.MediaContainer.Metadata || [];
         items = rawPlaylists.filter(i => i.playlistType === 'audio');
         walkmanDebug('[PlexDebug] playlists listing', { meta: rawPlaylists.length, audio: items.length, sample: rawPlaylists.slice(0, 2).map(p => ({ title: p.title, ratingKey: p.ratingKey, key: p.key, composite: p.composite, type: p.type, leafCount: p.leafCount })) });
@@ -446,11 +533,11 @@
         if (parentKind === 'Playlist') {
           // Plex: /playlists/{id}/items es el endpoint correcto para el contenido;
           // /playlists/{id}/contents puede devolver MediaContainer vacío.
-          let data = await fetchPlexJson(`${embyConfig.host}/playlists/${sectionKey}/items?X-Plex-Token=${embyConfig.token}`);
+          let data = await fetchPlexJson(`${config.host}/playlists/${sectionKey}/items?X-Plex-Token=${config.token}`);
           let meta = data.MediaContainer.Metadata || [];
           walkmanDebug('[PlexDebug] playlist items', { sectionKey, meta: meta.length, total: data.MediaContainer.totalSize, size: data.MediaContainer.size, first: meta[0] ? { type: meta[0].type, title: meta[0].title, ratingKey: meta[0].ratingKey, playlistItemID: meta[0].playlistItemID } : null });
           if (!meta.length) {
-            data = await fetchPlexJson(`${embyConfig.host}/playlists/${sectionKey}/contents?X-Plex-Token=${embyConfig.token}`);
+            data = await fetchPlexJson(`${config.host}/playlists/${sectionKey}/contents?X-Plex-Token=${config.token}`);
             meta = data.MediaContainer.Metadata || [];
             walkmanDebug('[PlexDebug] playlist contents fallback', { sectionKey, meta: meta.length });
           }
@@ -460,21 +547,21 @@
           // pueden ser ignorados (devolviendo TODAS las canciones), así que nos
           // aseguramos con grandparentRatingKey (id del artista en cada canción).
           let artistArr = [];
-          let artistData = await fetchPlexJson(`${embyConfig.host}/library/sections/${embyConfig.libraryId}/all?type=10&artist.id=${sectionKey}&X-Plex-Token=${embyConfig.token}`);
+          let artistData = await fetchPlexJson(`${config.host}/library/sections/${config.libraryId}/all?type=10&artist.id=${sectionKey}&X-Plex-Token=${config.token}`);
           artistArr = (artistData.MediaContainer.Metadata || []).filter(i => String(i.grandparentRatingKey) === String(sectionKey));
           walkmanDebug('[PlexDebug] artist.id attempt', { sectionKey, got: artistData.MediaContainer.Metadata ? artistData.MediaContainer.Metadata.length : 0, matched: artistArr.length });
           if (!artistArr.length) {
-            artistData = await fetchPlexJson(`${embyConfig.host}/library/sections/${embyConfig.libraryId}/all?type=10&artistID=${sectionKey}&X-Plex-Token=${embyConfig.token}`);
+            artistData = await fetchPlexJson(`${config.host}/library/sections/${config.libraryId}/all?type=10&artistID=${sectionKey}&X-Plex-Token=${config.token}`);
             artistArr = (artistData.MediaContainer.Metadata || []).filter(i => String(i.grandparentRatingKey) === String(sectionKey));
             walkmanDebug('[PlexDebug] artistID attempt', { sectionKey, got: artistData.MediaContainer.Metadata ? artistData.MediaContainer.Metadata.length : 0, matched: artistArr.length });
           }
           if (!artistArr.length) {
             // Fallback: álbumes del artista desde el listado de sección (vía ya probada) y sus canciones
-            const secData = await fetchPlexJson(`${embyConfig.host}/library/sections/${embyConfig.libraryId}/all?type=9&X-Plex-Token=${embyConfig.token}`);
+            const secData = await fetchPlexJson(`${config.host}/library/sections/${config.libraryId}/all?type=9&X-Plex-Token=${config.token}`);
             const secAlbums = (secData.MediaContainer.Directory || []).filter(a => String(a.parentRatingKey) === String(sectionKey));
             walkmanDebug('[PlexDebug] section albums fallback', { sectionKey, albums: secAlbums.length });
             for (const album of secAlbums) {
-              const albData = await fetchPlexJson(`${embyConfig.host}/library/metadata/${plexItemId(album)}/children?type=10&X-Plex-Token=${embyConfig.token}`);
+              const albData = await fetchPlexJson(`${config.host}/library/metadata/${plexItemId(album)}/children?type=10&X-Plex-Token=${config.token}`);
               const albArr = albData.MediaContainer.Metadata || [];
               walkmanDebug('[PlexDebug] album tracks', { album: album.title, id: plexItemId(album), tracks: albArr.length });
               artistArr = artistArr.concat(albArr);
@@ -482,12 +569,12 @@
           }
           items = artistArr;
         } else {
-          const data = await fetchPlexJson(`${embyConfig.host}/library/metadata/${sectionKey}/children?type=10&X-Plex-Token=${embyConfig.token}`);
+          const data = await fetchPlexJson(`${config.host}/library/metadata/${sectionKey}/children?type=10&X-Plex-Token=${config.token}`, parentKind === 'MusicAlbum');
           items = data.MediaContainer.Metadata || [];
         }
       } else {
         // Listado principal de una sección
-        const data = await fetchPlexJson(`${embyConfig.host}/library/sections/${sk}/all?type=${type}&X-Plex-Token=${embyConfig.token}`);
+        const data = await fetchPlexJson(`${config.host}/library/sections/${sk}/all?type=${type}&X-Plex-Token=${config.token}`, true);
         if (type === 9 || type === 8) {
           items = (data.MediaContainer.Directory || []).map(i => ({ ...i, type }));
         } else {
@@ -759,6 +846,7 @@ let audioQuality = null;
     // BÚSQUEDA EN EMBY EN TIEMPO REAL
 
     function saveServerSettings() {
+      invalidateLibraryMediaCache();
       saveLS('walkman_server_config', JSON.stringify(embyConfig));
     }
 
@@ -947,19 +1035,21 @@ let audioQuality = null;
     }
 
 
-    async function fetchEmbyItems(type, parentId = embyConfig.libraryId, parentKind, artistName) {
+    async function fetchEmbyItems(type, parentId, parentKind, artistName, config = { ...embyConfig }) {
+      parentId = parentId || config.libraryId;
       // DateCreated es opt-in en Emby/Jellyfin (está en el enum ItemFields):
       // sin pedirlo aquí no viene y "Ordenar por Fecha añadida" no puede
       // funcionar. PremiereDate y ProductionYear en cambio son campos base.
-      const fields = "Path,PrimaryImageAspectRatio,BasicSyncInfo,ImageTags,PrimaryImageTag,AlbumPrimaryImageTag,AlbumId,DateCreated,MediaSources,MediaStreams" + (document.body.dataset.theme === 'walkmanhires' ? ',Genres' : '');
+      const fields = "Path,PrimaryImageAspectRatio,BasicSyncInfo,ImageTags,PrimaryImageTag,AlbumPrimaryImageTag,AlbumId,DateCreated,MediaSources,MediaStreams" + ((config.includeGenres ?? document.body.dataset.theme === 'walkmanhires') ? ',Genres' : '');
       let url;
       if (type === 'Audio' && artistName) {
         // Buscar todas las canciones de un artista por nombre
-        url = `${embyConfig.host}/Users/${embyConfig.userId}/Items?SearchTerm=${encodeURIComponent(artistName)}&IncludeItemTypes=Audio&Recursive=true&Fields=${fields}&Limit=100&api_key=${embyConfig.token}`;
+        url = `${config.host}/Users/${config.userId}/Items?SearchTerm=${encodeURIComponent(artistName)}&IncludeItemTypes=Audio&Recursive=true&Fields=${fields}&Limit=100&api_key=${config.token}`;
       } else {
-        url = `${embyConfig.host}/Users/${embyConfig.userId}/Items?ParentId=${parentId}&IncludeItemTypes=${type}&Recursive=true&Fields=${fields}&api_key=${embyConfig.token}`;
+        url = `${config.host}/Users/${config.userId}/Items?ParentId=${parentId}&IncludeItemTypes=${type}&Recursive=true&Fields=${fields}&api_key=${config.token}`;
       }
       const res = await fetch(url);
+      if (!res.ok) throw new Error('Library metadata request failed: ' + res.status);
       return await res.json();
     }
 
