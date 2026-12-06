@@ -1,0 +1,17 @@
+/* Scale the resolved theme base, then allow vertical scrolling for large sleeves. */
+#view-playing[data-theme="modern"] {
+  --album-size: min(calc(var(--album-base) * var(--carousel-size)), calc(100vw - 32px));
+}
+#view-playing .carousel-wrapper { flex-shrink: 0; }
+#view-playing:is([data-theme="classic"], [data-theme="music"]) { align-content: safe center; }
+#view-playing.artwork-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: start;
+}
+#view-playing.artwork-stacked .carousel-wrapper { grid-column: 1; grid-row: 1; }
+#view-playing.artwork-stacked .track-header-wrapper { grid-column: 1; grid-row: 2; align-self: start; }
+#view-playing.artwork-stacked .controls-wrapper { grid-column: 1; grid-row: 3; align-self: start; }
+#view-playing[data-theme="classic"].artwork-stacked .carousel-container {
+  width: calc(var(--album-size) * 1.34); margin-inline: auto;
+}

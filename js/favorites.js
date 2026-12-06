@@ -11,6 +11,7 @@
     const PLEX_FAVORITE_RATING = 8;
     let favoritesStore = null;
     let favoritesSyncDone = false;
+    let favoritesSyncVersion = 0;
 
     function favoriteBucket(kind) {
       return kind === 'Albums' ? 'albums' : 'songs';
@@ -96,6 +97,7 @@
       else delete bucket[key];
       item.IsFavorite = on;
       saveFavoritesStore();
+      invalidateLibraryMediaCache();
       updateFavoritesCount();
       if (typeof updateMusicThemeData === 'function') updateMusicThemeData();
       return true;
@@ -187,13 +189,18 @@
       if (favoritesSyncDone && !force) return;
       if (!embyConfig.host || !embyConfig.token) return;
       if ((st === 'emby' || st === 'jellyfin') && !embyConfig.userId) return;
+      const version = favoritesSyncVersion;
+      const source = categoryCountsSource();
+      const current = () => version === favoritesSyncVersion && source === categoryCountsSource();
       favoritesSyncDone = true;
       try {
         if (st === 'plex') {
           const [albums, songs] = await Promise.all([plexFetchFavorites(9), plexFetchFavorites(10)]);
+          if (!current()) return;
           storeFavorites(albums.concat(songs));
         } else {
           const items = await embyFetchFavorites();
+          if (!current()) return;
           // Si el servidor falla, conservamos lo que ya teníamos
           if (!items) { favoritesSyncDone = false; return; }
           storeFavorites(items);
@@ -201,11 +208,12 @@
         updateFavoritesCount();
       } catch (e) {
         // Para no quedarnos sin favoritos hasta la próxima recarga de la página
-        favoritesSyncDone = false;
+        if (current()) favoritesSyncDone = false;
       }
     }
 
     function invalidateFavoritesCache() {
+      favoritesSyncVersion++;
       favoritesSyncDone = false;
     }
 

@@ -130,6 +130,14 @@ docker-compose up -d
 - Add theme ericsony
 - Add theme WalkmanHiRes
 
+### Version 4.6
+- The lyrics button was not accessible; the "three dots" menu has been added
+- Fix change size of album art all sizes, on all themes
+- Add settings to show more albums arts on carrusel on Modern theme
+- Optimize count number of all song, albums, artists, playlists, folders, Favorites
+- Optimize cache albums arts
+- Optimeze albums images load
+
 ### App update notices
 When hosted over HTTP(S), the app checks `version.json` without using the cached response on each page load. It compares the installed cache revision with the available one and shows an update notice in the selected language. **Update** activates the downloaded service worker, removes obsolete app caches and reloads; server configuration, preferences and local-library storage are preserved. **Later** hides the notice until the next page load. Offline checks leave the current installation unchanged.
 
@@ -145,6 +153,7 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ## Player
 ### Theme Modern
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Modern.png?raw=true" />
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Modern_more.png?raw=true" />
 
 ### Theme Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Classic.png?raw=true" />

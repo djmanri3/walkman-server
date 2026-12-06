@@ -77,6 +77,12 @@
 
     async function handleImageFallback(el, item) {
       if (!el) return;
+      const original = originalArtworkSource(el.src);
+      if (original && original !== el.src) {
+        el.onerror = () => handleImageFallback(el, item);
+        el.src = original;
+        return;
+      }
       el.onerror = null;
       if (!item) { handleArtworkError(el); return; }
       if (item.Type !== 'MusicArtist' || el.dataset.extTried) {

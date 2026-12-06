@@ -15,23 +15,36 @@ body:is([data-theme="modern"], [data-theme="classic"]) :is(#home-grid, #fav-view
   font-feature-settings: 'liga'; color: rgba(255,255,255,.85); pointer-events: none;
 }
 body:is([data-theme="modern"], [data-theme="classic"]) :is([data-category="songs"], [data-preview-category="songs"]) {
-  --music-preview-image: url('../../images/music-previews/songs.png'); --music-preview-icon: 'music_note';
+  --music-preview-image: image-set(url('../../images/music-previews/songs-small.webp') 1x, url('../../images/music-previews/songs.webp') 2x); --music-preview-icon: 'music_note';
 }
 body:is([data-theme="modern"], [data-theme="classic"]) :is([data-category="albums"], [data-preview-category="albums"]) {
-  --music-preview-image: url('../../images/music-previews/albums.png'); --music-preview-icon: 'album';
+  --music-preview-image: image-set(url('../../images/music-previews/albums-small.webp') 1x, url('../../images/music-previews/albums.webp') 2x); --music-preview-icon: 'album';
 }
 body:is([data-theme="modern"], [data-theme="classic"]) [data-category="artists"] {
-  --music-preview-image: url('../../images/music-previews/artists.png'); --music-preview-icon: 'person';
+  --music-preview-image: image-set(url('../../images/music-previews/artists-small.webp') 1x, url('../../images/music-previews/artists.webp') 2x); --music-preview-icon: 'person';
 }
 body:is([data-theme="modern"], [data-theme="classic"]) [data-category="playlists"] {
-  --music-preview-image: url('../../images/music-previews/playlists.png'); --music-preview-icon: 'queue_music';
+  --music-preview-image: image-set(url('../../images/music-previews/playlists-small.webp') 1x, url('../../images/music-previews/playlists.webp') 2x); --music-preview-icon: 'queue_music';
 }
 body:is([data-theme="modern"], [data-theme="classic"]) [data-category="favorites"] {
-  --music-preview-image: url('../../images/music-previews/favorites.png'); --music-preview-icon: 'favorite';
+  --music-preview-image: image-set(url('../../images/music-previews/favorites-small.webp') 1x, url('../../images/music-previews/favorites.webp') 2x); --music-preview-icon: 'favorite';
   background-position: center 25% !important;
 }
 
 body:is([data-theme="modern"], [data-theme="classic"]) [data-category="folders"] {
-  --music-preview-image: url('../../images/music-previews/folders.png'); --music-preview-icon: 'folder';
+  --music-preview-image: image-set(url('../../images/music-previews/folders-small.webp') 1x, url('../../images/music-previews/folders.webp') 2x); --music-preview-icon: 'folder';
   background-position: center 35% !important;
 }
+
+/* The number of Modern covers follows the available carousel width. */
+body:not([data-theme="modern"]) .modern-only { display: none; }
+.modern-cover-count-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#modern-cover-count { width: 64px; padding: 6px; color: inherit; background: #222; border: 1px solid #555; border-radius: 4px; font: inherit; }
+#modern-cover-count-hint { color: #aaa; font-size: 12px; line-height: 1.5; margin: 10px 0 0; }
+#view-playing[data-theme="modern"] .art-card.modern-extra {
+  padding: 0; border: 0; cursor: pointer;
+  transform: translateX(calc(var(--modern-slot) * var(--album-shift))) scale(var(--modern-scale));
+  opacity: 1; filter: brightness(.7); z-index: 1;
+}
+#view-playing[data-theme="modern"] .art-card.modern-extra:hover { filter: brightness(.95); }
+#view-playing[data-theme="modern"] .art-card:is(.prev, .next) { opacity: 1; }

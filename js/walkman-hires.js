@@ -211,6 +211,7 @@ async function refreshWalkmanHiResLibrary() {
   const button = document.getElementById('walkman-hires-library-refresh');
   if (button.disabled) return;
   button.disabled = true;
+  invalidateLibraryMediaCache();
   try { await updateCategoryCounts(); }
   catch (error) { showToast(t('hiresLoadError')); }
   finally { button.disabled = false; }
@@ -243,8 +244,7 @@ function initWalkmanHiResMiniSwipe() {
     page.className = 'walkman-hires-mini-page';
     const image = document.createElement('img');
     image.alt = ''; image.draggable = false;
-    image.onerror = () => { image.onerror = null; image.src = defaultPlaceholder; };
-    image.src = item ? getEmbyImageUrl(item) : defaultPlaceholder;
+    setArtworkImage(image, getEmbyImageUrl(item, 64));
     const copy = document.createElement('span'); copy.className = 'walkman-hires-mini-page-copy';
     const title = document.createElement('span'); title.textContent = item?.Name || '';
     const artist = document.createElement('span'); artist.textContent = (item?.Artists || []).join(', ') || item?.AlbumArtist || '';

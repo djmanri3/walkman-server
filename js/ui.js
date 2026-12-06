@@ -353,6 +353,84 @@
 
     function initPlayingTheme() {
       applyPlayingTheme(loadLS('walkman_playing_theme'));
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      const observer = new ResizeObserver(() => updateModernCovers());
+      observer.observe(carousel);
+      observer.observe(document.getElementById('card-current'));
+      window.addEventListener('resize', updateModernCovers);
+    }
+
+    function modernCoverLayout() {
+      const view = document.getElementById('view-playing');
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      // Settings also open from the library, while the player is hidden.
+      // Measure it synchronously without changing the selected tab.
+      const display = view.style.display;
+      if (!view.getClientRects().length) view.style.display = 'flex';
+      const size = document.getElementById('card-current').offsetWidth;
+      const available = carousel.clientWidth;
+      view.style.display = display;
+      // Include each sleeve's reduced width when finding the outermost slot.
+      // Keep the original three on narrow screens where the sides peek out.
+      let slots = 1;
+      while (size > 0 && ((slots + 1) * .58 + modernCoverScale(slots + 1) / 2) * size <= available / 2) slots++;
+      const max = 1 + slots * 2;
+      const preferred = Math.max(3, 1 + 2 * Math.floor((Number(loadLS('walkman_modern_cover_count')) || 3) / 2));
+      const count = Math.min(max, preferred);
+      return { max, count, first: -Math.floor((count - 1) / 2), last: Math.ceil((count - 1) / 2) };
+    }
+
+    function modernCoverScale(distance) {
+      return Math.pow(.82, distance);
+    }
+
+    function setModernCoverCount(value) {
+      const count = Math.min(modernCoverLayout().max, Math.max(3, 1 + 2 * Math.floor((Number(value) || 3) / 2)));
+      saveLS('walkman_modern_cover_count', String(count));
+      document.querySelector('#view-playing .carousel-container').cancelAlbumSwipe?.();
+      updateModernCovers();
+    }
+
+    function updateModernCovers() {
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      if (document.getElementById('view-playing').dataset.theme !== 'modern') {
+        carousel.querySelectorAll('.modern-extra').forEach(card => card.remove());
+        return;
+      }
+      const { max, count, first, last } = modernCoverLayout();
+      const input = document.getElementById('modern-cover-count');
+      input.max = max;
+      input.value = count;
+      const wanted = new Set();
+      for (let slot = first; slot <= last; slot++) {
+        if (Math.abs(slot) < 2) continue;
+        const index = currentTrackIndex + slot, track = playlist[index];
+        if (!track) continue;
+        wanted.add(String(slot));
+        let card = carousel.querySelector(`[data-modern-slot="${slot}"]`);
+        if (!card) {
+          card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'art-card modern-extra';
+          card.dataset.modernSlot = slot;
+          card.style.setProperty('--modern-slot', slot);
+          card.style.setProperty('--modern-scale', modernCoverScale(Math.abs(slot)));
+          const img = document.createElement('img');
+          img.draggable = false;
+          img.alt = '';
+          card.appendChild(img);
+          card.addEventListener('click', () => playTrack(currentTrackIndex + slot));
+          const nearer = [...carousel.querySelectorAll('.modern-extra')]
+            .find(other => Math.abs(Number(other.dataset.modernSlot)) < Math.abs(slot));
+          carousel.insertBefore(card, nearer || null);
+        }
+        card.setAttribute('aria-label', track.Name || track.Album || '');
+        const img = card.querySelector('img'), url = getEmbyImageUrl(track);
+        if (img.getAttribute('src') !== url) setCardImg(img, url);
+      }
+      carousel.querySelectorAll('.modern-extra').forEach(card => {
+        if (!wanted.has(card.dataset.modernSlot)) card.remove();
+      });
     }
 
     function updatePlayingThemeData() {
@@ -387,7 +465,7 @@
       document.getElementById('z1-mini-title').textContent = track.Name || '';
       document.getElementById('z1-mini-artist').textContent = (track.Artists || []).join(', ') || track.AlbumArtist || '';
       const img = document.getElementById('z1-mini-cover');
-      const url = getEmbyImageUrl(track);
+      const url = getEmbyImageUrl(track, 64);
       if (img.getAttribute('src') !== url) setCardImg(img, url);
       document.getElementById('z1-mini-play-icon').textContent = audio.paused ? 'play_arrow' : 'pause';
     }
@@ -416,6 +494,18 @@
 
     function updateZ1Layout() {
       const view = document.getElementById('view-playing');
+      view.classList.remove('artwork-stacked');
+      const theme = view.dataset.theme;
+      if (view.classList.contains('active') && ['classic', 'music', 'ericsony', 'walkmanhires'].includes(theme)) {
+        const style = getComputedStyle(view);
+        const available = view.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // The container resizes immediately; the sleeve itself animates for 600 ms.
+        const cover = view.querySelector('.carousel-container').offsetHeight - (theme === 'classic' ? 30 : 0);
+        const columns = style.gridTemplateColumns.split(' ').length;
+        // Large sleeves move above the metadata and transport when two columns no longer fit.
+        view.classList.toggle('artwork-stacked', Number(getComputedStyle(document.documentElement).getPropertyValue('--carousel-size')) > 1 && columns > 1 &&
+          cover * (theme === 'classic' ? 1.34 : 1) + parseFloat(style.columnGap) + 320 > available);
+      }
       view.classList.remove('z1-stacked');
       if (view.dataset.theme !== 'z1' || !view.classList.contains('active')) return;
       if (!window.matchMedia('(min-aspect-ratio: 6/5)').matches) return;
@@ -510,7 +600,7 @@
           items.forEach(item => {
             const div = document.createElement('div');
             div.className = 'list-item';
-            const imgUrl = getEmbyImageUrl(item);
+            const imgUrl = getEmbyImageUrl(item, 64);
             
             renderMediaRow(div, imgUrl, item.Name, `${item.Type} • ${item.AlbumArtist || item.Artists ? (item.Artists || []).join(', ') : ''}`);
             const imgEl = div.querySelector('img');
@@ -792,6 +882,10 @@
     }
 
     async function refreshFeatured() {
+      if (!isFeaturedEnabled()) { applyFeaturedVisibility(); return; }
+      const source = categoryCountsSource();
+      const cache = mediaCacheEntries();
+      const current = () => source === categoryCountsSource() && cache === mediaCacheEntries() && isFeaturedEnabled();
       const el = document.querySelector('.featured-refresh');
       if (el) {
         el.classList.remove('spinning');
@@ -803,66 +897,96 @@
       if (!types || !types.Album) return;
       try {
         const fdata = await fetchItems(types.Album);
-        const albums = fdata.Items || fdata || [];
+        if (!current()) return;
+        const albums = (fdata.Items || fdata || []).slice().sort(() => Math.random() - 0.5).slice(0, 10);
         if (albums.length > 0) {
-          await resolveAlbumCoverIds(albums);
+          await resolveAlbumCoverIds(albums, false);
+          if (!current()) return;
           renderFeaturedAlbums(albums);
         }
       } catch (e) {}
     }
 
-    // Fix carátulas de álbumes (Emby/Jellyfin): el Id del álbum listado a
-    // veces da 404 aunque reporte imagen; el fiable es el Id de la canción,
-    // que es el álbum físico que sí tiene la portada. Se reutiliza en el side
-    // show, en el recuento de categorías y en la vista de álbumes.
-    async function resolveAlbumCoverIds(albums) {
+    // Build the track-to-album lookup once for each cached library response.
+    // Prefer album IDs; names are only safe when they identify a single album.
+    const albumCoverIndexes = new WeakMap();
+
+    function albumCoverIndex(data) {
+      if (albumCoverIndexes.has(data)) return albumCoverIndexes.get(data);
+      const byId = new Map();
+      const byName = new Map();
+      const text = value => String(value || '').trim().toLowerCase();
+      for (const track of data.Items || []) {
+        if (!track.Id) continue;
+        const id = String(track.AlbumId || '');
+        const title = text(track.Album);
+        const artist = text(track.AlbumArtist || track.Artists?.[0]);
+        const merge = group => {
+          if (!group.trackId) group.trackId = track.Id;
+          group.hasHiRes ||= isHiResAudio(track);
+          if (id) group.albumIds.add(id);
+          return group;
+        };
+        const group = () => ({ trackId: '', hasHiRes: false, albumIds: new Set() });
+        if (id) byId.set(id, merge(byId.get(id) || group()));
+        if (title) {
+          if (!byName.has(title)) byName.set(title, new Map());
+          const artists = byName.get(title);
+          artists.set(artist, merge(artists.get(artist) || group()));
+        }
+      }
+      const index = { find(album) {
+        const exact = byId.get(String(album.Id));
+        if (exact) return exact;
+        const artists = byName.get(text(album.Name));
+        if (!artists) return null;
+        const artist = text(album.AlbumArtist || album.Artists?.[0]);
+        const match = artist ? artists.get(artist) : artists.size === 1 ? artists.values().next().value : null;
+        return match && match.albumIds.size <= 1 ? match : null;
+      } };
+      albumCoverIndexes.set(data, index);
+      return index;
+    }
+
+    async function resolveAlbumCoverIds(albums, scanLibrary = true) {
       if (!Array.isArray(albums) || albums.length === 0) return;
       const st = embyConfig.serverType;
       const types = SERVER_TYPES[st];
+      const cache = mediaCacheEntries();
+      const current = () => cache === mediaCacheEntries();
       try {
-        const songsData = await fetchItems(types.Audio);
-        const idByTrackAlbum = {};
-        const hiresByAlbum = {};
-        (songsData.Items || []).forEach(s => {
-          if (s.Id && s.Album && !idByTrackAlbum[s.Album]) {
-            idByTrackAlbum[s.Album] = s.Id;
+        const songsData = await (scanLibrary ? fetchItems(types.Audio)
+          : peekLibraryMedia(types.Audio) || Promise.resolve({ Items: [] }));
+        if (!current()) return;
+        const index = albumCoverIndex(songsData);
+        for (const item of albums) {
+          const match = index.find(item);
+          if (!match) continue;
+          if ((st === 'emby' || st === 'jellyfin') && (!item.AlbumId || item.AlbumId === item.Id)) {
+            item.AlbumId = match.trackId;
           }
-          if (s.Album && isHiResAudio(s)) {
-            hiresByAlbum[s.Album] = true;
-          }
-        });
-        albums.forEach(item => {
-          if (st === 'emby' || st === 'jellyfin') {
-            if (idByTrackAlbum[item.Name] && (!item.AlbumId || item.AlbumId === item.Id)) {
-              item.AlbumId = idByTrackAlbum[item.Name];
-            }
-          }
-          if (hiresByAlbum[item.Name]) item._hasHiRes = true;
-        });
+          item._hasHiRes = match.hasHiRes;
+        }
         if (st !== 'emby' && st !== 'jellyfin') return;
         const pending = albums.filter(item => !item.AlbumId || item.AlbumId === item.Id);
-        await Promise.all(pending.map(async (item) => {
-          try {
-            const sub = await fetchItems(types.Audio, item.Id);
-            const first = (sub.Items || []).find(s => s.Id);
-            if (first && first.Id) item.AlbumId = first.Id;
-            if (!item._hasHiRes && (sub.Items || []).some(s => isHiResAudio(s))) item._hasHiRes = true;
-          } catch (e) {}
+        let next = 0;
+        await Promise.all(Array.from({ length: Math.min(4, pending.length) }, async () => {
+          while (next < pending.length && current()) {
+            const item = pending[next++];
+            try {
+              const sub = await fetchItems(types.Audio, item.Id, 'MusicAlbum');
+              if (!current()) return;
+              const first = (sub.Items || []).find(track => track.Id);
+              if (first) item.AlbumId = first.Id;
+              item._hasHiRes = (sub.Items || []).some(isHiResAudio);
+            } catch (e) {}
+          }
         }));
       } catch (e) {}
     }
 
     async function refreshFeaturedImages() {
-      if (!isFeaturedEnabled()) return;
-      const fst = embyConfig.serverType;
-      if (!fst) return;
-      const ftypes = SERVER_TYPES[fst];
-      if (!ftypes || !ftypes.Album) return;
-      try {
-        const fdata = await fetchItems(ftypes.Album);
-        await resolveAlbumCoverIds(fdata.Items || []);
-        renderFeaturedAlbums(fdata.Items || []);
-      } catch (e) {}
+      return refreshFeatured();
     }
 
     async function playFeaturedAlbum(index) {
@@ -953,7 +1077,7 @@
       items.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        const imgUrl = getEmbyImageUrl(item);
+        const imgUrl = getEmbyImageUrl(item, listArtworkSize(item));
         
         renderMediaRow(div, imgUrl, item.Name, item.AlbumArtist || (item.Artists ? item.Artists.join(', ') : catLabel), item._hasHiRes || isHiResAudio(item));
         decorateMusicMediaRow(div, item, index);
@@ -1052,7 +1176,7 @@
       items.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        const imgUrl = getEmbyImageUrl(item);
+        const imgUrl = getEmbyImageUrl(item, listArtworkSize(item));
 
         renderMediaRow(div, imgUrl, item.Name, item.AlbumArtist || (item.Artists ? item.Artists.join(', ') : (item.Album || '')), item._hasHiRes || isHiResAudio(item));
         decorateMusicMediaRow(div, item, index);
@@ -1150,7 +1274,7 @@
       tracks.forEach((track, index) => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        const imgUrl = getEmbyImageUrl(track);
+        const imgUrl = getEmbyImageUrl(track, 64);
 
         renderMediaRow(div, imgUrl, track.Name, track.Artists ? track.Artists.join(', ') : t('unknown'), isHiResAudio(track));
         decorateMusicMediaRow(div, track, index, true);
@@ -1498,9 +1622,74 @@
       el.style.display = 'none';
     }
 
+    // Buttons and touch gestures share the same positions, scales and cover order.
+    function createModernCarouselMotion(source, target, initialPositions) {
+      const carousel = document.querySelector('#view-playing .carousel-container');
+      const current = document.getElementById('card-current');
+      current.classList.remove('card-pop');
+      const rect = current.getBoundingClientRect(), root = carousel.getBoundingClientRect();
+      if (!current.offsetWidth || !rect.width) return null;
+      const zoom = rect.width / current.offsetWidth, width = current.offsetWidth;
+      const layout = modernCoverLayout();
+      const delta = source === playlist.length - 1 && target === 0 && repeatMode === 1 ? 1 : target - source;
+      const entries = new Map();
+      for (let slot = layout.first; slot <= layout.last; slot++) {
+        if (playlist[source + slot]) entries.set(source + slot, { start: slot, end: slot - delta });
+      }
+      initialPositions?.forEach((state, index) => {
+        if (playlist[index]) entries.set(index, { start: state.position, end: state.end - delta });
+      });
+      for (let slot = layout.first; slot <= layout.last; slot++) {
+        const index = target + slot;
+        if (!playlist[index]) continue;
+        if (entries.has(index)) entries.get(index).end = slot;
+        else entries.set(index, { start: slot + delta, end: slot });
+      }
+      const layer = document.createElement('div');
+      layer.className = 'album-swipe-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      carousel.appendChild(layer);
+      entries.forEach((entry, index) => {
+        const copy = current.cloneNode(true);
+        [copy, ...copy.querySelectorAll('[id], [onclick]')].forEach(el => {
+          el.removeAttribute('id'); el.removeAttribute('onclick');
+        });
+        copy.className = 'art-card swipe-card';
+        copy.dataset.trackIndex = index;
+        copy.style.cssText = `left:${(rect.left-root.left)/zoom}px;top:${(rect.top-root.top)/zoom}px;width:${width}px;height:${current.offsetHeight}px;transition:none;animation:none;pointer-events:none;opacity:1;`;
+        copy.querySelector('img').src = getEmbyImageUrl(playlist[index]);
+        const badge = copy.querySelector('.hires-badge');
+        if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(playlist[index]));
+        layer.appendChild(copy);
+        entry.copy = copy;
+      });
+      let currentProgress = 0;
+      const draw = progress => {
+        currentProgress = progress;
+        entries.forEach(({ copy, start, end }) => {
+          const position = start + (end - start) * progress, distance = Math.abs(position);
+          const edge = position < 0 ? -layout.first : layout.last;
+          copy.style.transform = `translateX(${position * width * .58}px) scale(${modernCoverScale(distance)})`;
+          copy.style.filter = `brightness(${1 - .3 * Math.min(1, distance)})`;
+          copy.style.zIndex = String(10000 - Math.round(distance * 100));
+          // Reveal entering sleeves at the edge without making them translucent.
+          const clipped = Math.min(100, Math.max(0, distance - edge) * 100);
+          copy.style.visibility = clipped >= 100 ? 'hidden' : 'visible';
+          copy.style.clipPath = clipped > 0
+            ? `inset(0 ${position > 0 ? clipped : 0}% 0 ${position < 0 ? clipped : 0}%)` : 'none';
+          const badge = copy.querySelector('.hires-badge');
+          if (badge) badge.style.opacity = String(Math.max(0, 1 - distance));
+        });
+      };
+      carousel.classList.add('album-swiping');
+      draw(0);
+      const snapshot = () => new Map([...entries].map(([index, { start, end }]) =>
+        [index, { position: start + (end - start) * currentProgress, end }]));
+      return { layer, draw, width, zoom, snapshot };
+    }
+
     function initAlbumSwipe() {
       const carousel = document.querySelector('#view-playing .carousel-container');
-      const cards = [...carousel.querySelectorAll(':scope > .art-card')];
       let gesture = null, motion = null, frame = null;
       let suppressClickUntil = 0;
 
@@ -1514,6 +1703,23 @@
       function cancel() { gesture = null; clearMotion(); }
       carousel.cancelAlbumSwipe = cancel;
       window.addEventListener('resize', cancel);
+      carousel.captureModernTransition = () => motion?.visual?.snapshot();
+      carousel.animateModernTransition = (source, target, initialPositions) => {
+        cancel();
+        const visual = createModernCarouselMotion(source, target, initialPositions);
+        if (!visual) return false;
+        motion = { layer: visual.layer, visual };
+        const started = performance.now();
+        function tick(now) {
+          if (currentTrackIndex !== target) { cancel(); return; }
+          const t = Math.min(1, (now - started) / 400);
+          visual.draw(1 - Math.pow(1 - t, 3));
+          if (t < 1) frame = requestAnimationFrame(tick);
+          else clearMotion();
+        }
+        frame = requestAnimationFrame(tick);
+        return true;
+      };
 
       function copyCard(source, layer, left, top, width, height) {
         const copy = source.cloneNode(true);
@@ -1526,6 +1732,15 @@
         return copy;
       }
       function beginMotion(g, direction) {
+        if (document.getElementById('view-playing').dataset.theme === 'modern') {
+          const index = direction < 0
+            ? (g.index + 1 < playlist.length ? g.index + 1 : (repeatMode === 1 ? 0 : g.index))
+            : Math.max(0, g.index - 1);
+          const visual = createModernCarouselMotion(g.index, index);
+          motion = { ...visual, visual, index, source: g.index, direction, progress: 0 };
+          return;
+        }
+        const cards = ['card-prev', 'card-current', 'card-next'].map(id => document.getElementById(id));
         const current = document.getElementById('card-current');
         current.classList.remove('card-pop');
         const rect = current.getBoundingClientRect(), root = carousel.getBoundingClientRect();
@@ -1589,12 +1804,14 @@
             if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(playlist[outerIndex]));
             motion.modernCards.push({copy,slot:-direction*2});
           }
+
         }
         carousel.classList.add('album-swiping');
       }
       function draw(progress) {
         const m = motion;
         m.progress = progress;
+        if (m.visual) { m.visual.draw(progress); return; }
         if (m.music) {
           m.outgoing.style.transform = `translateX(${m.direction * progress * m.width * 1.08}px)`;
           m.incoming.style.transform = `translateX(${-m.direction * (1 - progress) * m.width * 1.08}px)`;
@@ -1636,13 +1853,14 @@
             // The cover nearest the center stays opaque, so the artwork
             // behind it does not bleed through while the front order swaps.
             let opacity = distance<=1 ? Math.min(1,1.5-distance) : Math.max(0,(2-distance)*0.5);
+
             if (copy===m.incoming && m.index===m.source) opacity = 0;
             if (copy===m.outgoing && m.index!==m.source-m.direction) opacity *= 1-progress;
             copy.style.transformOrigin = 'center';
             copy.style.transform = `translateX(${position*m.width*0.58}px) scale(${scale})`;
             copy.style.opacity = String(opacity);
             copy.style.filter = `brightness(${1-0.3*Math.min(1,distance)})`;
-            copy.style.zIndex = String(10+Math.round((2-distance)*100));
+            copy.style.zIndex = String(210-Math.round(distance*100));
             const badge = copy.querySelector('.hires-badge');
             if (badge) badge.style.opacity = String(Math.max(0,1-distance));
           });
@@ -1739,6 +1957,7 @@
 
     function refreshCarouselImages() {
       updatePlayingThemeData();
+      updateModernCovers();
       const queued = ['classic', 'z1'].includes(document.getElementById('view-playing').dataset.theme);
       // Classic and Z1 stack the next two queued tracks behind the current artwork.
       const indexes = queued

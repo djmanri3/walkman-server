@@ -63,6 +63,7 @@ async function drag(dx,dy=0,{cancel=false,start,verifyMotion=false}={}) {
   })()`);
   assert(Math.abs(geometry.realX-geometry.copyX)>30,'Cover does not follow the finger');
   if(geometry.theme==='modern') {
+   assert(await run("[...document.querySelectorAll('.album-swipe-layer .swipe-card')].every(card=>[0,1].includes(Number(getComputedStyle(card).opacity)))"),'Modern swipe covers must not be translucent');
    assert(Math.abs(geometry.centerDelta-dx)<3,'Modern cover does not move with the finger');
    assert(Math.abs(geometry.rotation)<0.001,'Modern cover tilts during swipe');
    assert.equal(geometry.frontOpacity,1,'The front cover should not show other artwork through it');
@@ -73,6 +74,119 @@ async function drag(dx,dy=0,{cancel=false,start,verifyMotion=false}={}) {
  await command('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
  await wait(700);
 }
+// Modern cover count: real geometry, persistence, resize, clicks and swipes.
+const originalQueue=await run('playlist.map(track=>({...track}))');
+await command('Emulation.setDeviceMetricsOverride',{width:1900,height:700,deviceScaleFactor:1,mobile:false});
+await run("playlist=Array.from({length:61},(_,i)=>({...playlist[i%3],Id:'cover-'+i,Name:'Cover '+i}));playTrack(30,true);setPlayingTheme('modern');setCarouselZoom(55)");
+await wait(700);
+const maximum=await run('modernCoverLayout().max');
+assert(maximum>=5,'Wide screen must allow more than three covers');
+await run('setModernCoverCount(2)');
+assert.equal(await run('Number(document.getElementById("modern-cover-count").value)'),3);
+await run('setModernCoverCount(4)');
+assert.equal(await run('Number(document.getElementById("modern-cover-count").value)'),5,'Counts must increase in pairs');
+assert.equal(await run('document.querySelectorAll(".modern-extra").length'),2,'Each step must add one cover on each side');
+await run('setModernCoverCount(999)');await wait(700);
+assert.equal(await run('Number(loadLS("walkman_modern_cover_count"))'),maximum,'Count must clamp to screen capacity');
+assert.equal(await run('document.querySelectorAll(".modern-extra").length'),maximum-3);
+assert(await run("[...document.querySelectorAll('#view-playing .art-card')].every(card=>Number(getComputedStyle(card).opacity)===1)"),'All Modern covers must be opaque');
+await run("switchTab('music');setModernCoverCount(4)");
+assert.equal(await run('Number(document.getElementById("modern-cover-count").max)'),maximum,'Settings must measure the player from the library');
+assert.equal(await run('Number(document.getElementById("modern-cover-count").value)'),5);
+assert.equal(await run('document.getElementById("view-playing").classList.contains("active")'),false,'Measurement must keep the selected tab');
+await run("switchTab('playing');setModernCoverCount(999)");await wait(700);
+const expandedShot=await command('Page.captureScreenshot',{format:'png'});
+fs.writeFileSync(path.join(artifacts,'modern-expanded.png'),Buffer.from(expandedShot.data,'base64'));
+
+assert(await run(`(()=>{
+ const root=document.querySelector('#view-playing .carousel-container').getBoundingClientRect();
+ return [...document.querySelectorAll('.modern-extra')].every(card=>{const r=card.getBoundingClientRect();return r.left>=root.left-1&&r.right<=root.right+1});
+})()`),'Additional covers must fit inside the carousel');
+assert(await run(`(()=>{
+ const center=document.getElementById('card-current').getBoundingClientRect().width;
+ const near=document.getElementById('card-next').getBoundingClientRect().width;
+ const cards=[...document.querySelectorAll('.modern-extra')].filter(card=>Number(card.dataset.modernSlot)>0)
+  .sort((a,b)=>Number(a.dataset.modernSlot)-Number(b.dataset.modernSlot));
+ let previous=near;
+ return center>near && cards.every(card=>{
+  const width=card.getBoundingClientRect().width;
+  const smaller=width<previous;
+  previous=width;
+  return smaller;
+ });
+})()`),'Modern covers must get progressively smaller away from the center');
+await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+await run('setCarouselZoom(100)');await wait(700);
+assert.equal(await run('Number(document.getElementById("modern-cover-count").max)'),3);
+assert.equal(await run('document.querySelectorAll(".modern-extra").length'),0);
+assert.equal(await run('Number(loadLS("walkman_modern_cover_count"))'),maximum,'Resize must retain preferred count');
+await command('Emulation.setDeviceMetricsOverride',{width:1900,height:700,deviceScaleFactor:1,mobile:false});
+await run('setCarouselZoom(55)');await wait(700);
+assert.equal(await run('document.querySelectorAll(".modern-extra").length'),maximum-3,'Count must recover on a larger screen');
+// Button changes must move every sleeve and meet the settled layout exactly.
+for (const count of [3,5,7]) {
+ for (const step of [1,-1,3]) {
+  const animation=await run(`(async()=>{
+   setModernCoverCount(${count});playTrack(30,true);
+   const sample=()=>[...document.querySelectorAll('.album-swipe-layer .swipe-card')].map(card=>{
+    const r=card.getBoundingClientRect();return {index:Number(card.dataset.trackIndex),x:r.x+r.width/2,width:r.width,opacity:Number(getComputedStyle(card).opacity)};
+   });
+   playTrack(30+${step});
+   const frames=[sample()];
+   await new Promise(resolve=>{
+    const tick=()=>{const cards=sample();if(cards.length){frames.push(cards);requestAnimationFrame(tick);}else resolve()};
+    requestAnimationFrame(tick);
+   });
+   const settled=[...document.querySelectorAll('#view-playing .carousel-container > .art-card')].filter(card=>getComputedStyle(card).display!=='none').map(card=>{
+    const slot=card.dataset.modernSlot?Number(card.dataset.modernSlot):card.id==='card-prev'?-1:card.id==='card-next'?1:0;
+    const r=card.getBoundingClientRect();return {index:currentTrackIndex+slot,x:r.x+r.width/2,width:r.width};
+   });
+   return {frames,settled};
+  })()`);
+  assert(animation.frames.length>3,'Button change must animate rather than jump');
+  const first=animation.frames[0],mid=animation.frames[Math.floor(animation.frames.length/2)],last=animation.frames.at(-1);
+  for(const initial of first) {
+   const moved=mid.find(card=>card.index===initial.index);
+   assert(Math.sign(moved.x-initial.x)===-Math.sign(step),'Every cover must move in the direction of the song change');
+   assert.equal(moved.opacity,1,'Moving covers must remain opaque');
+  }
+  for(const card of animation.settled) {
+   const previous=last.find(copy=>copy.index===card.index);
+   assert(previous,'Destination cover must participate in the animation');
+   assert(Math.abs(previous.x-card.x)<2&&Math.abs(previous.width-card.width)<2,'Cover jumps when animation ends');
+  }
+ }
+}
+assert(await run(`(async()=>{
+ setModernCoverCount(7);playTrack(30,true);playTrack(31);
+ await new Promise(resolve=>setTimeout(resolve,100));
+ const positions=()=>new Map([...document.querySelectorAll('.album-swipe-layer .swipe-card')].map(card=>{
+  const r=card.getBoundingClientRect();return [card.dataset.trackIndex,{x:r.x,width:r.width}];
+ }));
+ const before=positions();playTrack(32);const after=positions();
+ return [...before].every(([index,r])=>after.has(index)&&Math.abs(after.get(index).x-r.x)<1&&Math.abs(after.get(index).width-r.width)<1);
+})()`),'A second button press must continue from the current animation positions');
+await run('playTrack(30,true);playTrack(31);playTrack(32);playTrack(33)');
+await wait(700);
+assert.equal(await run('currentTrackIndex'),33,'Rapid changes must keep the latest song');
+assert.equal(await run('document.querySelectorAll(".album-swipe-layer").length'),0,'Rapid changes must clean up animation');
+assert(await run('document.getElementById("img-current").src===playlist[33].coverUrl'),'An old animation must not restore stale artwork');
+await run('setModernCoverCount(999);playTrack(30,true)');
+console.log('PASS synchronized Modern button animations with 3/5/7 covers, forward/backward/jumps, final geometry and rapid changes');
+await drag(-75);assert.equal(await run('currentTrackIndex'),31,'Expanded Modern swipe must advance once');
+await drag(75);assert.equal(await run('currentTrackIndex'),30,'Expanded Modern swipe must go back');
+const target=await run('currentTrackIndex+Number(document.querySelector(".modern-extra").dataset.modernSlot)');
+await run('document.querySelector(".modern-extra").click()');await wait(700);
+assert.equal(await run('currentTrackIndex'),target,'Extra cover must play its own queue entry');
+await run('playTrack(60,true)');
+assert(await run('[...document.querySelectorAll(".modern-extra")].every(card=>Number(card.dataset.modernSlot)<0)'),'Missing queue entries must be hidden');
+await run("setPlayingTheme('classic')");
+assert.equal(await run('document.querySelectorAll(".modern-extra").length'),0);
+assert.equal(await run('getComputedStyle(document.getElementById("modern-cover-settings")).display'),'none');
+await run(`playlist=${JSON.stringify(originalQueue)};setPlayingTheme('modern');setModernCoverCount(3);setCarouselZoom(100);playTrack(0,true)`);
+await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+await wait(700);
+console.log('PASS Modern count minimum/maximum, steps of two, geometry, resize persistence, expanded swipes, clicks and theme isolation');
 for(const theme of ['modern','classic','z1']) {
  await run(`setPlayingTheme('${theme}');playTrack(0)`);await wait(700);
  await drag(-110,0,{verifyMotion:true});

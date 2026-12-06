@@ -510,10 +510,11 @@ function decorateMusicMediaRow(row, item, index = 0, detail = false) {
       row.classList.add('music-artist-row');
       const image = row.querySelector('img');
       const originalUrl = new URL(getEmbyImageUrl(item), document.baseURI).href;
+      const thumbnailUrl = new URL(getEmbyImageUrl(item, listArtworkSize(item)), document.baseURI).href;
       const syncPhoto = () => {
-        const isFallback = image.src === new URL(defaultPlaceholder, document.baseURI).href || image.src === emergencyPlaceholder;
+        const isFallback = image.src === defaultPlaceholder || image.src === thumbnailPlaceholder || image.src === emergencyPlaceholder;
         const hasPhoto = image.complete && image.naturalWidth > 0 && !isFallback
-          && (hasServerImage(item) || image.src !== originalUrl);
+          && (hasServerImage(item) || (image.src !== originalUrl && image.src !== thumbnailUrl));
         row.classList.toggle('music-placeholder-row', !hasPhoto);
       };
       image.addEventListener('load', syncPhoto);
@@ -581,10 +582,9 @@ function createMusicLibraryCard(track, onPlay, queueIndex = -1) {
   button.type = 'button';
   button.className = 'music-library-track';
   const image = document.createElement('img');
-  image.src = getEmbyImageUrl(track);
+  setArtworkImage(image, getEmbyImageUrl(track, 192));
   image.alt = '';
   image.loading = 'lazy';
-  image.onerror = () => { image.onerror = null; image.src = defaultPlaceholder; };
   const title = document.createElement('span');
   title.className = 'music-library-card-title';
   title.textContent = track.Name || t('noName');

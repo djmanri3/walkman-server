@@ -2,6 +2,7 @@
     // ---- Sistema de idiomas (i18n) ----
     const I18N = {
       en: {
+        modernCoverCount: "Visible covers · Modern", modernCoverCountHint: "3, 5, 7… The maximum adapts to the screen and artwork size. Shows available tracks in the queue.",
         hiresCassetteToggle: "Show cassette playback screen", hiresCassetteDelay: "Show after", hiresCassetteSeconds: "seconds", hiresCassetteHint: "Appears during playback after no interaction. Tap the cassette to return.", hiresCassetteReturn: "Tap to return", hiresCassetteScreen: "Cassette playback screen",
         hiresLibrary: "Library", hiresAllSongs: "All songs", hiresRecent: "Recently added", hiresResolution: "High resolution", hiresGenres: "Genres", hiresUnknownGenre: "Unknown genre", hiresNoTracks: "No songs in this category.", hiresLoadError: "Could not load this category.",
         pause: "Pause", trackProgress: "Song progress",
@@ -106,6 +107,7 @@
         httpWarning: 'Warning: all HTTP traffic will be allowed, but it is very insecure, since everything may become visible to other users on the network.'
       },
       es: {
+        modernCoverCount: "Carátulas visibles · Modern", modernCoverCountHint: "3, 5, 7… El máximo se adapta a la pantalla y al tamaño de las carátulas. Se muestran las disponibles en la cola.",
         hiresCassetteToggle: "Mostrar pantalla repr. de casete", hiresCassetteDelay: "Mostrar después de", hiresCassetteSeconds: "segundos", hiresCassetteHint: "Durante la reproducción, tras unos segundos sin interacción. Toca el casete para volver.", hiresCassetteReturn: "Toca para volver", hiresCassetteScreen: "Pantalla de reproducción de casete",
         hiresLibrary: "Biblioteca", hiresAllSongs: "Todas las canciones", hiresRecent: "Más recientes", hiresResolution: "Alta resolución", hiresGenres: "Géneros", hiresUnknownGenre: "Sin género", hiresNoTracks: "No hay canciones en esta categoría.", hiresLoadError: "No se pudo cargar esta categoría.",
         pause: "Pausar", trackProgress: "Progreso de la canción",
@@ -210,6 +212,7 @@
         httpWarning: 'Aviso: todo el tráfico que sea http a partir de ahora será permitido, pero es muy inseguro, ya que todo puede llegar a ser visible para otros usuarios de la red.'
       },
       fr: {
+        modernCoverCount: "Pochettes visibles · Modern", modernCoverCountHint: "3, 5, 7… Le maximum dépend de l’écran et de la taille des pochettes. Affiche les titres disponibles dans la file.",
         hiresCassetteToggle: "Afficher l’écran cassette", hiresCassetteDelay: "Afficher après", hiresCassetteSeconds: "secondes", hiresCassetteHint: "S’affiche pendant la lecture après une période sans interaction. Touchez la cassette pour revenir.", hiresCassetteReturn: "Touchez pour revenir", hiresCassetteScreen: "Écran de lecture cassette",
         hiresLibrary: "Bibliothèque", hiresAllSongs: "Tous les morceaux", hiresRecent: "Ajouts récents", hiresResolution: "Haute résolution", hiresGenres: "Genres", hiresUnknownGenre: "Genre inconnu", hiresNoTracks: "Aucun morceau dans cette catégorie.", hiresLoadError: "Impossible de charger cette catégorie.",
         pause: "Pause", trackProgress: "Progression du morceau",
@@ -302,6 +305,7 @@
         httpWarning: 'Attention : tout le trafic HTTP sera autorisé, mais c\'est très peu sûr, car tout peut devenir visible pour d\'autres utilisateurs du réseau.'
       },
       de: {
+        modernCoverCount: "Sichtbare Cover · Modern", modernCoverCountHint: "3, 5, 7… Das Maximum richtet sich nach Bildschirm und Covergröße. Zeigt verfügbare Titel der Warteschlange.",
         hiresCassetteToggle: "Kassettenwiedergabe anzeigen", hiresCassetteDelay: "Anzeigen nach", hiresCassetteSeconds: "Sekunden", hiresCassetteHint: "Erscheint bei Wiedergabe ohne Interaktion. Zum Zurückkehren auf die Kassette tippen.", hiresCassetteReturn: "Zum Zurückkehren tippen", hiresCassetteScreen: "Kassettenwiedergabe",
         hiresLibrary: "Bibliothek", hiresAllSongs: "Alle Titel", hiresRecent: "Zuletzt hinzugefügt", hiresResolution: "Hohe Auflösung", hiresGenres: "Genres", hiresUnknownGenre: "Unbekanntes Genre", hiresNoTracks: "Keine Titel in dieser Kategorie.", hiresLoadError: "Diese Kategorie konnte nicht geladen werden.",
         pause: "Pausieren", trackProgress: "Titelfortschritt",
@@ -393,6 +397,7 @@
         httpWarning: 'Warnung: Der gesamte HTTP-Verkehr wird erlaubt, aber das ist sehr unsicher, da alles für andere Benutzer im Netzwerk sichtbar werden kann.'
       },
       it: {
+        modernCoverCount: "Copertine visibili · Modern", modernCoverCountHint: "3, 5, 7… Il massimo dipende dallo schermo e dalle dimensioni delle copertine. Mostra i brani disponibili in coda.",
         hiresCassetteToggle: "Mostra schermata cassetta", hiresCassetteDelay: "Mostra dopo", hiresCassetteSeconds: "secondi", hiresCassetteHint: "Appare durante la riproduzione senza interazioni. Tocca la cassetta per tornare.", hiresCassetteReturn: "Tocca per tornare", hiresCassetteScreen: "Schermata riproduzione cassetta",
         hiresLibrary: "Libreria", hiresAllSongs: "Tutti i brani", hiresRecent: "Aggiunti di recente", hiresResolution: "Alta risoluzione", hiresGenres: "Generi", hiresUnknownGenre: "Genere sconosciuto", hiresNoTracks: "Nessun brano in questa categoria.", hiresLoadError: "Impossibile caricare questa categoria.",
         pause: "Pausa", trackProgress: "Avanzamento del brano",
@@ -484,6 +489,7 @@
         httpWarning: 'Avviso: tutto il traffico HTTP sarà consentito, ma è molto insicuro, poiché tutto può diventare visibile ad altri utenti della rete.'
       },
       pt: {
+        modernCoverCount: "Capas visíveis · Modern", modernCoverCountHint: "3, 5, 7… O máximo depende do ecrã e do tamanho das capas. Mostra as faixas disponíveis na fila.",
         hiresCassetteToggle: "Mostrar tela de reprodução de cassete", hiresCassetteDelay: "Mostrar após", hiresCassetteSeconds: "segundos", hiresCassetteHint: "Aparece durante a reprodução sem interação. Toque no cassete para voltar.", hiresCassetteReturn: "Toque para voltar", hiresCassetteScreen: "Tela de reprodução de cassete",
         hiresLibrary: "Biblioteca", hiresAllSongs: "Todas as músicas", hiresRecent: "Adicionadas recentemente", hiresResolution: "Alta resolução", hiresGenres: "Gêneros", hiresUnknownGenre: "Gênero desconhecido", hiresNoTracks: "Nenhuma música nesta categoria.", hiresLoadError: "Não foi possível carregar esta categoria.",
         pause: "Pausar", trackProgress: "Progresso da música",
