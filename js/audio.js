@@ -421,7 +421,13 @@
     }
 
     function toggleEqualizer() {
-      if(document.body.dataset.theme==='ps3'){ openPS3SettingsPanel('equalizer'); return; }
+      if(document.body.dataset.theme==='ps3'){
+        if(document.getElementById('view-music').classList.contains('active')){
+          openPS3SettingsPanel('equalizer');
+          return;
+        }
+        if(ps3EmbeddedSettings)restorePS3SettingsPanel();
+      }
       initAudioContext();
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -450,6 +456,7 @@
       if (dropdown.classList.contains('open')) {
         dropdown.classList.remove('open');
         document.getElementById('eq-btn').classList.remove('active');
+        document.getElementById('eq-btn').setAttribute('aria-expanded', 'false');
         document.getElementById('eq-overlay').classList.remove('open');
       }
     }

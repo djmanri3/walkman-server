@@ -394,16 +394,32 @@ const PS3_COLORS = {
   silver:   ['#353b43','#626d77','#9ba5ac','#808c96','#c6cfd4','#edf2f5'],
   black:    ['#050609','#11171e','#303943','#222c36','#65727e','#a6b0bb']
 };
-function setPS3Color(color) {
-  if (!Object.hasOwn(PS3_COLORS,color)) return;
-  saveLS('walkman_ps3_color',color);
+let ps3Color = 'red';
+function applyPS3Palette(colors) {
   const properties=['top','middle','bottom','glow','wave','wave-edge'];
-  PS3_COLORS[color].forEach((value,index)=>document.getElementById('ps3-background').style.setProperty('--ps3-'+properties[index],value));
+  colors.forEach((value,index)=>document.getElementById('ps3-background').style.setProperty('--ps3-'+properties[index],value));
   // The scene preview and header use the same palette without changing other themes.
-  for (const property of ['top','bottom']) document.body.style.setProperty('--ps3-'+property,PS3_COLORS[color][property==='top'?0:2]);
+  for (const property of ['top','bottom']) document.body.style.setProperty('--ps3-'+property,colors[property==='top'?0:2]);
+}
+function updatePS3AlbumColor() {
+  if(ps3Color!=='album')return;
+  const image=document.getElementById('img-current');
+  const {r,g,b}=image.complete && image.naturalWidth ? dominantFromCanvas(image,true) : {r:120,g:120,b:120};
+  const tone=(scale,white=0)=>`rgb(${[r,g,b].map(value=>Math.round(value*scale+255*white)).join(',')})`;
+  const colors=[tone(.3),tone(.65),tone(.75,.12),tone(.85),tone(.5,.4),tone(.25,.7)];
+  applyPS3Palette(colors);
+  const swatch=document.querySelector('[data-ps3-color="album"] .ps3-color-swatch');
+  swatch.style.setProperty('--swatch-top',colors[0]);swatch.style.setProperty('--swatch-bottom',colors[2]);
+}
+function setPS3Color(color) {
+  if(color!=='album' && !Object.hasOwn(PS3_COLORS,color))return;
+  ps3Color=color;
+  saveLS('walkman_ps3_color',color);
+  if(color==='album')updatePS3AlbumColor();
+  else applyPS3Palette(PS3_COLORS[color]);
   document.querySelectorAll('[data-ps3-color]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.ps3Color===color)));
 }
-for (const [name,colors] of Object.entries(PS3_COLORS)) {
+for (const [name,colors] of Object.entries({...PS3_COLORS,album:PS3_COLORS.silver})) {
   const key='ps3Color'+name[0].toUpperCase()+name.slice(1);
   const button=document.createElement('button');
   button.type='button'; button.dataset.ps3Color=name;
@@ -416,7 +432,8 @@ for (const [name,colors] of Object.entries(PS3_COLORS)) {
   document.getElementById('ps3-colors').appendChild(button);
 }
 const ps3SavedColor=loadLS('walkman_ps3_color');
-setPS3Color(Object.hasOwn(PS3_COLORS,ps3SavedColor)?ps3SavedColor:'red');
+document.getElementById('img-current').addEventListener('load',updatePS3AlbumColor);
+setPS3Color(ps3SavedColor==='album' || Object.hasOwn(PS3_COLORS,ps3SavedColor)?ps3SavedColor:'red');
 
 
 function updatePS3Favorites() {
