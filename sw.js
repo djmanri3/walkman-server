@@ -1,8 +1,11 @@
-const CACHE_NAME = 'walkman-v110';
+const CACHE_NAME = 'walkman-v130';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './css/styles.css',
+  './css/ps3/styles.css',
+  './js/ps3-theme.js',
+  './sounds/ps3/click.mp3',
   './css/shared/base.css',
   './css/classic/styles.css',
   './css/z1/player.css',

@@ -2,6 +2,9 @@
     // ---- Sistema de idiomas (i18n) ----
     const I18N = {
       en: {
+        ps3NavigationSound: "Navigation sound · XMB",
+        ps3Previous: "Previous track", ps3Next: "Next track", ps3Rewind: "Rewind 5 seconds", ps3Forward: "Forward 5 seconds", ps3Stop: "Stop", ps3Repeat: "Repeat", ps3Shuffle: "Shuffle",
+        ps3Colors: "Classic colors · XMB", ps3Color: "XMB color", ps3ColorRed: "Red", ps3ColorOrange: "Orange", ps3ColorYellow: "Yellow", ps3ColorGreen: "Green", ps3ColorEmerald: "Emerald", ps3ColorTurquoise: "Turquoise", ps3ColorBlue: "Blue", ps3ColorViolet: "Violet", ps3ColorPurple: "Purple", ps3ColorPink: "Pink", ps3ColorSilver: "Silver", ps3ColorBlack: "Black",
         modernCoverCount: "Visible covers · Modern", modernCoverCountHint: "3, 5, 7… The maximum adapts to the screen and artwork size. Shows available tracks in the queue.",
         hiresCassetteToggle: "Show cassette playback screen", hiresCassetteDelay: "Show after", hiresCassetteSeconds: "seconds", hiresCassetteHint: "Appears during playback after no interaction. Tap the cassette to return.", hiresCassetteReturn: "Tap to return", hiresCassetteScreen: "Cassette playback screen",
         hiresLibrary: "Library", hiresAllSongs: "All songs", hiresRecent: "Recently added", hiresResolution: "High resolution", hiresGenres: "Genres", hiresUnknownGenre: "Unknown genre", hiresNoTracks: "No songs in this category.", hiresLoadError: "Could not load this category.",
@@ -107,6 +110,9 @@
         httpWarning: 'Warning: all HTTP traffic will be allowed, but it is very insecure, since everything may become visible to other users on the network.'
       },
       es: {
+        ps3NavigationSound: "Sonido de navegación · XMB",
+        ps3Previous: "Canción anterior", ps3Next: "Canción siguiente", ps3Rewind: "Retroceder 5 segundos", ps3Forward: "Avanzar 5 segundos", ps3Stop: "Detener", ps3Repeat: "Repetir", ps3Shuffle: "Aleatorio",
+        ps3Colors: "Colores clásicos · XMB", ps3Color: "Color XMB", ps3ColorRed: "Rojo", ps3ColorOrange: "Naranja", ps3ColorYellow: "Amarillo", ps3ColorGreen: "Verde", ps3ColorEmerald: "Esmeralda", ps3ColorTurquoise: "Turquesa", ps3ColorBlue: "Azul", ps3ColorViolet: "Violeta", ps3ColorPurple: "Morado", ps3ColorPink: "Rosa", ps3ColorSilver: "Plateado", ps3ColorBlack: "Negro",
         modernCoverCount: "Carátulas visibles · Modern", modernCoverCountHint: "3, 5, 7… El máximo se adapta a la pantalla y al tamaño de las carátulas. Se muestran las disponibles en la cola.",
         hiresCassetteToggle: "Mostrar pantalla repr. de casete", hiresCassetteDelay: "Mostrar después de", hiresCassetteSeconds: "segundos", hiresCassetteHint: "Durante la reproducción, tras unos segundos sin interacción. Toca el casete para volver.", hiresCassetteReturn: "Toca para volver", hiresCassetteScreen: "Pantalla de reproducción de casete",
         hiresLibrary: "Biblioteca", hiresAllSongs: "Todas las canciones", hiresRecent: "Más recientes", hiresResolution: "Alta resolución", hiresGenres: "Géneros", hiresUnknownGenre: "Sin género", hiresNoTracks: "No hay canciones en esta categoría.", hiresLoadError: "No se pudo cargar esta categoría.",
@@ -212,6 +218,9 @@
         httpWarning: 'Aviso: todo el tráfico que sea http a partir de ahora será permitido, pero es muy inseguro, ya que todo puede llegar a ser visible para otros usuarios de la red.'
       },
       fr: {
+        ps3NavigationSound: "Son de navigation · XMB",
+        ps3Previous: "Piste précédente", ps3Next: "Piste suivante", ps3Rewind: "Reculer de 5 secondes", ps3Forward: "Avancer de 5 secondes", ps3Stop: "Arrêter", ps3Repeat: "Répéter", ps3Shuffle: "Aléatoire",
+        ps3Colors: "Couleurs classiques · XMB", ps3Color: "Couleur XMB", ps3ColorRed: "Rouge", ps3ColorOrange: "Orange", ps3ColorYellow: "Jaune", ps3ColorGreen: "Vert", ps3ColorEmerald: "Émeraude", ps3ColorTurquoise: "Turquoise", ps3ColorBlue: "Bleu", ps3ColorViolet: "Violet", ps3ColorPurple: "Pourpre", ps3ColorPink: "Rose", ps3ColorSilver: "Argent", ps3ColorBlack: "Noir",
         modernCoverCount: "Pochettes visibles · Modern", modernCoverCountHint: "3, 5, 7… Le maximum dépend de l’écran et de la taille des pochettes. Affiche les titres disponibles dans la file.",
         hiresCassetteToggle: "Afficher l’écran cassette", hiresCassetteDelay: "Afficher après", hiresCassetteSeconds: "secondes", hiresCassetteHint: "S’affiche pendant la lecture après une période sans interaction. Touchez la cassette pour revenir.", hiresCassetteReturn: "Touchez pour revenir", hiresCassetteScreen: "Écran de lecture cassette",
         hiresLibrary: "Bibliothèque", hiresAllSongs: "Tous les morceaux", hiresRecent: "Ajouts récents", hiresResolution: "Haute résolution", hiresGenres: "Genres", hiresUnknownGenre: "Genre inconnu", hiresNoTracks: "Aucun morceau dans cette catégorie.", hiresLoadError: "Impossible de charger cette catégorie.",
@@ -305,6 +314,9 @@
         httpWarning: 'Attention : tout le trafic HTTP sera autorisé, mais c\'est très peu sûr, car tout peut devenir visible pour d\'autres utilisateurs du réseau.'
       },
       de: {
+        ps3NavigationSound: "Navigationsklang · XMB",
+        ps3Previous: "Vorheriger Titel", ps3Next: "Nächster Titel", ps3Rewind: "5 Sekunden zurück", ps3Forward: "5 Sekunden vor", ps3Stop: "Stopp", ps3Repeat: "Wiederholen", ps3Shuffle: "Zufällig",
+        ps3Colors: "Klassische Farben · XMB", ps3Color: "XMB-Farbe", ps3ColorRed: "Rot", ps3ColorOrange: "Orange", ps3ColorYellow: "Gelb", ps3ColorGreen: "Grün", ps3ColorEmerald: "Smaragd", ps3ColorTurquoise: "Türkis", ps3ColorBlue: "Blau", ps3ColorViolet: "Violett", ps3ColorPurple: "Purpur", ps3ColorPink: "Rosa", ps3ColorSilver: "Silber", ps3ColorBlack: "Schwarz",
         modernCoverCount: "Sichtbare Cover · Modern", modernCoverCountHint: "3, 5, 7… Das Maximum richtet sich nach Bildschirm und Covergröße. Zeigt verfügbare Titel der Warteschlange.",
         hiresCassetteToggle: "Kassettenwiedergabe anzeigen", hiresCassetteDelay: "Anzeigen nach", hiresCassetteSeconds: "Sekunden", hiresCassetteHint: "Erscheint bei Wiedergabe ohne Interaktion. Zum Zurückkehren auf die Kassette tippen.", hiresCassetteReturn: "Zum Zurückkehren tippen", hiresCassetteScreen: "Kassettenwiedergabe",
         hiresLibrary: "Bibliothek", hiresAllSongs: "Alle Titel", hiresRecent: "Zuletzt hinzugefügt", hiresResolution: "Hohe Auflösung", hiresGenres: "Genres", hiresUnknownGenre: "Unbekanntes Genre", hiresNoTracks: "Keine Titel in dieser Kategorie.", hiresLoadError: "Diese Kategorie konnte nicht geladen werden.",
@@ -397,6 +409,9 @@
         httpWarning: 'Warnung: Der gesamte HTTP-Verkehr wird erlaubt, aber das ist sehr unsicher, da alles für andere Benutzer im Netzwerk sichtbar werden kann.'
       },
       it: {
+        ps3NavigationSound: "Suono di navigazione · XMB",
+        ps3Previous: "Brano precedente", ps3Next: "Brano successivo", ps3Rewind: "Indietro di 5 secondi", ps3Forward: "Avanti di 5 secondi", ps3Stop: "Ferma", ps3Repeat: "Ripeti", ps3Shuffle: "Casuale",
+        ps3Colors: "Colori classici · XMB", ps3Color: "Colore XMB", ps3ColorRed: "Rosso", ps3ColorOrange: "Arancione", ps3ColorYellow: "Giallo", ps3ColorGreen: "Verde", ps3ColorEmerald: "Smeraldo", ps3ColorTurquoise: "Turchese", ps3ColorBlue: "Blu", ps3ColorViolet: "Viola", ps3ColorPurple: "Porpora", ps3ColorPink: "Rosa", ps3ColorSilver: "Argento", ps3ColorBlack: "Nero",
         modernCoverCount: "Copertine visibili · Modern", modernCoverCountHint: "3, 5, 7… Il massimo dipende dallo schermo e dalle dimensioni delle copertine. Mostra i brani disponibili in coda.",
         hiresCassetteToggle: "Mostra schermata cassetta", hiresCassetteDelay: "Mostra dopo", hiresCassetteSeconds: "secondi", hiresCassetteHint: "Appare durante la riproduzione senza interazioni. Tocca la cassetta per tornare.", hiresCassetteReturn: "Tocca per tornare", hiresCassetteScreen: "Schermata riproduzione cassetta",
         hiresLibrary: "Libreria", hiresAllSongs: "Tutti i brani", hiresRecent: "Aggiunti di recente", hiresResolution: "Alta risoluzione", hiresGenres: "Generi", hiresUnknownGenre: "Genere sconosciuto", hiresNoTracks: "Nessun brano in questa categoria.", hiresLoadError: "Impossibile caricare questa categoria.",
@@ -489,6 +504,9 @@
         httpWarning: 'Avviso: tutto il traffico HTTP sarà consentito, ma è molto insicuro, poiché tutto può diventare visibile ad altri utenti della rete.'
       },
       pt: {
+        ps3NavigationSound: "Som de navegação · XMB",
+        ps3Previous: "Faixa anterior", ps3Next: "Próxima faixa", ps3Rewind: "Recuar 5 segundos", ps3Forward: "Avançar 5 segundos", ps3Stop: "Parar", ps3Repeat: "Repetir", ps3Shuffle: "Aleatório",
+        ps3Colors: "Cores clássicas · XMB", ps3Color: "Cor XMB", ps3ColorRed: "Vermelho", ps3ColorOrange: "Laranja", ps3ColorYellow: "Amarelo", ps3ColorGreen: "Verde", ps3ColorEmerald: "Esmeralda", ps3ColorTurquoise: "Turquesa", ps3ColorBlue: "Azul", ps3ColorViolet: "Violeta", ps3ColorPurple: "Roxo", ps3ColorPink: "Rosa", ps3ColorSilver: "Prateado", ps3ColorBlack: "Preto",
         modernCoverCount: "Capas visíveis · Modern", modernCoverCountHint: "3, 5, 7… O máximo depende do ecrã e do tamanho das capas. Mostra as faixas disponíveis na fila.",
         hiresCassetteToggle: "Mostrar tela de reprodução de cassete", hiresCassetteDelay: "Mostrar após", hiresCassetteSeconds: "segundos", hiresCassetteHint: "Aparece durante a reprodução sem interação. Toque no cassete para voltar.", hiresCassetteReturn: "Toque para voltar", hiresCassetteScreen: "Tela de reprodução de cassete",
         hiresLibrary: "Biblioteca", hiresAllSongs: "Todas as músicas", hiresRecent: "Adicionadas recentemente", hiresResolution: "Alta resolução", hiresGenres: "Gêneros", hiresUnknownGenre: "Gênero desconhecido", hiresNoTracks: "Nenhuma música nesta categoria.", hiresLoadError: "Não foi possível carregar esta categoria.",

@@ -6,7 +6,17 @@
       document.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
-        if (typing || tag === 'button') return; // no interceptar mientras se escribe
+        if (typing || e.defaultPrevented) return;
+        // In the PS3 library the arrows belong to XMB navigation, not playback.
+        const ps3Library = document.body.dataset.theme === 'ps3'
+          && document.getElementById('view-music').classList.contains('active');
+        if (ps3Library && [' ', 'Spacebar', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+          'm', 'M', 'r', 'R', 's', 'MediaPlayPause', 'MediaPlay', 'MediaPause',
+          'MediaStop', 'MediaTrackPrevious', 'MediaTrackNext'].includes(e.key)) {
+          e.preventDefault();
+          return;
+        }
+        if (tag === 'button') return; // preserve native button activation
 
         switch (e.key) {
           case ' ': case 'Spacebar':
@@ -61,7 +71,7 @@
 
       // Soporte de activación con Enter/Espacio para atributos data-a11y y role=button
       document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) return;
         const t = e.target;
         if (!t || !t.getAttribute) return;
         const role = t.getAttribute('role');

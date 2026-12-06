@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
-  <meta name="walkman-version" content="4.6">
-  <meta name="walkman-cache-version" content="walkman-v110">
+  <meta name="walkman-version" content="5.0">
+  <meta name="walkman-cache-version" content="walkman-v130">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -152,7 +152,7 @@
       <span class="material-icons">code</span>
       GitHub: djmanri3/walkman-server
     </a>
-    <div class="app-version" id="settings-app-version"><span data-i18n="appVersion">Versión</span><span>4.6</span></div>
+    <div class="app-version" id="settings-app-version"><span data-i18n="appVersion">Versión</span><span>5.0</span></div>
   </div>
 
 
@@ -246,6 +246,10 @@
           </svg>
           <span class="playing-theme-caption"><span>WalkmanHiRes</span><span class="material-icons theme-check" aria-hidden="true">check_circle</span></span>
         </button>
+        <button type="button" class="playing-theme-option" data-playing-theme="ps3" aria-pressed="false" onclick="setPlayingTheme('ps3')">
+          <svg class="playing-theme-preview" viewBox="0 0 160 104" aria-hidden="true"><defs><linearGradient id="ps3-preview" x2="0" y2="1"><stop stop-color="#b40919"/><stop offset="1" stop-color="#ff9426"/></linearGradient></defs><rect width="160" height="104" fill="url(#ps3-preview)"/><path d="M0 64 Q50 87 160 42V104H0Z" fill="#ffb546" opacity=".55"/><g fill="white" font-family="sans-serif"><text x="14" y="28" font-size="16">♫</text><text x="39" y="27" font-size="9">Music</text><text x="39" y="39" font-size="6">XrossMediaBar</text></g><path d="M84 85h61" stroke="white"/><path d="M84 85h18" stroke="#456cff"/></svg>
+          <span class="playing-theme-caption"><span>PS3 · XMB</span><span class="material-icons theme-check" aria-hidden="true">check_circle</span></span>
+        </button>
       </div>
     </div>
 
@@ -255,6 +259,18 @@
         <input id="modern-cover-count" type="number" min="3" max="3" step="2" value="3" onchange="setModernCoverCount(this.value)" aria-describedby="modern-cover-count-hint">
       </label>
       <p id="modern-cover-count-hint" data-i18n="modernCoverCountHint">3, 5, 7… El máximo se adapta a la pantalla y al tamaño de las carátulas. Se muestran las disponibles en la cola.</p>
+    </div>
+
+    <div class="settings-group ps3-only" id="ps3-color-settings">
+      <div class="settings-group-label" id="ps3-colors-label" data-i18n="ps3Colors">Colores clásicos · XMB</div>
+      <div id="ps3-colors" role="group" aria-labelledby="ps3-colors-label"></div>
+    </div>
+
+    <div class="settings-group ps3-only" id="ps3-sound-settings">
+      <label class="ps3-sound-option" for="ps3-navigation-sound">
+        <span data-i18n="ps3NavigationSound">Sonido de navegación · XMB</span>
+        <input type="checkbox" role="switch" id="ps3-navigation-sound" onchange="setPS3NavigationSound(this.checked)">
+      </label>
     </div>
 
     <div class="settings-group walkman-hires-only" id="walkman-hires-cassette-settings">
@@ -729,9 +745,11 @@
   </div>
     </div>
 
+  <div id="ps3-background" class="ps3-only" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><linearGradient id="ps3-wave-fill" x2="0" y2="1"><stop stop-color="#ffb64b" stop-opacity=".6"/><stop offset="1" stop-color="#ff6d17" stop-opacity="0"/></linearGradient></defs><path d="M-200 580 C300 820 800 260 1800 530 L1800 1100H-200Z"/><path d="M-200 640 C500 400 950 900 1800 390 L1800 1100H-200Z"/><path d="M-200 610 C350 950 1000 300 1800 620 L1800 1100H-200Z"/></svg><canvas id="ps3-visualizer"></canvas></div>
   <!-- VISTA: PLAYING -->
   <div id="view-playing" class="view active">
     
+    <div class="ps3-only" id="ps3-player-position" aria-hidden="true"><img id="ps3-player-cover" src="images/default-album-cover.webp" alt="" draggable="false"></div>
     <div class="track-header-wrapper">
       <button class="music-only music-track-action" id="music-track-favorite" type="button" onclick="toggleMusicTrackFavorite()" aria-label="Añadir a favoritos" aria-pressed="false"><span class="material-icons">star_border</span></button>
       <div class="track-info">
@@ -755,6 +773,13 @@
       <button class="music-only music-track-action" id="music-track-add" type="button" onclick="addMusicTrackToPlaylist()" data-i18n-title="addToPlaylist" aria-label="Añadir a lista de reproducción"><span class="material-icons">add_circle_outline</span></button>
     </div>
 
+    <div class="ps3-only" id="ps3-codec"></div>
+    <div class="ps3-only" id="ps3-scenes" role="group" aria-label="Fondos PS3">
+      <button type="button" data-ps3-scene="original" onclick="setPS3Scene('original')" aria-label="Ondas XMB" aria-pressed="true"><span class="material-icons">waves</span><span>XMB</span></button>
+      <button type="button" data-ps3-scene="spectrum" onclick="setPS3Scene('spectrum')" aria-label="Espectro" aria-pressed="false"><span class="material-icons">equalizer</span><span data-i18n="visBars">Espectro</span></button>
+      <button type="button" data-ps3-scene="wave" onclick="setPS3Scene('wave')" aria-label="Onda" aria-pressed="false"><span class="material-icons">show_chart</span><span data-i18n="visWave">Onda</span></button>
+      <button type="button" data-ps3-scene="particles" onclick="setPS3Scene('particles')" aria-label="Partículas" aria-pressed="false"><span class="material-icons">grain</span><span data-i18n="visParticles">Partículas</span></button>
+    </div>
     <!-- CARRUSEL DE PORTADAS -->
     <div class="carousel-wrapper">
       <div class="carousel-container">
@@ -869,6 +894,13 @@
         <button type="button" onclick="toggleQueueDrawer()" data-i18n-title="musicPlayQueue" aria-label="Cola de reproducción" aria-controls="queue-drawer" data-a11y="musicPlayQueue"><span class="material-icons">queue_music</span></button>
       </div>
       <div class="controls">
+        <div class="ps3-only" id="ps3-transport" role="group" aria-label="Controles multimedia">
+          <button type="button" data-ps3-action="previous" data-i18n-title="ps3Previous" data-i18n-aria-label="ps3Previous" aria-label="Canción anterior" onclick="ps3Playback('previous')"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h5v44H8zm8 22L37 10v44zm21 0L58 10v44z"/></svg></button>
+          <button type="button" data-ps3-action="toggle" data-i18n-title="play" data-i18n-aria-label="play" aria-label="Reproducir" onclick="ps3Playback('toggle')"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="ps3-play-symbol" d="M10 6 59 32 10 58z"/><path class="ps3-pause-symbol" d="M12 8h14v48H12zm26 0h14v48H38z"/></svg></button>
+          <button type="button" data-ps3-action="next" data-i18n-title="ps3Next" data-i18n-aria-label="ps3Next" aria-label="Canción siguiente" onclick="ps3Playback('next')"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M51 10h5v44h-5zM6 10l21 22L6 54zm21 0 21 22-21 22z"/></svg></button>
+          <button type="button" data-ps3-action="queue" onclick="toggleQueueDrawer()" data-i18n-title="musicPlayQueue" data-i18n-aria-label="musicPlayQueue" aria-label="Cola de reproducción" aria-controls="queue-drawer"><span class="material-icons" aria-hidden="true">queue_music</span></button>
+          <button type="button" data-ps3-action="lyrics" onclick="toggleLyricsView()" data-i18n-title="lyrics" data-i18n-aria-label="lyrics" aria-label="Letras"><span class="material-icons" aria-hidden="true">menu_book</span></button>
+        </div>
         <div class="control-btn" onclick="prevTrack()" data-seek-direction="-1" role="button" tabindex="0" aria-label="Canción anterior" data-a11y="prevTrack"><span class="material-icons">skip_previous</span></div>
         <div class="control-btn play" onclick="togglePlay()" role="button" tabindex="0" aria-label="Reproducir / Pausar" data-a11y="togglePlay"><span class="material-icons" id="play-icon">play_arrow</span></div>
         <div class="control-btn" onclick="nextTrack()" data-seek-direction="1" role="button" tabindex="0" aria-label="Canción siguiente" data-a11y="nextTrack"><span class="material-icons">skip_next</span></div>
@@ -902,6 +934,13 @@
 
   <!-- VISTA: MY MUSIC -->
   <div id="view-music" class="view">
+    <nav id="ps3-xmb" class="ps3-only" aria-label="Categorías XMB"><button type="button" data-ps3-category="Settings" onclick="openPS3Category('Settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button><button type="button" data-ps3-category="Songs" onclick="openPS3Category('Songs')" aria-current="false"><span class="material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Songs</span></button><button type="button" data-ps3-category="Albums" onclick="openPS3Category('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Albums</span></button><button type="button" data-ps3-category="Artists" onclick="openPS3Category('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person</span><span data-i18n="artists">Artists</span></button><button type="button" data-ps3-category="Playlists" onclick="openPS3Category('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Playlists</span></button><button type="button" data-ps3-category="Folders" onclick="openPS3Category('Folders')" aria-current="false"><span class="material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Folders</span></button><button type="button" data-ps3-category="Favorites" onclick="openPS3Category('Favorites')" aria-current="false"><span class="material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favorites</span></button></nav><div class="ps3-only" id="ps3-xmb-clock" aria-hidden="true"></div>
+    <div class="ps3-only" id="ps3-xmb-footer">
+      <button type="button" onclick="handlePS3Back()"><span class="ps3-key" aria-hidden="true">○</span><span data-i18n="back">Volver</span></button>
+      <span class="ps3-xmb-help">← → &nbsp; / &nbsp; ↑ ↓ &nbsp; · &nbsp; Enter</span>
+      <button type="button" onclick="togglePS3Options()" aria-controls="list-sortbar" aria-expanded="false" id="ps3-options"><span class="ps3-key" aria-hidden="true">△</span><span data-i18n="sortBy">Ordenar por</span></button>
+    </div>
+    <div class="ps3-only" id="ps3-library-hint"><span class="material-icons">music_note</span><span data-i18n="selectTrack">Selecciona una canción</span></div>
     <div class="music-only" id="music-library-tabs" role="tablist" data-i18n-title="musicMyLibrary">
       <button type="button" role="tab" data-music-category="Playlists" onclick="navigateMusicTheme('Playlists')" data-i18n="playlists" aria-selected="false">Listas</button>
       <button type="button" role="tab" data-music-category="Artists" onclick="navigateMusicTheme('Artists')" data-i18n="artists" aria-selected="false">Artistas</button>
@@ -982,6 +1021,10 @@
 
       <!-- SUBMENÚ DE FAVORITOS: Álbumes favoritos / Canciones favoritas -->
       <div id="fav-view" style="display:none;">
+        <div class="ps3-only" id="ps3-favorites-list">
+          <button type="button" class="list-item ps3-favorite-row" onclick="loadFavorites('Albums')"><span class="material-icons ps3-favorite-icon" aria-hidden="true">album</span><span class="list-item-info"><span class="list-item-title" data-i18n="favAlbums">Álbumes favoritos</span><span class="list-item-sub" id="ps3-count-fav-albums"></span></span></button>
+          <button type="button" class="list-item ps3-favorite-row" onclick="loadFavorites('Songs')"><span class="material-icons ps3-favorite-icon" aria-hidden="true">music_note</span><span class="list-item-info"><span class="list-item-title" data-i18n="favSongs">Canciones favoritas</span><span class="list-item-sub" id="ps3-count-fav-songs"></span></span></button>
+        </div>
         <div class="back-btn" onclick="backToCategories()">
           <span class="material-icons">arrow_back</span> <span data-i18n="back">Volver</span>
         </div>
@@ -1004,6 +1047,11 @@
     </div>
 
     <div id="list-view" style="display: none;">
+      <section id="ps3-settings-content" class="ps3-only" hidden>
+        <div class="ps3-settings-panel-header"><button type="button" onclick="closePS3SettingsPanel()" data-i18n-aria-label="back" aria-label="Volver"><span class="material-icons" aria-hidden="true">arrow_back</span></button><h2 id="ps3-settings-panel-title"></h2></div>
+        <div id="ps3-settings-panel-body"></div>
+      </section>
+      <div class="ps3-only" id="ps3-library-context" hidden></div>
       <div class="music-only" id="music-favorite-tabs" role="tablist" data-i18n-title="favorites">
         <button type="button" role="tab" data-music-favorites="Songs" onclick="loadFavorites('Songs')" data-i18n="songs" aria-selected="false">Canciones</button>
         <button type="button" role="tab" data-music-favorites="Albums" onclick="loadFavorites('Albums')" data-i18n="albums" aria-selected="false">Álbumes</button>
@@ -1135,7 +1183,7 @@
       <div style="font-size: 36px; margin-bottom: 8px;">🎵</div>
       <div style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px;">Walkman Server</div>
       <div style="font-size: 12px; color: #aaa; margin-bottom: 18px;">by djmanri3</div>
-      <div class="app-version" id="about-app-version"><span data-i18n="appVersion">Versión</span><span>4.6</span></div>
+      <div class="app-version" id="about-app-version"><span data-i18n="appVersion">Versión</span><span>5.0</span></div>
       <a href="https://github.com/djmanri3/walkman-server/tree/main" target="_blank" rel="noopener" style="display: inline-block; background: #fff; color: #000; padding: 10px 24px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: 500;">Ver en GitHub</a>
   </div>
     </div>
@@ -1277,6 +1325,7 @@
   <script src="js/music-theme.js"></script>
   <script src="js/walkman-hires.js"></script>
   <script src="js/walkman-hires-cassette.js"></script>
+  <script src="js/ps3-theme.js"></script>
   <script src="js/app.js"></script>
 
   <div id="local-banner" class="local-wait-banner" style="display:none;">

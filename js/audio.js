@@ -421,6 +421,7 @@
     }
 
     function toggleEqualizer() {
+      if(document.body.dataset.theme==='ps3'){ openPS3SettingsPanel('equalizer'); return; }
       initAudioContext();
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();

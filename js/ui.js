@@ -216,6 +216,7 @@
     // Color promedio de la carátula (refleja fielmente cualquier tono, incl. verde)
 
     function toggleSettingsMenu() {
+      if(document.body.dataset.theme==='ps3'){ openPS3Category('Settings'); return; }
       const overlay = document.getElementById('settings-overlay');
       const menu = document.getElementById('settings-menu');
       const opening = !overlay.classList.contains('open');
@@ -235,6 +236,7 @@
 
     // Abre el submenú de una sección de ajustes (cierra el menú principal detrás)
     function openSettingsSection(name) {
+      if(document.body.dataset.theme==='ps3'){ openPS3SettingsPanel(name); return; }
       document.getElementById('settings-menu').classList.remove('open');
       const sub = document.getElementById('settings-submenu-' + name);
       if (sub) sub.classList.add('open');
@@ -248,6 +250,7 @@
     }
 
     function closeSettingsMenu() {
+      if(document.body.dataset.theme==='ps3' && ps3EmbeddedSettings){ closePS3SettingsPanel(); return; }
       document.getElementById('settings-overlay').classList.remove('open');
       document.getElementById('settings-menu').classList.remove('open');
       document.querySelectorAll('.settings-submenu.open').forEach(s => s.classList.remove('open'));
@@ -322,7 +325,7 @@
     }
 
     function applyPlayingTheme(theme) {
-      const selected = ['modern', 'classic', 'z1', 'music', 'ericsony', 'walkmanhires'].includes(theme) ? theme : 'modern';
+      const selected = ['modern', 'classic', 'z1', 'music', 'ericsony', 'walkmanhires', 'ps3'].includes(theme) ? theme : 'modern';
       document.querySelector('#view-playing .carousel-container').cancelAlbumSwipe?.();
       document.getElementById('view-playing').dataset.theme = selected;
       document.body.dataset.theme = selected;
