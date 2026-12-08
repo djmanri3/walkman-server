@@ -258,16 +258,44 @@ for (const [width,height] of [[1341,772],[844,390],[390,844],[320,640]]) {
  await command('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowDown'});
  assert(await run("document.activeElement===document.querySelector('#ps3-favorites-list button:last-child')"));
  await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter'});
- await new Promise(r=>setTimeout(r,100));
- assert.equal(await run('favoritesViewKind'),'Songs');
- assert(await run("document.querySelectorAll('#items-container .list-item').length>=2"),'Favorite songs did not render');
- assert.equal(await run('document.getElementById("ps3-library-context").hidden'),false);
- await run('backToCategories()');await new Promise(r=>setTimeout(r,100));
- assert.equal(await run('ps3LibraryRows().length'),2);
- await run("loadFavorites('Albums')");
- assert.equal(await run('favoritesViewKind'),'Albums');
- assert(await run("document.querySelectorAll('#items-container .list-item').length>=1"),'Favorite albums did not render');
- await run('backToCategories()');
+ await new Promise(r=>setTimeout(r,600));
+ assert(await run(`(()=>{
+  const stage=document.getElementById('ps3-detail-stage');
+  const column=stage?.querySelector('.ps3-detail-column');
+  const rows=column?[...column.querySelectorAll('.ps3-detail-list .list-item')]:[];
+  return document.getElementById('view-music').dataset.ps3Depth==='1'
+   && !!column && column.classList.contains('is-active')
+   && document.querySelector('#ps3-favorites-list .ps3-selected')?.dataset.ps3Favorites==='Songs'
+   && !!rows.find(row=>row._ps3Kind==='playAll')
+   && !!rows.find(row=>row._ps3Kind==='Audio');
+ })()`),'Favorite songs did not open an XMB column at '+width);
+ await run('ps3DetailBack()');
+ await new Promise(r=>setTimeout(r,520));
+ assert(await run(`(()=>!document.getElementById('ps3-detail-stage')
+  && !document.getElementById('view-music').dataset.ps3Depth
+  && ps3LibraryRows().length===2
+  && document.querySelector('#ps3-favorites-list .ps3-selected')?.dataset.ps3Favorites==='Songs')()`),'Favorite songs back did not restore the menu at '+width);
+
+ await run("document.querySelector('#ps3-favorites-list .ps3-favorite-row[data-ps3-favorites=Albums]').click()");
+ await new Promise(r=>setTimeout(r,600));
+ assert(await run(`(()=>{
+  const stage=document.getElementById('ps3-detail-stage');
+  const column=stage?.querySelector('.ps3-detail-column');
+  const rows=column?[...column.querySelectorAll('.ps3-detail-list .list-item')]:[];
+  const album=rows.find(row=>row._ps3Kind==='MusicAlbum');
+  const img=album?.querySelector('img');
+  return !!album && !!img && !!img.src && !img.src.includes('default-album-cover');
+ })()`),'Favorite album column is missing artwork at '+width);
+ await run(`(()=>{const rows=[...document.querySelectorAll('#ps3-detail-stage .ps3-detail-list .list-item')];rows.find(row=>row._ps3Kind==='MusicAlbum').click();})()`);
+ await new Promise(r=>setTimeout(r,600));
+ assert(await run(`(()=>{
+  const columns=[...document.querySelectorAll('#ps3-detail-stage .ps3-detail-column')];
+  return document.getElementById('view-music').dataset.ps3Depth==='2' && columns.length===2
+   && columns[1].classList.contains('is-active')
+   && [...columns[1].querySelectorAll('.ps3-detail-list .list-item')].some(row=>row._ps3Kind==='Audio');
+ })()`),'Favorite album did not open its songs at '+width);
+ await run('ps3ResetDetail(false)');
+ await new Promise(r=>setTimeout(r,200));
 }
 await run("openPS3Category('Favorites');setPS3NavigationSound(true);preparePS3Sound()");
 await new Promise(r=>setTimeout(r,150));
@@ -323,7 +351,7 @@ await run(`(async()=>{
  renderCategoryList('Songs',tracks);
 })()`);
 for(let i=0;i<20;i++) await command('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowDown',code:'ArrowDown'});
-await new Promise(r=>setTimeout(r,500));
+await new Promise(r=>setTimeout(r,900));
 assert.equal(await run("ps3LibraryRows().indexOf(document.querySelector('#items-container .ps3-selected'))"),20,'Rapid key presses lost selection');
 assert(await run(`(()=>{
  const row=document.querySelector('#items-container .ps3-selected').getBoundingClientRect();
@@ -333,12 +361,50 @@ await run("togglePS3Options()");
 assert(await run("getComputedStyle(document.getElementById('list-sortbar')).display==='flex'"),'Sort options inaccessible');
 await run("togglePS3Options();openPS3Category('Albums')");
 await new Promise(r=>setTimeout(r,150));
+const parentRows=await run("document.querySelectorAll('#items-container .list-item').length");
 await run("document.querySelector('#items-container .ps3-selected').click()");
-await new Promise(r=>setTimeout(r,150));
+await new Promise(r=>setTimeout(r,450));
 assert(await run("navStack.length>1"),'Selected album did not open');
+assert(await run(`(()=>{
+ const stage=document.getElementById('ps3-detail-stage'),column=stage?.querySelector('.ps3-detail-column');
+ return !!stage && document.getElementById('view-music').dataset.ps3Depth==='1'
+  && stage.querySelectorAll('.ps3-detail-column').length===1
+  && column.classList.contains('is-active')
+  && column.querySelectorAll('.ps3-detail-list .list-item').length>0
+  && column.querySelector('.ps3-detail-title').textContent.length>0;
+})()`),'Album did not open an XMB detail column');
+assert.equal(await run("document.querySelectorAll('#items-container .list-item').length"),parentRows,'Detail column replaced its parent list');
 await run("backToCategories()");
-await new Promise(r=>setTimeout(r,150));
+await new Promise(r=>setTimeout(r,450));
 assert.equal(await run("navStack.length"),1);
+assert.equal(await run("!!document.getElementById('ps3-detail-stage')"),false,'Back did not restore the category column');
+await run("openPS3Category('Artists')");
+await new Promise(r=>setTimeout(r,450));
+await run("document.querySelector('#items-container .ps3-selected').click()");
+await new Promise(r=>setTimeout(r,600));
+assert(await run(`(()=>{
+ const stage=document.getElementById('ps3-detail-stage'),column=stage?.querySelector('.ps3-detail-column');
+ if(!stage||!column)return false;
+ const rows=[...column.querySelectorAll('.ps3-detail-list .list-item')];
+ const playAll=rows.find(row=>row._ps3Kind==='playAll');
+ const albums=rows.filter(row=>row._ps3Kind==='MusicAlbum');
+ return !!playAll && playAll.querySelector('.list-item-title').textContent.trim().length>0
+  && albums.length>0 && albums.every(row=>{
+   const img=row.querySelector('img');
+   return !!img && !!img.src && !img.src.includes('default-album-cover');
+  });
+})()`),'Artist column needs play-all and album artwork');
+await run(`(()=>{const rows=[...document.querySelectorAll('#ps3-detail-stage .ps3-detail-list .list-item')];rows.find(row=>row._ps3Kind==='MusicAlbum').click();})()`);
+await new Promise(r=>setTimeout(r,500));
+assert(await run(`(()=>{
+ const stage=document.getElementById('ps3-detail-stage');const columns=[...stage.querySelectorAll('.ps3-detail-column')];
+ return document.getElementById('view-music').dataset.ps3Depth==='2' && columns.length===2
+  && columns[1].classList.contains('is-active')
+  && columns[1].querySelectorAll('.ps3-detail-list .list-item').length>0
+  && [...columns[1].querySelectorAll('.ps3-detail-list .list-item')].some(row=>row._ps3Kind==='Audio');
+})()`),'Artist album did not open its songs');
+await run("ps3ResetDetail(false)");
+await new Promise(r=>setTimeout(r,200));
 await run("switchTab('playing')");
 for(const scene of ['spectrum','wave','particles','original']) {
  await run("setPS3Scene('"+scene+"')");

@@ -11,6 +11,7 @@ function setPS3Scene(scene) {
 }
 async function openPS3Category(category) {
   if (document.body.dataset.theme !== 'ps3') return;
+  ps3ResetDetail(false);
   restorePS3SettingsPanel();
   document.querySelectorAll('[data-ps3-category]').forEach(button => {
     const selected = button.dataset.ps3Category === category;
@@ -51,6 +52,7 @@ function closePS3SettingsPanel() {
 }
 function handlePS3Back() {
   if (ps3EmbeddedSettings) closePS3SettingsPanel();
+  else if (ps3DetailDepth > 0) ps3DetailBack();
   else backToCategories();
 }
 async function openPS3SettingsPanel(section) {
@@ -229,6 +231,17 @@ document.addEventListener('keydown',event => {
   if (document.querySelector('#settings-overlay.open,#search-overlay.open,#library-overlay.open')) return;
   if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Escape'].includes(event.key)) return;
   if (event.key === 'Escape') { event.preventDefault(); handlePS3Back(); return; }
+  if (ps3DetailDepth > 0) {
+    // Inside an XMB column, left goes back one level and right enters the
+    // highlighted album, artist or playlist (songs stay on Enter/click).
+    if (event.key === 'ArrowLeft') { event.preventDefault(); ps3DetailBack(); return; }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      const selected = ps3LibraryRows().find(row => row.classList.contains('ps3-selected'));
+      if (selected && ['MusicAlbum','MusicArtist','Playlist'].includes(selected._ps3Kind)) selected.click();
+      return;
+    }
+  }
   const tabs = [...document.querySelectorAll('[data-ps3-category]')];
   const rows = ps3LibraryRows();
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -261,6 +274,22 @@ function ps3LibraryRows() {
   const inFavorites = document.getElementById('category-view').style.display !== 'none' && document.getElementById('fav-view').style.display === 'block';
   return [...document.querySelectorAll(inFavorites ? '#ps3-favorites-list .list-item' : '#items-container .list-item')];
 }
+// XMB detail columns: every album, artist or playlist opens a new vertical
+// column while the list that contained it stays visible, dimmed and shifted.
+let ps3DetailDepth = 0;
+let ps3DetailColumns = [];
+let ps3DetailStage = null;
+let ps3DetailTrack = null;
+let ps3DetailNavBase = null;
+let ps3DetailCategoryState = null;
+const ps3CoreLibraryRows = ps3LibraryRows;
+ps3LibraryRows = function() {
+  if (document.body.dataset.theme === 'ps3' && ps3DetailDepth > 0) {
+    const rows = ps3DetailCurrentRows();
+    if (rows.length) return rows;
+  }
+  return ps3CoreLibraryRows();
+};
 function selectPS3Row(row, focus = false, scroll = true) {
   if (!row) return;
   const rows = ps3LibraryRows();
@@ -277,34 +306,611 @@ function selectPS3Row(row, focus = false, scroll = true) {
   }
 }
 function preparePS3Rows() {
-  if (document.body.dataset.theme !== 'ps3') return;
+  if (document.body.dataset.theme !== 'ps3' || ps3DetailDepth > 0) return;
   updatePS3Favorites();
   const rows = ps3LibraryRows();
   rows.forEach(row => {
     if (row.dataset.ps3Bound) return;
     row.dataset.ps3Bound = 'true';
     row.dataset.ps3Tabindex = row.getAttribute('tabindex') ?? '';
+    const originalClick = typeof row.onclick === 'function' ? row.onclick : null;
+    row._ps3OriginalClick = originalClick;
     row.addEventListener('focus',()=>{ if (document.body.dataset.theme === 'ps3') selectPS3Row(row); });
-    row.addEventListener('click', event => {
-      if (document.body.dataset.theme !== 'ps3') return;
-      playPS3Click();
-      if (event.target.closest('button,.list-item-more')) return;
-      if (!row.classList.contains('ps3-selected')) {
-        event.preventDefault(); event.stopImmediatePropagation(); selectPS3Row(row,true);
+    // Replace the shared handler so albums, artists and playlists open an XMB
+    // column instead of replacing the current list. Everything else keeps the
+    // original behaviour of the active theme.
+    const favoritesKind = row.dataset.ps3Favorites;
+    if (favoritesKind) row._ps3Kind = 'Favorites' + favoritesKind;
+    row.onclick = event => {
+      if (document.body.dataset.theme !== 'ps3') {
+        if (originalClick) originalClick.call(row, event);
+        return;
       }
-    },true);
+      if (event.target.closest('.list-item-more')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      playPS3Click();
+      selectPS3Row(row,true);
+      const item = row._musicPresentation?.[0] || (favoritesKind ? ps3FavoritesMenuItem(favoritesKind) : null);
+      const kind = favoritesKind ? 'Favorites' + favoritesKind : ps3DetailContentKind(item);
+      // Albums, artists, playlists and both favorite lists open a new XMB
+      // column; everything else (songs, shuffle, settings) keeps its action.
+      if (kind) ps3OpenDetail(item, kind);
+      else if (originalClick) originalClick.call(row, event);
+    };
   });
   selectPS3Row(rows[0],false,false);
   if (rows[0]) { rows[0].parentElement._ps3Target = null; rows[0].parentElement.scrollTop = 0; }
 }
+function ps3DetailCurrentRows() {
+  const column = ps3DetailColumns[ps3DetailColumns.length - 1];
+  return column ? [...column.list.querySelectorAll('.list-item')] : [];
+}
+function ps3DetailContentKind(item) {
+  if (!item) return '';
+  if (item.Type === 'MusicAlbum' || item.Type === 'Album') return 'MusicAlbum';
+  if (item.Type === 'MusicArtist' || item.Type === 'Artist') return 'MusicArtist';
+  if (item.Type === 'Playlist') return 'Playlist';
+  return '';
+}
+function ps3FavoritesMenuItem(kind) {
+  return {
+    Id: 'ps3-favorites-' + kind,
+    Name: kind === 'Albums' ? t('favAlbums') : t('favSongs'),
+    Type: 'Favorites',
+    _ps3FavoritesKind: kind
+  };
+}
+function ps3CategoryContainer() {
+  const inFavorites = document.getElementById('category-view').style.display !== 'none'
+    && document.getElementById('fav-view').style.display === 'block';
+  return document.getElementById(inFavorites ? 'ps3-favorites-list' : 'items-container');
+}
+function ps3CaptureCategoryState() {
+  const container = ps3CategoryContainer();
+  const rows = ps3CoreLibraryRows();
+  return {
+    container,
+    row: container ? container.querySelector('.ps3-selected') : null,
+    index: rows.findIndex(row => row.classList.contains('ps3-selected')),
+    scrollTop: container ? container.scrollTop : 0
+  };
+}
+function ps3UpdateDetailChrome() {
+  const view = document.getElementById('view-music');
+  if (!view) return;
+  if (ps3DetailDepth > 0) {
+    if (!ps3DetailCategoryState) {
+      // Freeze the category column on the selected item and remember where it
+      // was so the exact same position returns when the user backs out.
+      ps3DetailCategoryState = ps3CaptureCategoryState();
+      const container = ps3DetailCategoryState.container;
+      if (container) { container._ps3Target = null; container.scrollTop = 0; }
+      if (ps3DetailCategoryState.row) ps3DetailCategoryState.row.tabIndex = -1;
+    }
+    view.dataset.ps3Depth = String(Math.min(3, ps3DetailDepth));
+    view.classList.remove('ps3-options-open');
+  } else {
+    delete view.dataset.ps3Depth;
+    if (ps3DetailCategoryState) {
+      const state = ps3DetailCategoryState;
+      ps3DetailCategoryState = null;
+      requestAnimationFrame(() => {
+        if (ps3DetailDepth) return;
+        const container = state.container?.isConnected ? state.container : ps3CategoryContainer();
+        if (container) {
+          // Suppress the scroll-driven row selection while the old position is
+          // restored so the parent item the user entered keeps its focus.
+          container._ps3Target = state.row;
+          container.scrollTop = state.scrollTop;
+          setTimeout(() => { if (container._ps3Target === state.row) container._ps3Target = null; }, 250);
+        }
+        if (state.row?.isConnected) state.row.tabIndex = 0;
+      });
+    }
+  }
+  updatePS3Favorites();
+}
+function ps3EnsureDetailStage() {
+  const view = document.getElementById('view-music');
+  if (ps3DetailStage?.classList.contains('is-closing')) {
+    ps3DetailStage.remove();
+    ps3DetailStage = null;
+    ps3DetailTrack = null;
+  }
+  if (!ps3DetailStage || !view.contains(ps3DetailStage)) {
+    const stage = document.createElement('div');
+    stage.id = 'ps3-detail-stage';
+    stage.className = 'is-entering';
+    const track = document.createElement('div');
+    track.className = 'ps3-detail-track';
+    stage.appendChild(track);
+    view.appendChild(stage);
+    ps3DetailStage = stage;
+    ps3DetailTrack = track;
+  }
+  return ps3DetailStage;
+}
+function ps3BuildDetailHeader(item, kind) {
+  const header = document.createElement('div');
+  header.className = 'ps3-detail-header';
+  const art = document.createElement('span');
+  art.className = 'ps3-detail-art';
+  const icon = kind === 'MusicArtist' && !hasServerImage(item) ? 'person'
+    : kind === 'Playlist' && !hasServerImage(item) ? 'queue_music'
+    : kind === 'FavoritesAlbums' ? 'album'
+    : kind === 'FavoritesSongs' ? 'music_note' : '';
+  if (icon) {
+    const symbol = document.createElement('span');
+    symbol.className = 'material-icons';
+    symbol.setAttribute('aria-hidden', 'true');
+    symbol.textContent = icon;
+    art.appendChild(symbol);
+  } else {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    setArtworkImage(image, getEmbyImageUrl(item, 128));
+    if (kind === 'MusicArtist') applyArtistImageFallback(image, item);
+    art.appendChild(image);
+  }
+  const heading = document.createElement('span');
+  heading.className = 'ps3-detail-heading';
+  const kicker = document.createElement('span');
+  kicker.className = 'ps3-detail-kicker';
+  kicker.textContent = t(kind === 'MusicArtist' ? 'kindArtist'
+    : kind === 'Playlist' ? 'kindPlaylist'
+    : kind.startsWith('Favorites') ? 'favorites' : 'kindAlbum');
+  const title = document.createElement('span');
+  title.className = 'ps3-detail-title';
+  title.textContent = item.Name || '';
+  heading.append(kicker, title);
+  header.append(art, heading);
+  return header;
+}
+function ps3CreateDetailColumn(item, kind) {
+  const el = document.createElement('div');
+  el.className = 'ps3-detail-column';
+  el.dataset.ps3Kind = kind;
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', item.Name || '');
+  const list = document.createElement('div');
+  list.className = 'ps3-detail-list';
+  el.append(ps3BuildDetailHeader(item, kind), list);
+  const column = {
+    el, list, item, kind, tracks: [], selectedIndex: 0,
+    isArtist: kind === 'MusicArtist',
+    isFavorites: kind.startsWith('Favorites'),
+    isFavoritesSongs: kind === 'FavoritesSongs'
+  };
+  ps3BindDetailScroll(column);
+  return column;
+}
+function ps3SelectDetailRow(row, focus = false, scroll = true) {
+  if (!row) return;
+  selectPS3Row(row, focus, scroll);
+  const column = ps3DetailColumns[ps3DetailColumns.length - 1];
+  if (column) column.selectedIndex = [...column.list.children].indexOf(row);
+}
+function ps3BindDetailRows(column) {
+  [...column.list.querySelectorAll('.list-item')].forEach(row => {
+    row.tabIndex = -1;
+    row.addEventListener('focus', () => {
+      if (document.body.dataset.theme === 'ps3' && ps3DetailColumns[ps3DetailColumns.length - 1] === column) {
+        ps3SelectDetailRow(row, false, false);
+      }
+    });
+    row.addEventListener('click', event => {
+      if (document.body.dataset.theme !== 'ps3' || ps3DetailColumns[ps3DetailColumns.length - 1] !== column) return;
+      if (event.target.closest('button,.list-item-more')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      playPS3Click();
+      ps3SelectDetailRow(row, true, false);
+      ps3ActivateDetailRow(column, row);
+    });
+    const more = row.querySelector('.list-item-more');
+    if (more && row._ps3Item) {
+      more.onclick = event => {
+        event.stopPropagation();
+        openContextMenu(event, row._ps3Item);
+      };
+    }
+  });
+}
+function ps3ActivateDetailRow(column, row) {
+  const item = row._ps3Item;
+  const kind = row._ps3Kind;
+  if (kind === 'shuffle') {
+    if (column.tracks.length) playShuffleAll(column.tracks);
+    return;
+  }
+  if (kind === 'Audio' || kind === 'playAll') {
+    if (!column.tracks.length) return;
+    const index = kind === 'playAll' ? 0 : (Number.isInteger(row._ps3Index) ? row._ps3Index : 0);
+    playlist = [...column.tracks];
+    originalPlaylist = [...column.tracks];
+    playlistVersion++;
+    renderQueueList();
+    refreshCarouselImages();
+    playTrack(index);
+    saveQueue();
+    switchTab('playing');
+    return;
+  }
+  if (item && ['MusicAlbum', 'MusicArtist', 'Playlist'].includes(kind)) ps3OpenDetail(item, kind);
+}
+function ps3BindDetailScroll(column) {
+  const container = column.list;
+  let frame = 0;
+  const unlock = event => {
+    container._ps3Target = null;
+    container._ps3UserScroll = event.type !== 'scrollend';
+    clearTimeout(container._ps3ScrollTimer);
+  };
+  ['wheel', 'touchstart', 'scrollend'].forEach(event => container.addEventListener(event, unlock, { passive: true }));
+  container.addEventListener('scroll', () => {
+    if (document.body.dataset.theme !== 'ps3' || frame || ps3DetailColumns[ps3DetailColumns.length - 1] !== column) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (container._ps3Target) return;
+      const rows = [...container.querySelectorAll('.list-item')];
+      if (!rows.length) return;
+      const first = rows[0].offsetTop;
+      const nearest = rows.reduce((best, row) => Math.abs(row.offsetTop - first - container.scrollTop) < Math.abs(best.offsetTop - first - container.scrollTop) ? row : best, rows[0]);
+      if (container._ps3UserScroll && !nearest.classList.contains('ps3-selected')) playPS3Click();
+      selectPS3Row(nearest, false, false);
+    });
+  }, { passive: true });
+}
+function ps3DetailShuffleRow(tracks) {
+  const row = document.createElement('div');
+  row.className = 'list-item list-item-shuffle';
+  row._ps3Kind = 'shuffle';
+  row.innerHTML = `
+    <div class="list-item-shuffle-icon"><span class="material-icons">shuffle</span></div>
+    <div class="list-item-info">
+      <div class="list-item-title">${t('shuffle')}</div>
+      <div class="list-item-sub">${t('shuffleAll')} ${tracks.length}</div>
+    </div>
+  `;
+  return row;
+}
+function ps3DetailPlayRow(tracks) {
+  const row = document.createElement('div');
+  row.className = 'list-item list-item-shuffle';
+  row._ps3Kind = 'playAll';
+  const count = t(tracks.length === 1 ? 'musicOneTrack' : 'musicTracks').replace('{count}', String(tracks.length));
+  row.innerHTML = `
+    <div class="list-item-shuffle-icon"><span class="material-icons">play_arrow</span></div>
+    <div class="list-item-info">
+      <div class="list-item-title">${t('playAll')}</div>
+      <div class="list-item-sub">${count}</div>
+    </div>
+  `;
+  return row;
+}
+function ps3RenderDetailLoading(column) {
+  column.list.replaceChildren();
+  const loading = document.createElement('div');
+  loading.className = 'ps3-detail-loading';
+  loading.textContent = t('loadingSongs');
+  column.list.appendChild(loading);
+}
+function ps3RenderDetailItems(column, items, kind, tracks) {
+  column.list.replaceChildren();
+  column.tracks = (tracks || []).filter(track => track && track.Type !== 'Playlist');
+  column.contentKind = kind;
+  // Artists and favorite songs expose a "play all" shortcut whether the
+  // artist lists albums or songs.
+  if ((column.isArtist || column.isFavoritesSongs) && column.tracks.length) {
+    column.list.appendChild(ps3DetailPlayRow(column.tracks));
+  }
+  if (kind === 'Audio') {
+    if (column.tracks.length) column.list.appendChild(ps3DetailShuffleRow(column.tracks));
+    column.tracks.forEach((track, index) => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      row._ps3Item = track;
+      row._ps3Kind = 'Audio';
+      row._ps3Index = index;
+      // Local tracks that lost their own thumbnail inherit the album cover.
+      const artItem = !track.coverUrl && column.item?.coverUrl
+        ? { ...track, coverUrl: column.item.coverUrl } : track;
+      renderMediaRow(row, getEmbyImageUrl(artItem, 64), track.Name,
+        track.Artists ? track.Artists.join(', ') : t('unknown'), isHiResAudio(track));
+      decorateMusicMediaRow(row, track, index, true);
+      column.list.appendChild(row);
+    });
+  } else {
+    items.forEach((item, index) => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      row._ps3Item = item;
+      row._ps3Kind = ps3DetailContentKind(item) || 'MusicAlbum';
+      renderMediaRow(row, getEmbyImageUrl(item, listArtworkSize(item)), item.Name,
+        item.AlbumArtist || (item.Artists ? item.Artists.join(', ') : ''),
+        item._hasHiRes || isHiResAudio(item));
+      decorateMusicMediaRow(row, item, index);
+      applyArtistImageFallback(row.querySelector('img'), item);
+      column.list.appendChild(row);
+    });
+  }
+  if (!column.list.children.length) {
+    const empty = document.createElement('div');
+    empty.className = 'ps3-detail-empty';
+    empty.textContent = t('noResults');
+    column.list.appendChild(empty);
+  }
+  ps3BindDetailRows(column);
+  const first = column.list.querySelector('.list-item');
+  if (first) ps3SelectDetailRow(first, true, false);
+}
+// Build album groups from the artist's own tracks. Track metadata always
+// carries the album artwork (AlbumId or the Plex parent thumb), so the artist
+// column no longer loses covers when the server does not expose album images.
+function ps3GroupArtistAlbums(artist, tracks) {
+  const st = embyConfig.serverType;
+  const albums = new Map();
+  tracks.filter(track => track && track.Type !== 'Playlist').forEach(track => {
+    const name = track.Album || 'Desconocido';
+    const key = track.AlbumId || name;
+    let album = albums.get(key);
+    if (!album) {
+      const local = st === 'local' || track.IsLocal;
+      album = {
+        Id: track.AlbumId || (local ? 'local_album_' + name : 'ps3_album_' + key),
+        Name: name,
+        Type: 'MusicAlbum',
+        AlbumArtist: track.AlbumArtist || artist.Name || '',
+        Artists: [],
+        Count: 0,
+        AlbumId: track.AlbumId || '',
+        ImageTags: track.ImageTags?.Primary || track.PrimaryImageTag
+          ? { Primary: track.ImageTags?.Primary || track.PrimaryImageTag } : {},
+        PrimaryImageTag: track.PrimaryImageTag || '',
+        AlbumPrimaryImageTag: track.AlbumPrimaryImageTag || '',
+        coverUrl: track.coverUrl || '',
+        _plexThumb: track._plexParentThumb || track._plexGrandparentThumb || '',
+        _plexGrandparentThumb: track._plexGrandparentThumb || '',
+        ProductionYear: track.ProductionYear ?? null,
+        PremiereDate: track.PremiereDate || null,
+        CreateDate: track.CreateDate || null,
+        IsLocal: local,
+        _ps3Tracks: []
+      };
+      albums.set(key, album);
+    }
+    album.Count++;
+    album._ps3Tracks.push(track);
+    if (!album.coverUrl && track.coverUrl) album.coverUrl = track.coverUrl;
+    if (!album._plexThumb && (track._plexParentThumb || track._plexGrandparentThumb)) {
+      album._plexThumb = track._plexParentThumb || track._plexGrandparentThumb;
+    }
+    if (track._hasHiRes || isHiResAudio(track)) album._hasHiRes = true;
+  });
+  return [...albums.values()];
+}
+async function ps3FetchArtistContent(artist) {
+  const st = embyConfig.serverType;
+  const data = await fetchItems(SERVER_TYPES[st].Audio, artist.Id, 'MusicArtist');
+  const tracks = data.Items || [];
+  return { albums: ps3GroupArtistAlbums(artist, tracks), tracks };
+}
+// Fallback used only when the tracks request is empty: ask the server for the
+// artist's albums directly (Emby/Jellyfin children, Plex metadata children).
+async function ps3FetchArtistAlbums(artist) {
+  const st = embyConfig.serverType;
+  if (st === 'local') {
+    const wanted = String(artist.Name || artist.AlbumArtist || '').trim().toLowerCase();
+    const tracks = localTracks.filter(track => {
+      if (track.Type === 'Playlist') return false;
+      return [...(track.Artists || []), track.AlbumArtist]
+        .filter(Boolean)
+        .some(name => String(name).trim().toLowerCase() === wanted);
+    });
+    return ps3GroupArtistAlbums(artist, tracks);
+  }
+  if (st === 'plex') {
+    const data = await fetchPlexJson(`${embyConfig.host}/library/metadata/${encodeURIComponent(artist.Id)}/children?type=9&X-Plex-Token=${encodeURIComponent(embyConfig.token)}`);
+    const meta = data?.MediaContainer?.Metadata || data?.MediaContainer?.Directory || [];
+    return meta.map(normalizePlexItem);
+  }
+  const data = await fetchItems(SERVER_TYPES[st].Album, artist.Id, 'MusicArtist');
+  return data.Items || [];
+}
+async function ps3FetchDetailContent(item, kind) {
+  const st = embyConfig.serverType;
+  if (kind === 'FavoritesAlbums') {
+    const items = await fetchFavorites('Albums');
+    return { items: sortListItems(items, getListSort(), getListSortDir()), kind: 'MusicAlbum', tracks: null };
+  }
+  if (kind === 'FavoritesSongs') {
+    const tracks = await fetchFavorites('Songs');
+    return { items: tracks, kind: 'Audio', tracks };
+  }
+  if (kind === 'MusicArtist') {
+    let content = { albums: [], tracks: [] };
+    try { content = await ps3FetchArtistContent(item); } catch {}
+    if (!content.tracks.length) {
+      // Some servers do not resolve audio below an artist id; retry by name.
+      try {
+        const byName = await fetchItems(SERVER_TYPES[st].Audio, item.Id, 'MusicArtist', item.Name);
+        const found = byName.Items || [];
+        if (found.length) content = { albums: ps3GroupArtistAlbums(item, found), tracks: found };
+      } catch {}
+    }
+    if (content.albums.length) {
+      return { items: sortListItems(content.albums, getListSort(), getListSortDir()), kind: 'MusicAlbum', tracks: content.tracks };
+    }
+    if (!content.tracks.length) {
+      let albums = [];
+      try { albums = await ps3FetchArtistAlbums(item); } catch {}
+      if (albums.length) return { items: sortListItems(albums, getListSort(), getListSortDir()), kind: 'MusicAlbum', tracks: null };
+    }
+    return { items: content.tracks, kind: 'Audio', tracks: content.tracks };
+  }
+  if (kind === 'MusicAlbum') {
+    if (item._ps3Tracks?.length) {
+      return { items: item._ps3Tracks, kind: 'Audio', tracks: item._ps3Tracks };
+    }
+    // Local favorite albums can carry an arbitrary snapshot id, so resolve
+    // their songs by album name instead of trusting the id.
+    if (st === 'local' || item.IsLocal) {
+      const albumName = item.Name || '';
+      const tracks = localTracks.filter(track => track.Type !== 'Playlist'
+        && (track.Album || 'Desconocido') === albumName);
+      return { items: tracks, kind: 'Audio', tracks };
+    }
+  }
+  const data = await fetchItems(SERVER_TYPES[st].Audio, item.Id, kind);
+  let tracks = data.Items || [];
+  if (kind === 'Playlist') tracks = sortListItems(tracks, getListSort(), getListSortDir());
+  return { items: tracks, kind: 'Audio', tracks };
+}
+async function ps3LoadDetail(column, item, kind) {
+  let content;
+  try { content = await ps3FetchDetailContent(item, kind); }
+  catch { content = { items: [], kind: 'Audio', tracks: [] }; }
+  if (!ps3DetailColumns.includes(column) || document.body.dataset.theme !== 'ps3') return;
+  ps3RenderDetailItems(column, content.items, content.kind, content.tracks);
+}
+function ps3UpdateDetailColumns() {
+  ps3DetailColumns.forEach((column, index) => {
+    const active = index === ps3DetailColumns.length - 1;
+    column.el.classList.toggle('is-active', active);
+    column.el.classList.toggle('is-parent', !active);
+    column.el.setAttribute('aria-hidden', String(!active));
+    column.list.querySelectorAll('.list-item').forEach(row => {
+      row.tabIndex = active && row.classList.contains('ps3-selected') ? 0 : -1;
+    });
+  });
+}
+function ps3LayoutDetailTrack() {
+  if (!ps3DetailTrack || !ps3DetailColumns.length) return;
+  const gap = parseFloat(getComputedStyle(ps3DetailTrack).columnGap) || 0;
+  const width = ps3DetailColumns[0].el.getBoundingClientRect().width || 0;
+  const offset = Math.max(0, ps3DetailColumns.length - 1) * (width + gap);
+  ps3DetailTrack.style.transform = `translate3d(${-offset}px,0,0)`;
+}
+async function ps3OpenDetail(item, kind) {
+  if (!item || !['MusicAlbum', 'MusicArtist', 'Playlist', 'FavoritesAlbums', 'FavoritesSongs'].includes(kind)) return false;
+  if (!ps3DetailDepth) ps3DetailNavBase = navStack.length;
+  const current = navStack[navStack.length - 1] || null;
+  navStack.push({
+    type: 'subitems',
+    category: current ? current.category : '',
+    favKind: current ? current.favKind : ''
+  });
+  ps3EnsureDetailStage();
+  const column = ps3CreateDetailColumn(item, kind);
+  ps3DetailColumns.push(column);
+  ps3DetailTrack.appendChild(column.el);
+  ps3DetailDepth = ps3DetailColumns.length;
+  ps3RenderDetailLoading(column);
+  ps3UpdateDetailColumns();
+  ps3UpdateDetailChrome();
+  requestAnimationFrame(() => {
+    if (!ps3DetailColumns.includes(column)) return;
+    ps3DetailStage?.classList.remove('is-entering');
+    ps3LayoutDetailTrack();
+  });
+  ps3LoadDetail(column, item, kind);
+  return true;
+}
+function ps3DetailBack() {
+  if (!ps3DetailDepth) return false;
+  const column = ps3DetailColumns.pop();
+  ps3DetailDepth = ps3DetailColumns.length;
+  column.el.classList.remove('is-active', 'is-parent');
+  column.el.classList.add('is-leaving');
+  if (navStack.length > (ps3DetailNavBase ?? 0)) navStack.pop();
+  if (!ps3DetailDepth) {
+    const stage = ps3DetailStage;
+    if (ps3DetailTrack) ps3DetailTrack.style.transform = 'translate3d(0,0,0)';
+    stage?.classList.remove('is-entering');
+    stage?.classList.add('is-closing');
+    ps3UpdateDetailChrome();
+    const baseRows = ps3CoreLibraryRows();
+    const row = baseRows.find(item => item.classList.contains('ps3-selected')) || baseRows[0];
+    if (row) selectPS3Row(row, true, false);
+    ps3DetailNavBase = null;
+    setTimeout(() => {
+      if (!ps3DetailDepth && stage === ps3DetailStage) {
+        stage.remove();
+        ps3DetailStage = null;
+        ps3DetailTrack = null;
+      }
+    }, 420);
+  } else {
+    ps3UpdateDetailColumns();
+    ps3UpdateDetailChrome();
+    requestAnimationFrame(ps3LayoutDetailTrack);
+    const previous = ps3DetailColumns[ps3DetailColumns.length - 1];
+    const row = previous?.list.querySelector('.ps3-selected') || previous?.list.querySelector('.list-item');
+    if (row) ps3SelectDetailRow(row, true, false);
+  }
+  setTimeout(() => {
+    if (!ps3DetailColumns.includes(column)) column.el.remove();
+  }, 520);
+  return true;
+}
+function ps3ResetDetail(animate = false, preserveNavigation = false) {
+  if (!ps3DetailDepth && !ps3DetailColumns.length && !ps3DetailStage) return;
+  const base = ps3DetailNavBase;
+  ps3DetailDepth = 0;
+  ps3DetailColumns = [];
+  if (!preserveNavigation && base !== null && navStack.length > base) navStack.length = base;
+  ps3DetailNavBase = null;
+  const view = document.getElementById('view-music');
+  if (view) delete view.dataset.ps3Depth;
+  const stage = ps3DetailStage;
+  if (stage) {
+    stage.classList.remove('is-entering');
+    stage.classList.add('is-closing');
+    if (ps3DetailTrack) ps3DetailTrack.style.transform = 'translate3d(0,0,0)';
+    if (animate) {
+      setTimeout(() => {
+        if (stage === ps3DetailStage && !ps3DetailDepth) {
+          stage.remove();
+          ps3DetailStage = null;
+          ps3DetailTrack = null;
+        }
+      }, 360);
+    } else {
+      stage.remove();
+      ps3DetailStage = null;
+      ps3DetailTrack = null;
+    }
+  }
+  ps3UpdateDetailChrome();
+}
+
+// Keep the shared back action working even if some caller bypasses
+// handlePS3Back(): collapse the detail stage first and leave a single history
+// entry so the existing category/favorites flow still resolves correctly.
+const ps3CoreBackToCategories = backToCategories;
+backToCategories = function() {
+  if (document.body.dataset.theme === 'ps3' && ps3DetailDepth > 0) {
+    const base = ps3DetailNavBase ?? Math.max(1, navStack.length - 1);
+    ps3ResetDetail(false, true);
+    if (navStack.length > base + 1) navStack.length = base + 1;
+  }
+  return ps3CoreBackToCategories.apply(this, arguments);
+};
+
 let ps3OpeningLibrary = false;
 function enterPS3Library() {
   const active = document.body.dataset.theme === 'ps3';
   if (!active) {
+    ps3ResetDetail(false);
     restorePS3SettingsPanel();
     if (navStack.at(-1)?.type==='ps3-settings') backToCategories();
     document.querySelectorAll('[data-ps3-bound]').forEach(row=>{
       row.classList.remove('ps3-selected');
+      if (row._ps3OriginalClick) row.onclick = row._ps3OriginalClick;
+      delete row._ps3OriginalClick;
+      delete row.dataset.ps3Bound;
       if (row.dataset.ps3Tabindex === '') row.removeAttribute('tabindex');
       else row.setAttribute('tabindex',row.dataset.ps3Tabindex);
     });
@@ -340,7 +946,7 @@ for (const container of [document.getElementById('items-container'),document.get
   const unlock=event=>{ container._ps3Target=null; container._ps3UserScroll=event.type!=='scrollend'; clearTimeout(container._ps3ScrollTimer); };
   ['wheel','touchstart','scrollend'].forEach(event=>container.addEventListener(event,unlock,{passive:true}));
   container.addEventListener('scroll',()=>{
-    if (document.body.dataset.theme !== 'ps3' || frame) return;
+    if (document.body.dataset.theme !== 'ps3' || frame || ps3DetailDepth > 0) return;
     frame=requestAnimationFrame(()=>{
       frame=0;
       if (container._ps3Target) return;
@@ -370,12 +976,17 @@ ps3Library.addEventListener('touchend',event=>{
   const dx=event.changedTouches[0].clientX-ps3Touch.x,dy=event.changedTouches[0].clientY-ps3Touch.y;
   ps3Touch=null;
   if (Math.abs(dx)<55 || Math.abs(dx)<Math.abs(dy)*1.5) return;
+  if (ps3DetailDepth > 0) {
+    if (dx > 0) ps3DetailBack();
+    return;
+  }
   const tabs=[...document.querySelectorAll('[data-ps3-category]')];
   const index=Math.max(0,tabs.findIndex(tab=>tab.getAttribute('aria-current')==='true'));
   tabs[Math.max(0,Math.min(tabs.length-1,index+(dx<0?1:-1)))].click();
 },{passive:true});
 ps3Library.addEventListener('touchcancel',()=>{ps3Touch=null;},{passive:true});
 window.addEventListener('resize',positionPS3Categories);
+window.addEventListener('resize',()=>{ if(ps3DetailDepth) ps3LayoutDetailTrack(); });
 setPS3Scene(ps3Scene);
 positionPS3Categories();
 
@@ -444,7 +1055,7 @@ function updatePS3Favorites() {
   const inFavorites=navStack.some(entry=>entry.type==='favorites');
   context.textContent=inFavorites ? document.getElementById('selected-category-title').textContent : '';
   context.hidden=!inFavorites;
-  document.getElementById('ps3-options').hidden=navStack.at(-1)?.type==='ps3-settings' || inFavorites || (document.getElementById('category-view').style.display!=='none' && document.getElementById('fav-view').style.display==='block');
+  document.getElementById('ps3-options').hidden=navStack.at(-1)?.type==='ps3-settings' || inFavorites || ps3DetailDepth>0 || (document.getElementById('category-view').style.display!=='none' && document.getElementById('fav-view').style.display==='block');
 }
 for (const kind of ['albums','songs']) {
   new MutationObserver(updatePS3Favorites).observe(document.getElementById('count-fav-'+kind),{childList:true,characterData:true,subtree:true});

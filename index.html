@@ -1042,8 +1042,8 @@
       <!-- SUBMENÚ DE FAVORITOS: Álbumes favoritos / Canciones favoritas -->
       <div id="fav-view" style="display:none;">
         <div class="ps3-only" id="ps3-favorites-list">
-          <button type="button" class="list-item ps3-favorite-row" onclick="loadFavorites('Albums')"><span class="material-icons ps3-favorite-icon" aria-hidden="true">album</span><span class="list-item-info"><span class="list-item-title" data-i18n="favAlbums">Álbumes favoritos</span><span class="list-item-sub" id="ps3-count-fav-albums"></span></span></button>
-          <button type="button" class="list-item ps3-favorite-row" onclick="loadFavorites('Songs')"><span class="material-icons ps3-favorite-icon" aria-hidden="true">music_note</span><span class="list-item-info"><span class="list-item-title" data-i18n="favSongs">Canciones favoritas</span><span class="list-item-sub" id="ps3-count-fav-songs"></span></span></button>
+          <button type="button" class="list-item ps3-favorite-row" data-ps3-favorites="Albums" onclick="loadFavorites('Albums')"><span class="material-icons ps3-favorite-icon" aria-hidden="true">album</span><span class="list-item-info"><span class="list-item-title" data-i18n="favAlbums">Álbumes favoritos</span><span class="list-item-sub" id="ps3-count-fav-albums"></span></span></button>
+          <button type="button" class="list-item ps3-favorite-row" data-ps3-favorites="Songs" onclick="loadFavorites('Songs')"><span class="material-icons ps3-favorite-icon" aria-hidden="true">music_note</span><span class="list-item-info"><span class="list-item-title" data-i18n="favSongs">Canciones favoritas</span><span class="list-item-sub" id="ps3-count-fav-songs"></span></span></button>
         </div>
         <div class="back-btn" onclick="backToCategories()">
           <span class="material-icons">arrow_back</span> <span data-i18n="back">Volver</span>

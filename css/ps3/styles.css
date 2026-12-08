@@ -89,10 +89,10 @@ body[data-theme=ps3] :is(#list-view,#fav-view){position:absolute;inset:31% 7% 65
 body[data-theme=ps3] #list-view > .back-btn,body[data-theme=ps3] #selected-category-title,body[data-theme=ps3] #fav-view > .back-btn,body[data-theme=ps3] #fav-view > .menu-header{display:none}
 body[data-theme=ps3] :is(#items-container,#ps3-favorites-list){height:100%;overflow-y:auto;overflow-x:hidden;padding:var(--xmb-focus-inset) 18px 170px 0;display:block;scroll-snap-type:y mandatory;scroll-padding-top:var(--xmb-focus-inset);scrollbar-width:none;mask-image:linear-gradient(transparent,#000 var(--xmb-fade),#000 calc(100% - var(--xmb-fade)),transparent)}
 body[data-theme=ps3] #items-container::-webkit-scrollbar{display:none}
-body[data-theme=ps3] :is(#items-container,#ps3-favorites-list) .list-item{min-height:var(--xmb-row);height:var(--xmb-row);margin:0;padding:12px 0;border:0;border-radius:0;background:transparent !important;display:flex;gap:26px;align-items:center;scroll-snap-align:start;opacity:.4;transform-origin:36px center;transition:opacity .25s,filter .25s}
-body[data-theme=ps3] :is(#items-container,#ps3-favorites-list) .list-item.ps3-selected{opacity:1;filter:drop-shadow(0 0 6px #fff4)}
-body[data-theme=ps3] #items-container .list-item:hover{background:transparent;transform:none;opacity:1}
-body[data-theme=ps3] #items-container .list-item img{width:58px;height:58px;border-radius:2px}
+body[data-theme=ps3] :is(#items-container,#ps3-favorites-list,.ps3-detail-list) .list-item{min-height:var(--xmb-row);height:var(--xmb-row);margin:0;padding:12px 0;border:0;border-radius:0;background:transparent !important;display:flex;gap:26px;align-items:center;scroll-snap-align:start;opacity:.4;transform-origin:36px center;transition:opacity .25s,filter .25s}
+body[data-theme=ps3] :is(#items-container,#ps3-favorites-list,.ps3-detail-list) .list-item.ps3-selected{opacity:1;filter:drop-shadow(0 0 6px #fff4)}
+body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item:hover{background:transparent;transform:none;opacity:1}
+body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item img{width:58px;height:58px;border-radius:2px}
 body[data-theme=ps3] .list-item-title{color:white;font-size:clamp(20px,2.4vw,32px);font-weight:300}
 body[data-theme=ps3] .list-item-sub{color:#fffd;font-size:16px;max-height:0;overflow:hidden;opacity:0;transition:opacity .2s}
 body[data-theme=ps3] .ps3-selected .list-item-sub{max-height:24px;opacity:1}
@@ -130,10 +130,10 @@ body[data-theme=ps3] #ps3-xmb-clock{top:10px;font-size:14px}
 body[data-theme=ps3] #ps3-xmb-footer{bottom:0}
 }
 @media(prefers-reduced-motion:reduce){
-#ps3-xmb button,#ps3-xmb .ps3-xmb-icon,body[data-theme=ps3] #items-container .list-item{transition:none}
+#ps3-xmb button,#ps3-xmb .ps3-xmb-icon,body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item{transition:none}
 }
-body[data-theme=ps3] #items-container .list-item:focus-visible{outline:none}
-body[data-theme=ps3] #items-container .list-item.ps3-selected .list-item-title{text-shadow:0 0 15px #fff7,0 2px 6px #66171780}
+body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item:focus-visible{outline:none}
+body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item.ps3-selected .list-item-title{text-shadow:0 0 15px #fff7,0 2px 6px #66171780}
 body[data-theme=ps3] #ps3-xmb-footer{padding-bottom:env(safe-area-inset-bottom,0)}
 body[data-theme=ps3] #ps3-xmb button:focus-visible{outline:none}
 body[data-theme=ps3] #ps3-xmb button:focus-visible .ps3-xmb-icon{filter:drop-shadow(0 0 12px white)}
@@ -217,3 +217,100 @@ body[data-theme=ps3] .ps3-embedded-settings .vpt-carousel-container{max-width:10
 @media (prefers-reduced-motion:reduce){#ps3-scenes button{transition:none}}
 
 #ps3-player-cover{display:block;width:100%;height:100%;object-fit:cover}
+
+/* XMB detail columns: the selected album, artist or playlist stays on the
+   left while a new vertical column slides in from the right. Going back slides
+   the previous column into place again. */
+body[data-theme=ps3] #view-music{--xmb-detail-offset:clamp(150px,18vw,260px)}
+body[data-theme=ps3] #view-music[data-ps3-depth] #ps3-xmb{opacity:.34;transform:translateY(-5px) scale(.95);transition:opacity .4s,transform .45s cubic-bezier(.22,.7,.2,1)}
+body[data-theme=ps3] #view-music[data-ps3-depth] :is(#items-container,#ps3-favorites-list) .list-item:not(.ps3-selected){display:none}
+body[data-theme=ps3] #view-music[data-ps3-depth] :is(#items-container,#ps3-favorites-list) .list-item.ps3-selected{
+  width:calc(var(--xmb-detail-offset) + 17px);
+  max-width:calc(var(--xmb-detail-offset) + 17px);
+  overflow:hidden;
+  opacity:.66;
+  transform:translateX(-10px) scale(.96);
+  transition:opacity .35s,transform .45s cubic-bezier(.22,.7,.2,1);
+}
+body[data-theme=ps3] #view-music[data-ps3-depth] :is(#items-container,#ps3-favorites-list) .list-item.ps3-selected .list-item-info{min-width:0;overflow:hidden}
+body[data-theme=ps3] #view-music[data-ps3-depth] :is(#items-container,#ps3-favorites-list) .list-item.ps3-selected .list-item-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ps3-detail-stage{
+  position:absolute;z-index:3;
+  left:calc(var(--xmb-axis) + var(--xmb-detail-offset));
+  right:7%;top:31%;bottom:65px;
+  overflow:hidden;
+  transition:opacity .35s ease,transform .45s cubic-bezier(.22,.7,.2,1);
+  will-change:opacity,transform;
+}
+#ps3-detail-stage.is-entering{opacity:0;transform:translateX(34px)}
+#ps3-detail-stage.is-closing{opacity:0;transform:translateX(34px);pointer-events:none}
+.ps3-detail-track{
+  display:flex;height:100%;column-gap:6%;
+  transition:transform .45s cubic-bezier(.22,.7,.2,1);
+  will-change:transform;
+}
+.ps3-detail-column{
+  flex:0 0 100%;height:100%;min-width:0;
+  display:flex;flex-direction:column;
+  opacity:.2;transition:opacity .35s;
+}
+.ps3-detail-column.is-active{opacity:1}
+.ps3-detail-column.is-parent{opacity:.25}
+.ps3-detail-column.is-leaving{opacity:0;pointer-events:none}
+.ps3-detail-header{display:flex;align-items:center;gap:18px;padding:2px 8px 14px 0;flex-shrink:0;min-width:0}
+.ps3-detail-art{
+  width:64px;height:64px;flex:0 0 64px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  background:#0003;
+  box-shadow:0 0 14px #fff3,inset 0 0 10px #0004;
+}
+.ps3-detail-art img{width:100%;height:100%;object-fit:cover}
+.ps3-detail-art .material-icons{font-size:44px;color:#fff;filter:drop-shadow(0 2px 4px #0006)}
+.ps3-detail-heading{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ps3-detail-kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fffc;line-height:1.2}
+.ps3-detail-title{
+  color:#fff;font-size:clamp(20px,2.4vw,32px);font-weight:300;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 15px #fff5,0 2px 6px #66171780;
+}
+.ps3-detail-list{
+  flex:1;min-height:0;
+  overflow-y:auto;overflow-x:hidden;
+  padding:var(--xmb-focus-inset) 18px 28px 0;
+  display:block;
+  scroll-snap-type:y mandatory;
+  scroll-padding-top:var(--xmb-focus-inset);
+  scrollbar-width:none;
+  overscroll-behavior:contain;
+  mask-image:linear-gradient(transparent,#000 var(--xmb-fade),#000 calc(100% - var(--xmb-fade)),transparent);
+}
+.ps3-detail-list::-webkit-scrollbar{display:none}
+.ps3-detail-loading,.ps3-detail-empty{color:#fffc;font-size:15px;padding:16px 0;text-align:left}
+@media(max-width:900px){
+  #ps3-detail-stage{left:calc(var(--xmb-axis) - 29px);right:5%;top:32%}
+  body[data-theme=ps3] #view-music[data-ps3-depth] :is(#list-view,#fav-view){opacity:0;pointer-events:none;transition:opacity .3s}
+}
+@media(max-width:600px){
+  #ps3-detail-stage{top:34%}
+  .ps3-detail-header{gap:12px}
+  .ps3-detail-art{width:48px;height:48px;flex-basis:48px}
+  .ps3-detail-art .material-icons{font-size:34px}
+  .ps3-detail-kicker{font-size:10px;letter-spacing:1.5px}
+  .ps3-detail-title{font-size:20px}
+  .ps3-detail-list{padding-right:8px}
+}
+@media(max-height:500px){
+  #ps3-detail-stage{top:40%;bottom:46px}
+  .ps3-detail-header{gap:10px;padding:0 0 4px}
+  .ps3-detail-art{width:32px;height:32px;flex-basis:32px}
+  .ps3-detail-art .material-icons{font-size:24px}
+  .ps3-detail-kicker{display:none}
+  .ps3-detail-title{font-size:16px}
+  .ps3-detail-list{--xmb-fade:8px;padding:10px 8px 10px 0}
+  .ps3-detail-list .list-item{height:60px;min-height:60px;padding:6px 0;gap:16px}
+  .ps3-detail-list .list-item img{width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  #ps3-detail-stage,.ps3-detail-track,.ps3-detail-column,body[data-theme=ps3] #view-music[data-ps3-depth] #ps3-xmb,body[data-theme=ps3] #view-music[data-ps3-depth] :is(#items-container,#ps3-favorites-list) .list-item.ps3-selected{transition:none}
+}
