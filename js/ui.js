@@ -553,11 +553,37 @@
       }
     }
 
+    async function fetchSearchItems(query) {
+      const st = embyConfig.serverType;
+      if (st === 'local') {
+        // La biblioteca local se guarda en memoria (localTracks), así que
+        // la búsqueda se hace localmente sin llamar a ningún servidor.
+        const q = query.toLowerCase();
+        return localTracks.filter(t => {
+          const name = (t.Name || '').toLowerCase();
+          const album = (t.Album || '').toLowerCase();
+          const albumArtist = (t.AlbumArtist || '').toLowerCase();
+          if (name.includes(q) || album.includes(q) || albumArtist.includes(q)) return true;
+          const artists = (t.Artists && t.Artists.length)
+            ? t.Artists : (t.AlbumArtist ? [t.AlbumArtist] : []);
+          return artists.some(a => String(a).toLowerCase().includes(q));
+        });
+      }
+      if (st === 'plex') {
+        const data = await fetchPlexJson(`${embyConfig.host}/search?query=${encodeURIComponent(query)}&X-Plex-Token=${embyConfig.token}`);
+        const metadata = data.MediaContainer.Metadata || [];
+        return metadata.filter(m => [10, 9, 4].includes(m.type)).map(normalizePlexItem);
+      }
+      const res = await fetch(`${embyConfig.host}/Users/${embyConfig.userId}/Items?SearchTerm=${encodeURIComponent(query)}&Recursive=true&IncludeItemTypes=Audio,MusicAlbum,MusicArtist&Fields=AlbumId,MediaSources&Limit=20&api_key=${embyConfig.token}`);
+      const data = await res.json();
+      return data.Items || [];
+    }
+
     let searchTimeout = null;
     function handleSearch(query) {
       clearTimeout(searchTimeout);
       if (!query.trim()) {
-        document.getElementById('search-results-container').innerHTML = '<div style="color: #888; font-size: 13px; text-align: center; padding: 10px;">Escribe para buscar...</div>';
+        document.getElementById('search-results-container').innerHTML = '<div style="color: #888; font-size: 13px; text-align: center; padding: 10px;">' + t('searchHint') + '</div>';
         return;
       }
 
@@ -566,34 +592,7 @@
         container.innerHTML = '<div style="color: #aaa; font-size: 13px; text-align: center;">Buscando...</div>';
 
         try {
-          let items = [];
-          const st = embyConfig.serverType;
-
-          if (st === 'local') {
-            // La biblioteca local se guarda en memoria (localTracks), así que
-            // la búsqueda se hace localmente sin llamar a ningún servidor.
-            const q = query.toLowerCase();
-            items = localTracks.filter(t => {
-              const name = (t.Name || '').toLowerCase();
-              const album = (t.Album || '').toLowerCase();
-              const albumArtist = (t.AlbumArtist || '').toLowerCase();
-              if (name.includes(q) || album.includes(q) || albumArtist.includes(q)) return true;
-              const artists = (t.Artists && t.Artists.length)
-                ? t.Artists : (t.AlbumArtist ? [t.AlbumArtist] : []);
-              for (const a of artists) {
-                if (String(a).toLowerCase().includes(q)) return true;
-              }
-              return false;
-            });
-          } else if (st === 'plex') {
-            const data = await fetchPlexJson(`${embyConfig.host}/search?query=${encodeURIComponent(query)}&X-Plex-Token=${embyConfig.token}`);
-            const metadata = data.MediaContainer.Metadata || [];
-            items = metadata.filter(m => [10, 9, 4].includes(m.type)).map(normalizePlexItem);
-          } else {
-            const res = await fetch(`${embyConfig.host}/Users/${embyConfig.userId}/Items?SearchTerm=${encodeURIComponent(query)}&Recursive=true&IncludeItemTypes=Audio,MusicAlbum,MusicArtist&Fields=AlbumId,MediaSources&Limit=20&api_key=${embyConfig.token}`);
-            const data = await res.json();
-            items = data.Items || [];
-          }
+          const items = await fetchSearchItems(query);
 
           container.innerHTML = '';
           if (items.length === 0) {
