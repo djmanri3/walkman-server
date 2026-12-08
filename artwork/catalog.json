@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "version": "692ca81fe223eb8c",
+  "generatedAt": "2026-12-06T21:12:18.340Z",
+  "albums": [
+    {
+      "artist": "Quevedo",
+      "album": "EL BAIFO",
+      "status": "found",
+      "url": "https://mvod.itunes.apple.com/itunes-assets/HLSVideo211/v4/40/45/23/404523e2-0c65-8823-c9e3-07a330989586/P1348316317_default.m3u8",
+      "checkedAt": 1796591263.236
+    },
+    {
+      "artist": "Quevedo",
+      "album": "BUENAS NOCHES",
+      "status": "found",
+      "url": "https://mvod.itunes.apple.com/itunes-assets/HLSVideo211/v4/ab/71/9c/ab719c4b-9f61-93be-7134-9ed20a96a957/P947461535_default.m3u8",
+      "checkedAt": 1796591263.236
+    },
+    {
+      "artist": "Quevedo",
+      "album": "AL GOLPITO - Single",
+      "status": "missing",
+      "url": "",
+      "checkedAt": 1796591263.236
+    },
+    {
+      "artist": "Krewella",
+      "album": "Get Wet",
+      "status": "missing",
+      "url": "",
+      "checkedAt": 1796591263.236
+    }
+  ]
+}

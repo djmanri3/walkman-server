@@ -343,6 +343,7 @@ function isMusicLibraryBackgroundEnabled() {
 function toggleMusicLibraryBackground() {
   saveLS('walkman_music_artwork_background', isMusicLibraryBackgroundEnabled() ? 'off' : 'on');
   updateMusicLibraryChrome();
+  updateDynamicAlbums();
 }
 
 function toggleMusicPlayingAccent() {

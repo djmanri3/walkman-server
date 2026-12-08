@@ -39,6 +39,17 @@ docker-compose up -d
 ```
 - And acces to <ip server or locahost>:8081
 
+The image runs Nginx plus a small Python service that resolves animated artwork on demand. Nginx serves the web app and proxies `/api/` to the Python process; no Node.js or external lookup service is required at runtime.
+
+To build and run the current checkout (including changes not yet published to GHCR):
+
+```sh
+docker build -t walkman-server:local .
+docker run -d --name walkman-server --restart unless-stopped -p 8081:80 walkman-server:local
+```
+
+Open <http://localhost:8081>. The existing Compose file uses the artwork service once the updated image has been built and published.
+
 # Features
 - Native equaliser with 5 bands [not working on iPad and iPhone]
 - Open Bass: an independently written bass effect using public DSP equations and runtime-calculated coefficients. Uses AudioWorklet on HTTPS/localhost and the same DSP in compatible mode over plain HTTP, with a final anti-clipping guard. [Design, validation and provenance](docs/open-bass.md). Audio effects remain disabled on iPad and iPhone.
@@ -140,6 +151,7 @@ docker-compose up -d
 
 ### Version 5.0
 - Add PS3 · XMB theme with animated waves, a console-style player and horizontal library categories. Select it in Settings → Playing theme. XMB Settings integrates the live customization, effects, sound controls, equalizer/VPT, language, library settings, fullscreen, cache reset and version information directly in the menu. Server settings open the standard connection window. The equalizer button in Playing opens the regular EQ/VPT panel over the player; in My Music it uses the integrated XMB settings. The selected category stays at the XMB crossing while the icons slide horizontally. Use left/right arrows or horizontal swipes to change categories, and up/down + Enter to browse tracks. Playback keyboard shortcuts are disabled in My Music for the PS3 theme so XMB navigation does not change playback or volume. Tap an item to select it and tap again to open it. Sorting is available from the triangle button. The PS3 player displays the current album cover beside its metadata and shows previous, play/pause, next, queue and lyrics in a single row above the playback time. Player backgrounds include XMB, spectrum, wave and particles. Their selector appears when the mouse approaches its lower-screen area or a button receives keyboard focus; it stays visible on touchscreens. Favorites use the same vertical XMB rows for albums and songs. The supplied cut PS3 navigation click is embedded unchanged for direct file:// use, bundled in Docker and cached offline. It can be enabled or disabled in Settings → Customization. With the PS3 theme selected, Settings → Customization offers twelve classic XMB color presets and an Album cover option that follows the current artwork; the saved color applies to both the library and the original playback background.
+- Dynamic albums resolve animated artwork at playback time through the bundled Python service, proxied by Nginx under `/api/` **ONLY WORK ONPREMISE (DOCKER COMPOSE)**.
 
 ### App update notices
 When hosted over HTTP(S), the app checks `version.json` without using the cached response on each page load. It compares the installed cache revision with the available one and shows an update notice in the selected language. **Update** activates the downloaded service worker, removes obsolete app caches and reloads; server configuration, preferences and local-library storage are preserved. **Later** hides the notice until the next page load. Offline checks leave the current installation unchanged.
@@ -268,3 +280,5 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 #### Local
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Connect_to_server_or_local_Local.png?raw=true" />
+
+Dynamic albums ask the bundled Python service (`/api/animated-artwork`) for the current album when playback starts. The service searches Apple Music, caches results in SQLite and is proxied by Nginx in Docker. On GitHub Pages a Node version of the same lookup runs during deployment and publishes `artwork/catalog.json`, used as a static fallback. Music also mirrors the animation into its blurred background. The video itself still loads from Apple’s CDN. See [service setup, catalog generation and behavior](docs/animated-artwork.md).

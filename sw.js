@@ -1,4 +1,4 @@
-const CACHE_NAME = 'walkman-v132';
+const CACHE_NAME = 'walkman-v147';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,9 @@ const SHELL_ASSETS = [
   './js/visualizer.js',
   './js/sony-visualizer.js?v=gate-rectangles-3',
   './js/effects.js',
+  './js/dynamic-albums.js',
+  './artwork/catalog.json',
+  './vendor/hls.js/hls.light.min.js',
   './js/lyrics.js',
   './js/queue.js',
   './js/favorites.js',

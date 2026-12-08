@@ -704,6 +704,7 @@
       carousel.cancelAlbumSwipe?.();
       currentTrackIndex = index;
       const track = playlist[index];
+      updateDynamicAlbums();
 
       const cardCurrent = document.getElementById('card-current');
       cardCurrent.classList.remove('card-pop');

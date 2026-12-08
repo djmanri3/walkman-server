@@ -258,8 +258,8 @@
       return obj;
     }
 
-    async function fetchPlexJson(url, requireSuccess = false) {
-      const res = await fetch(url);
+    async function fetchPlexJson(url, requireSuccess = false, options = {}) {
+      const res = await fetch(url, options);
       if (requireSuccess && !res.ok) throw new Error('Plex request failed: ' + res.status);
       const text = await res.text();
       if (!text || !text.trim()) return { MediaContainer: { Metadata: [], Directory: [] } };

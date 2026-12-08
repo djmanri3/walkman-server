@@ -2,6 +2,8 @@
     // ---- Sistema de idiomas (i18n) ----
     const I18N = {
       en: {
+        dynamicAlbumsSearching: "Looking for animated artwork…", dynamicAlbumsUnavailable: "Animated artwork unavailable; showing the static cover.", dynamicAlbumsServiceUnavailable: "The artwork service is unavailable; showing the static cover.", dynamicAlbumsReady: "Playing animated artwork.", dynamicAlbumsStandby: "Animated artwork is enabled for the current cover in Playing.",
+        dynamicAlbums: "Dynamic albums", dynamicAlbumsHint: "Queries the server artwork service during playback. Albums without animation keep their static cover.", dynamicArtworkExport: "Export album list", dynamicArtworkExported: "Album list exported. Add it as artwork/albums.json.", dynamicArtworkExportError: "Could not export the album list.", dynamicAlbumsCountLabel: "Albums with animated artwork", dynamicAlbumsCountOf: "of",
         ps3NavigationSound: "Navigation sound · XMB",
         ps3Previous: "Previous track", ps3Next: "Next track", ps3Rewind: "Rewind 5 seconds", ps3Forward: "Forward 5 seconds", ps3Stop: "Stop", ps3Repeat: "Repeat", ps3Shuffle: "Shuffle",
         ps3Colors: "Classic colors · XMB", ps3Color: "XMB color", ps3ColorRed: "Red", ps3ColorOrange: "Orange", ps3ColorYellow: "Yellow", ps3ColorGreen: "Green", ps3ColorEmerald: "Emerald", ps3ColorTurquoise: "Turquoise", ps3ColorBlue: "Blue", ps3ColorViolet: "Violet", ps3ColorPurple: "Purple", ps3ColorPink: "Pink", ps3ColorSilver: "Silver", ps3ColorBlack: "Black", ps3ColorAlbum: "Album cover",
@@ -110,6 +112,8 @@
         httpWarning: 'Warning: all HTTP traffic will be allowed, but it is very insecure, since everything may become visible to other users on the network.'
       },
       es: {
+        dynamicAlbumsSearching: "Buscando portada animada…", dynamicAlbumsUnavailable: "Portada animada no disponible; se muestra la carátula estática.", dynamicAlbumsServiceUnavailable: "El servicio de portadas no está disponible; se muestra la carátula estática.", dynamicAlbumsReady: "Mostrando portada animada.", dynamicAlbumsStandby: "Portadas animadas activadas para la carátula actual en Reproduciendo.",
+        dynamicAlbums: "Álbumes dinámicos", dynamicAlbumsHint: "Consulta el servicio de portadas del servidor al reproducir. Los álbumes sin animación conservan su carátula estática.", dynamicArtworkExport: "Exportar lista de álbumes", dynamicArtworkExported: "Lista de álbumes exportada. Añádela como artwork/albums.json.", dynamicArtworkExportError: "No se pudo exportar la lista de álbumes.", dynamicAlbumsCountLabel: "Álbumes con portada animada", dynamicAlbumsCountOf: "de",
         ps3NavigationSound: "Sonido de navegación · XMB",
         ps3Previous: "Canción anterior", ps3Next: "Canción siguiente", ps3Rewind: "Retroceder 5 segundos", ps3Forward: "Avanzar 5 segundos", ps3Stop: "Detener", ps3Repeat: "Repetir", ps3Shuffle: "Aleatorio",
         ps3Colors: "Colores clásicos · XMB", ps3Color: "Color XMB", ps3ColorRed: "Rojo", ps3ColorOrange: "Naranja", ps3ColorYellow: "Amarillo", ps3ColorGreen: "Verde", ps3ColorEmerald: "Esmeralda", ps3ColorTurquoise: "Turquesa", ps3ColorBlue: "Azul", ps3ColorViolet: "Violeta", ps3ColorPurple: "Morado", ps3ColorPink: "Rosa", ps3ColorSilver: "Plateado", ps3ColorBlack: "Negro", ps3ColorAlbum: "Carátula del álbum",
@@ -218,6 +222,8 @@
         httpWarning: 'Aviso: todo el tráfico que sea http a partir de ahora será permitido, pero es muy inseguro, ya que todo puede llegar a ser visible para otros usuarios de la red.'
       },
       fr: {
+        dynamicAlbumsSearching: "Recherche de pochette animée…", dynamicAlbumsUnavailable: "Pochette animée indisponible ; pochette statique affichée.", dynamicAlbumsServiceUnavailable: "Le service de pochettes est indisponible ; pochette statique affichée.", dynamicAlbumsReady: "Pochette animée en cours.", dynamicAlbumsStandby: "Pochettes animées activées pour la pochette en lecture.",
+        dynamicAlbums: "Albums dynamiques", dynamicAlbumsHint: "Interroge le service de pochettes du serveur pendant la lecture. Les albums sans animation gardent leur pochette statique.", dynamicArtworkExport: "Exporter la liste des albums", dynamicArtworkExported: "Liste des albums exportée. Ajoutez-la comme artwork/albums.json.", dynamicArtworkExportError: "Impossible d'exporter la liste des albums.", dynamicAlbumsCountLabel: "Albums avec pochette animée", dynamicAlbumsCountOf: "sur",
         ps3NavigationSound: "Son de navigation · XMB",
         ps3Previous: "Piste précédente", ps3Next: "Piste suivante", ps3Rewind: "Reculer de 5 secondes", ps3Forward: "Avancer de 5 secondes", ps3Stop: "Arrêter", ps3Repeat: "Répéter", ps3Shuffle: "Aléatoire",
         ps3Colors: "Couleurs classiques · XMB", ps3Color: "Couleur XMB", ps3ColorRed: "Rouge", ps3ColorOrange: "Orange", ps3ColorYellow: "Jaune", ps3ColorGreen: "Vert", ps3ColorEmerald: "Émeraude", ps3ColorTurquoise: "Turquoise", ps3ColorBlue: "Bleu", ps3ColorViolet: "Violet", ps3ColorPurple: "Pourpre", ps3ColorPink: "Rose", ps3ColorSilver: "Argent", ps3ColorBlack: "Noir", ps3ColorAlbum: "Pochette de l’album",
@@ -314,6 +320,8 @@
         httpWarning: 'Attention : tout le trafic HTTP sera autorisé, mais c\'est très peu sûr, car tout peut devenir visible pour d\'autres utilisateurs du réseau.'
       },
       de: {
+        dynamicAlbumsSearching: "Animiertes Cover wird gesucht…", dynamicAlbumsUnavailable: "Animiertes Cover nicht verfügbar; statisches Cover wird angezeigt.", dynamicAlbumsServiceUnavailable: "Der Cover-Dienst ist nicht verfügbar; statisches Cover wird angezeigt.", dynamicAlbumsReady: "Animiertes Cover wird abgespielt.", dynamicAlbumsStandby: "Animierte Cover für die aktuelle Wiedergabe aktiviert.",
+        dynamicAlbums: "Dynamische Alben", dynamicAlbumsHint: "Fragt den Cover-Dienst des Servers während der Wiedergabe ab. Alben ohne Animation behalten ihr statisches Cover.", dynamicArtworkExport: "Albenliste exportieren", dynamicArtworkExported: "Albenliste exportiert. Als artwork/albums.json hinzufügen.", dynamicArtworkExportError: "Die Albenliste konnte nicht exportiert werden.", dynamicAlbumsCountLabel: "Alben mit animiertem Cover", dynamicAlbumsCountOf: "von",
         ps3NavigationSound: "Navigationsklang · XMB",
         ps3Previous: "Vorheriger Titel", ps3Next: "Nächster Titel", ps3Rewind: "5 Sekunden zurück", ps3Forward: "5 Sekunden vor", ps3Stop: "Stopp", ps3Repeat: "Wiederholen", ps3Shuffle: "Zufällig",
         ps3Colors: "Klassische Farben · XMB", ps3Color: "XMB-Farbe", ps3ColorRed: "Rot", ps3ColorOrange: "Orange", ps3ColorYellow: "Gelb", ps3ColorGreen: "Grün", ps3ColorEmerald: "Smaragd", ps3ColorTurquoise: "Türkis", ps3ColorBlue: "Blau", ps3ColorViolet: "Violett", ps3ColorPurple: "Purpur", ps3ColorPink: "Rosa", ps3ColorSilver: "Silber", ps3ColorBlack: "Schwarz", ps3ColorAlbum: "Albumcover",
@@ -409,6 +417,8 @@
         httpWarning: 'Warnung: Der gesamte HTTP-Verkehr wird erlaubt, aber das ist sehr unsicher, da alles für andere Benutzer im Netzwerk sichtbar werden kann.'
       },
       it: {
+        dynamicAlbumsSearching: "Ricerca della copertina animata…", dynamicAlbumsUnavailable: "Copertina animata non disponibile; viene mostrata quella statica.", dynamicAlbumsServiceUnavailable: "Il servizio copertine non è disponibile; viene mostrata quella statica.", dynamicAlbumsReady: "Copertina animata in riproduzione.", dynamicAlbumsStandby: "Copertine animate abilitate per la copertina in riproduzione.",
+        dynamicAlbums: "Album dinamici", dynamicAlbumsHint: "Interroga il servizio copertine del server durante la riproduzione. Gli album senza animazione mantengono la copertina statica.", dynamicArtworkExport: "Esporta elenco album", dynamicArtworkExported: "Elenco album esportato. Aggiungilo come artwork/albums.json.", dynamicArtworkExportError: "Impossibile esportare l'elenco album.", dynamicAlbumsCountLabel: "Album con copertina animata", dynamicAlbumsCountOf: "di",
         ps3NavigationSound: "Suono di navigazione · XMB",
         ps3Previous: "Brano precedente", ps3Next: "Brano successivo", ps3Rewind: "Indietro di 5 secondi", ps3Forward: "Avanti di 5 secondi", ps3Stop: "Ferma", ps3Repeat: "Ripeti", ps3Shuffle: "Casuale",
         ps3Colors: "Colori classici · XMB", ps3Color: "Colore XMB", ps3ColorRed: "Rosso", ps3ColorOrange: "Arancione", ps3ColorYellow: "Giallo", ps3ColorGreen: "Verde", ps3ColorEmerald: "Smeraldo", ps3ColorTurquoise: "Turchese", ps3ColorBlue: "Blu", ps3ColorViolet: "Viola", ps3ColorPurple: "Porpora", ps3ColorPink: "Rosa", ps3ColorSilver: "Argento", ps3ColorBlack: "Nero", ps3ColorAlbum: "Copertina dell’album",
@@ -504,6 +514,8 @@
         httpWarning: 'Avviso: tutto il traffico HTTP sarà consentito, ma è molto insicuro, poiché tutto può diventare visibile ad altri utenti della rete.'
       },
       pt: {
+        dynamicAlbumsSearching: "Buscando capa animada…", dynamicAlbumsUnavailable: "Capa animada indisponível; mostrando a capa estática.", dynamicAlbumsServiceUnavailable: "O serviço de capas está indisponível; mostrando a capa estática.", dynamicAlbumsReady: "Mostrando capa animada.", dynamicAlbumsStandby: "Capas animadas ativadas para a capa em reprodução.",
+        dynamicAlbums: "Álbuns dinâmicos", dynamicAlbumsHint: "Consulta o serviço de capas do servidor durante a reprodução. Álbuns sem animação mantêm a capa estática.", dynamicArtworkExport: "Exportar lista de álbuns", dynamicArtworkExported: "Lista de álbuns exportada. Adiciona-a como artwork/albums.json.", dynamicArtworkExportError: "Não foi possível exportar a lista de álbuns.", dynamicAlbumsCountLabel: "Álbuns com capa animada", dynamicAlbumsCountOf: "de",
         ps3NavigationSound: "Som de navegação · XMB",
         ps3Previous: "Faixa anterior", ps3Next: "Próxima faixa", ps3Rewind: "Recuar 5 segundos", ps3Forward: "Avançar 5 segundos", ps3Stop: "Parar", ps3Repeat: "Repetir", ps3Shuffle: "Aleatório",
         ps3Colors: "Cores clássicas · XMB", ps3Color: "Cor XMB", ps3ColorRed: "Vermelho", ps3ColorOrange: "Laranja", ps3ColorYellow: "Amarelo", ps3ColorGreen: "Verde", ps3ColorEmerald: "Esmeralda", ps3ColorTurquoise: "Turquesa", ps3ColorBlue: "Azul", ps3ColorViolet: "Violeta", ps3ColorPurple: "Roxo", ps3ColorPink: "Rosa", ps3ColorSilver: "Prateado", ps3ColorBlack: "Preto", ps3ColorAlbum: "Capa do álbum",

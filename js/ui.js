@@ -437,6 +437,7 @@
     }
 
     function updatePlayingThemeData() {
+      updateDynamicAlbums();
       const track = playlist[currentTrackIndex];
       document.getElementById('track-album').textContent = track ? (track.Album || '') : '';
       document.getElementById('playing-queue-position').textContent =

@@ -181,6 +181,7 @@
       renderVptCards();
       applySavedAudioSettings();
       restoreAccentSettings();
+      initDynamicAlbums();
       initBeatGlow();
       initProgressParticles();
       initXpspLeds();

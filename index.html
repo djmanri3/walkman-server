@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.0">
-  <meta name="walkman-cache-version" content="walkman-v132">
+  <meta name="walkman-cache-version" content="walkman-v147">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -251,6 +251,26 @@
           <span class="playing-theme-caption"><span>PS3 · XMB</span><span class="material-icons theme-check" aria-hidden="true">check_circle</span></span>
         </button>
       </div>
+    </div>
+
+    <div class="settings-group" id="dynamic-albums-settings">
+      <button class="settings-btn" id="dynamic-albums-toggle" type="button" onclick="setDynamicAlbums(this.getAttribute('aria-pressed')!=='true')" aria-pressed="false" aria-describedby="dynamic-albums-hint">
+        <span class="material-icons" aria-hidden="true">auto_awesome</span>
+        <span data-i18n="dynamicAlbums">Álbumes dinámicos</span>
+      </button>
+      <p id="dynamic-albums-lookup" hidden></p>
+      <p id="dynamic-albums-status" role="status" hidden></p>
+      <button class="settings-btn" id="dynamic-artwork-export" type="button" onclick="exportArtworkAlbums()">
+        <span class="material-icons" aria-hidden="true">download</span>
+        <span data-i18n="dynamicArtworkExport">Exportar lista de álbumes</span>
+      </button>
+      <p id="dynamic-albums-count" class="settings-hint" hidden>
+        <span data-i18n="dynamicAlbumsCountLabel">Álbumes con portada animada</span>:
+        <strong id="dynamic-albums-count-value">0</strong>
+        <span data-i18n="dynamicAlbumsCountOf">de</span>
+        <span id="dynamic-albums-count-total">0</span>
+      </p>
+      <p class="settings-hint" id="dynamic-albums-hint" data-i18n="dynamicAlbumsHint">Consulta el servicio de portadas del servidor al reproducir. Los álbumes sin animación conservan su carátula estática.</p>
     </div>
 
     <div class="settings-group modern-only" id="modern-cover-settings">
@@ -1317,6 +1337,8 @@
   <script src="js/sony-visualizer.js?v=gate-rectangles-3"></script>
   <script src="js/visualizer.js"></script>
   <script src="js/effects.js"></script>
+  <script src="vendor/hls.js/hls.light.min.js"></script>
+  <script src="js/dynamic-albums.js"></script>
   <script src="js/lyrics.js"></script>
   <script src="js/queue.js"></script>
   <script src="js/favorites.js"></script>
