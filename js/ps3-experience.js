@@ -105,7 +105,8 @@ function animatePS3Navigation(element,direction=1){
 
 /* Ambient playback only idles when music is playing and no dialog is open. */
 let ps3AmbientEnabled=loadLS('walkman_ps3_ambient')!=='off';
-let ps3AmbientDelay=[15,30,60].includes(Number(loadLS('walkman_ps3_ambient_delay')))?Number(loadLS('walkman_ps3_ambient_delay')):30;
+const ps3AmbientDelays=[5,10,15];
+let ps3AmbientDelay=ps3AmbientDelays.includes(Number(loadLS('walkman_ps3_ambient_delay')))?Number(loadLS('walkman_ps3_ambient_delay')):5;
 let ps3AmbientTimer=null,ps3WakeClickUntil=0;
 const ps3AmbientCaption=document.createElement('div');ps3AmbientCaption.id='ps3-ambient-caption';ps3AmbientCaption.hidden=true;
 const ps3AmbientTitle=document.createElement('div'),ps3AmbientArtist=document.createElement('div');ps3AmbientCaption.append(ps3AmbientTitle,ps3AmbientArtist);document.getElementById('view-playing').appendChild(ps3AmbientCaption);
@@ -119,7 +120,12 @@ function ps3SetAmbient(active){
 new MutationObserver(()=>{if(document.body.classList.contains('ps3-ambient'))ps3SetAmbient(true);}).observe(document.getElementById('track-title-text'),{childList:true,subtree:true,characterData:true});
 function ps3ResetAmbientTimer(){
   clearTimeout(ps3AmbientTimer);ps3AmbientTimer=null;
-  if(ps3AmbientAllowed())ps3AmbientTimer=setTimeout(()=>ps3SetAmbient(true),ps3AmbientDelay*1000);
+  if(ps3AmbientAllowed())ps3AmbientTimer=setTimeout(()=>{ps3AmbientTimer=null;ps3SetAmbient(true);},ps3AmbientDelay*1000);
+}
+function syncPS3AmbientState(){
+  if(!ps3AmbientAllowed()){
+    clearTimeout(ps3AmbientTimer);ps3AmbientTimer=null;ps3SetAmbient(false);
+  }else if(ps3AmbientTimer===null && !document.body.classList.contains('ps3-ambient'))ps3ResetAmbientTimer();
 }
 function ps3WakeAmbient(){ps3SetAmbient(false);ps3ResetAmbientTimer();}
 function setPS3Ambient(enabled){ps3AmbientEnabled=!!enabled;saveLS('walkman_ps3_ambient',enabled?'on':'off');document.getElementById('ps3-ambient-toggle').checked=ps3AmbientEnabled;ps3WakeAmbient();}
@@ -127,7 +133,7 @@ function syncPS3AmbientDelay(){
   document.getElementById('ps3-ambient-delay').value=String(ps3AmbientDelay);
   document.querySelectorAll('[data-ps3-delay]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.ps3Delay)===ps3AmbientDelay)));
 }
-function setPS3AmbientDelay(value){ps3AmbientDelay=[15,30,60].includes(Number(value))?Number(value):30;saveLS('walkman_ps3_ambient_delay',String(ps3AmbientDelay));syncPS3AmbientDelay();ps3WakeAmbient();}
+function setPS3AmbientDelay(value){ps3AmbientDelay=ps3AmbientDelays.includes(Number(value))?Number(value):5;saveLS('walkman_ps3_ambient_delay',String(ps3AmbientDelay));syncPS3AmbientDelay();ps3WakeAmbient();}
 ['pointermove','pointerdown','wheel','keydown'].forEach(type=>document.addEventListener(type,event=>{
   if(document.body.dataset.theme!=='ps3')return;
   if(document.body.classList.contains('ps3-ambient') && type!=='pointermove' && type!=='wheel'){
@@ -154,7 +160,8 @@ document.addEventListener('keydown',event=>{
   switchTab(next);document.getElementById('nav-'+next).focus({preventScroll:true});
 },{capture:true});
 ['play','pause','ended','emptied'].forEach(type=>audio.addEventListener(type,ps3WakeAmbient));
-new MutationObserver(()=>{if(!ps3AmbientAllowed())ps3SetAmbient(false);ps3ResetAmbientTimer();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:false});
+// Rendering updates are not user activity: retain the existing inactivity deadline.
+new MutationObserver(syncPS3AmbientState).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:false});
 
 /* Standard Gamepad API: edges for actions, delayed repeat for directions. */
 let ps3GamepadEnabled=loadLS('walkman_ps3_gamepad')!=='off',ps3GamepadFrame=0;

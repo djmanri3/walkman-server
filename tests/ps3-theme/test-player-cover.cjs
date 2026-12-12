@@ -56,7 +56,7 @@ for(const [width,height] of [[1911,902],[1341,772],[844,390],[390,844],[320,640]
   assert(await run(`(async()=>{
    const image=document.getElementById('ps3-player-cover');await image.decode();
    const box=image.getBoundingClientRect(),title=document.getElementById('track-title').getBoundingClientRect();
-   return image.dataset.ps3Source===getEmbyImageUrl(playlist[currentTrackIndex],90)
+   return image.dataset.ps3Source===getEmbyImageUrl(playlist[currentTrackIndex])
     && image.complete&&image.naturalWidth>0&&box.width>0&&Math.abs(box.width-box.height)<1
     && box.right<=title.left&&box.left>=0&&box.top>=0
     && !document.getElementById('ps3-player-position').textContent.trim();
@@ -72,6 +72,10 @@ for(const [width,height] of [[1911,902],[1341,772],[844,390],[390,844],[320,640]
  await run("document.getElementById('ps3-playing-options').click()");assert(await run('!ps3Panel.hidden'),'Options button must open its sheet');await run('closePS3Options()');
  const shot=await command('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(artifacts,'ps3-player-cover-'+width+'.png'),Buffer.from(shot.data,'base64'));
 }
+// Remote libraries must request original artwork rather than the 96px thumbnail.
+await run(`window.coverConfig={...embyConfig};embyConfig={...embyConfig,serverType:'emby',host:'http://127.0.0.1:${server.address().port}',token:'test'};playlist[currentTrackIndex].IsLocal=false;updatePS3Metadata()`);
+assert(await run(`(()=>{const url=new URL(document.getElementById('ps3-player-cover').dataset.ps3Source);return url.pathname.includes('/Images/Primary')&&!url.searchParams.has('maxWidth')&&!url.searchParams.has('maxHeight')})()`),'XMB must use original-resolution remote artwork');
+await run('embyConfig=coverConfig;playlist[currentTrackIndex].IsLocal=true;updatePS3Metadata()');
 await run(`(()=>{
  window.ps3ArtworkChanges=0;
  new MutationObserver(list=>{ps3ArtworkChanges+=list.length}).observe(document.getElementById('ps3-player-cover'),{attributes:true,attributeFilter:['src']});

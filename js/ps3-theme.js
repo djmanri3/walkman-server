@@ -333,7 +333,8 @@ function updatePS3Metadata() {
   toggle.setAttribute('aria-label',t(label));
   const item = playlist[currentTrackIndex];
   const cover=document.getElementById('ps3-player-cover');
-  const artwork=item ? getEmbyImageUrl(item,90) : defaultPlaceholder;
+  // Reuse the full-resolution player artwork: ambient mode enlarges this cover.
+  const artwork=item ? getEmbyImageUrl(item) : defaultPlaceholder;
   if(cover.dataset.ps3Source!==artwork){
     cover.dataset.ps3Source=artwork;
     setArtworkImage(cover,artwork);

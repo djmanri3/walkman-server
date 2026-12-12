@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.0">
-  <meta name="walkman-cache-version" content="walkman-v160">
+  <meta name="walkman-cache-version" content="walkman-v163">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -297,7 +297,7 @@
     <div class="settings-group ps3-only" id="ps3-experience-settings">
       <div class="settings-group-label" data-i18n="ps3Experience">Experiencia XMB</div>
       <label class="ps3-sound-option ps3-experience-switch"><span data-i18n="ps3Ambient">Modo ambiental</span><input id="ps3-ambient-toggle" type="checkbox" role="switch" onchange="setPS3Ambient(this.checked)"></label>
-      <div class="ps3-delay-option"><span id="ps3-delay-label" data-i18n="ps3AmbientDelay">Ocultar controles después de</span><input id="ps3-ambient-delay" type="hidden" value="30"><div class="ps3-delay-choices" role="group" aria-labelledby="ps3-delay-label"><button type="button" data-ps3-delay="15" aria-pressed="false" onclick="setPS3AmbientDelay(15)">15 s</button><button type="button" data-ps3-delay="30" aria-pressed="true" onclick="setPS3AmbientDelay(30)">30 s</button><button type="button" data-ps3-delay="60" aria-pressed="false" onclick="setPS3AmbientDelay(60)">60 s</button></div></div>
+      <div class="ps3-delay-option"><span id="ps3-delay-label" data-i18n="ps3AmbientDelay">Ocultar controles después de</span><input id="ps3-ambient-delay" type="hidden" value="5"><div class="ps3-delay-choices" role="group" aria-labelledby="ps3-delay-label"><button type="button" data-ps3-delay="5" aria-pressed="true" onclick="setPS3AmbientDelay(5)">5 s</button><button type="button" data-ps3-delay="10" aria-pressed="false" onclick="setPS3AmbientDelay(10)">10 s</button><button type="button" data-ps3-delay="15" aria-pressed="false" onclick="setPS3AmbientDelay(15)">15 s</button></div></div>
       <label class="ps3-sound-option ps3-experience-switch"><span data-i18n="ps3Gamepad">Navegación con mando</span><input id="ps3-gamepad-toggle" type="checkbox" role="switch" onchange="setPS3Gamepad(this.checked)"></label>
       <section class="ps3-controls-guide" aria-labelledby="ps3-controller-guide-title"><h3 id="ps3-controller-guide-title" data-i18n="ps3ControllerGuide">Mando</h3><p class="settings-hint" data-i18n="ps3GamepadHelp">Cruceta o stick: navegar · ✕: entrar · ○: volver · △: opciones · L1/R1: categorías · START: reproducir/pausar.</p></section>
       <section class="ps3-controls-guide" aria-labelledby="ps3-keyboard-guide-title"><h3 id="ps3-keyboard-guide-title" data-i18n="ps3KeyboardGuide">Teclado</h3><dl>

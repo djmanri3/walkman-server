@@ -78,10 +78,10 @@ assert.equal(await run("document.activeElement.className"),'ps3-panel-back','Foc
 await run("(async()=>{closePS3Options();await openPS3Category('Settings');await openPS3SettingsPanel('customization');ps3ControllerAction('down');ps3ControllerAction('right')})()");
 assert.equal(await run('document.activeElement.id'),'dynamic-albums-toggle','Controller must enter XMB settings values');
 await run("ps3ControllerAction('back')");assert(await run("document.activeElement.classList.contains('ps3-menu-trigger')"));
-await run("[...document.querySelectorAll('.ps3-menu-trigger')].find(button=>button.textContent.includes(t('ps3Experience'))).click();document.querySelector('[data-ps3-delay=\"60\"]').click()");
-assert.equal(await run("loadLS('walkman_ps3_ambient_delay')"),'60','Delay buttons must persist the actual setting');
+await run("[...document.querySelectorAll('.ps3-menu-trigger')].find(button=>button.textContent.includes(t('ps3Experience'))).click();document.querySelector('[data-ps3-delay=\"15\"]').click()");
+assert.equal(await run("loadLS('walkman_ps3_ambient_delay')"),'15','Delay buttons must persist the actual setting');
 assert.equal(await run("document.querySelectorAll('[data-ps3-delay][aria-pressed=true]').length"),1);
-assert.equal(await run("document.querySelector('[data-ps3-delay=\"60\"]').getAttribute('aria-pressed')"),'true');
+assert.equal(await run("document.querySelector('[data-ps3-delay=\"15\"]').getAttribute('aria-pressed')"),'true');
 await run("document.getElementById('ps3-gamepad-toggle').click()");assert.equal(await run('ps3GamepadEnabled'),false);await run('setPS3Gamepad(true)');
 assert(await run("document.querySelectorAll('#ps3-experience-settings .ps3-controls-guide').length===2 && t('ps3KeyboardGuide')!=='ps3KeyboardGuide'"),'Experience must show translated keyboard and controller guides');
 for(const [width,height] of [[1341,772],[390,844]]){
@@ -152,9 +152,15 @@ await run(`if(originalGamepadDescriptor)Object.defineProperty(navigator,'getGame
 await run(`window.controllerCalls=[];window.realControllerAction=ps3ControllerAction;ps3ControllerAction=action=>controllerCalls.push(action);ps3GamepadStates.clear();window.pad={index:9,mapping:'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};pollPS3Gamepads(0,[pad]);pad.buttons[0].pressed=true;pollPS3Gamepads(1,[pad]);pollPS3Gamepads(100,[pad]);pad.buttons[0].pressed=false;pad.buttons[13].pressed=true;pollPS3Gamepads(101,[pad]);pollPS3Gamepads(400,[pad]);pollPS3Gamepads(552,[pad]);pollPS3Gamepads(553,[]);ps3ControllerAction=realControllerAction`);
 assert.deepEqual(await run('controllerCalls'),['confirm','down','down']);assert.equal(await run('ps3GamepadStates.size'),0,'Disconnected controllers must clear held states');
 // Ambient playback retains audio and artwork, wakes without activating a hidden button.
-await run("(async()=>{switchTab('playing');setPS3Ambient(true);await audio.play();closePS3Options();setPS3AmbientDelay(15)})()");
-if(!fileMode)await waitFor("document.body.classList.contains('ps3-ambient')",18000);else await run('ps3SetAmbient(true)');
+await run("(async()=>{switchTab('playing');setPS3Ambient(true);await audio.play();closePS3Options();setPS3AmbientDelay(5);window.ambientNoise=setInterval(()=>document.getElementById('track-title-text').classList.toggle('test-render-tick'),100)})()");
+await waitFor("document.body.classList.contains('ps3-ambient')",6500);
+await run('clearInterval(ambientNoise)');
 assert(await run("document.body.classList.contains('ps3-ambient') && document.getElementById('ps3-transport').inert && !audio.paused"),'Ambient mode must hide controls while retaining playback');
+for(const [width,height] of [[1911,902],[390,844],[844,390],[320,640]]){
+ await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
+ assert(await run(`(()=>{const cover=document.getElementById('ps3-player-cover').getBoundingClientRect(),caption=document.getElementById('ps3-ambient-caption').getBoundingClientRect();return Math.abs(cover.width-Math.min(innerHeight*.48,innerWidth*.72,440))<2&&Math.abs(cover.width-cover.height)<1&&cover.left>=0&&cover.right<=innerWidth&&cover.top>=0&&cover.bottom+12<=caption.top&&caption.bottom<=innerHeight})()`),'Large ambient cover must fit above the caption at '+width+'x'+height);
+ const ambientShot=await command('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(artifacts,'xmb-ambient-'+width+'.png'),Buffer.from(ambientShot.data,'base64'));
+}
 await new Promise(r=>setTimeout(r,550));
 const shot=await command('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(artifacts,'xmb-ambient.png'),Buffer.from(shot.data,'base64'));
 await command('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space'});
