@@ -2,6 +2,11 @@
     // ---- Sistema de idiomas (i18n) ----
     const I18N = {
       en: {
+        ps3KeyboardOptions: "Open or close options △",
+        ps3KeyboardViews: "Switch Playing / My music",
+        ps3SpaceKey: "Space", ps3KeyboardToggle: "Toggle a setting",
+        ps3ControllerGuide: "Controller", ps3KeyboardGuide: "Keyboard", ps3KeyboardRows: "Browse options", ps3KeyboardLevels: "Change category or level", ps3KeyboardConfirm: "Open or confirm", ps3KeyboardFocus: "Move between controls", ps3KeyboardPlaying: "In Playing: Space plays/pauses; ←/→ changes songs; ↑/↓ adjusts volume; M mutes; R repeats; S toggles shuffle.",
+        ps3Options: "Options", ps3TrackInfo: "Song information", ps3Format: "Format", ps3Bitrate: "Bitrate", ps3SampleRate: "Sample rate", ps3BitDepth: "Bit depth", ps3Duration: "Duration", ps3Experience: "XMB experience", ps3Ambient: "Ambient mode", ps3AmbientDelay: "Hide controls after", ps3Gamepad: "Gamepad navigation", ps3GamepadHelp: "D-pad/stick: navigate · ✕: enter · ○: back · △: options · L1/R1: categories · START: play/pause.", ps3ActionFailed: "The action could not be completed.",
         dynamicAlbumsSearching: "Looking for animated artwork…", dynamicAlbumsUnavailable: "Animated artwork unavailable; showing the static cover.", dynamicAlbumsServiceUnavailable: "The artwork service is unavailable; showing the static cover.", dynamicAlbumsReady: "Playing animated artwork.", dynamicAlbumsStandby: "Animated artwork is enabled for the current cover in Playing.",
         dynamicAlbums: "Dynamic albums", dynamicAlbumsHint: "Queries the server artwork service during playback. Albums without animation keep their static cover.", dynamicArtworkExport: "Export album list", dynamicArtworkExported: "Album list exported. Add it as artwork/albums.json.", dynamicArtworkExportError: "Could not export the album list.", dynamicAlbumsCountLabel: "Albums with animated artwork", dynamicAlbumsCountOf: "of",
         ps3NavigationSound: "Navigation sound · XMB",
@@ -112,6 +117,11 @@
         httpWarning: 'Warning: all HTTP traffic will be allowed, but it is very insecure, since everything may become visible to other users on the network.'
       },
       es: {
+        ps3KeyboardOptions: "Abrir o cerrar opciones △",
+        ps3KeyboardViews: "Alternar Reproduciendo y Mi música",
+        ps3SpaceKey: "Espacio", ps3KeyboardToggle: "Activar o desactivar un ajuste",
+        ps3ControllerGuide: "Mando", ps3KeyboardGuide: "Teclado", ps3KeyboardRows: "Recorrer opciones", ps3KeyboardLevels: "Cambiar categoría o nivel", ps3KeyboardConfirm: "Abrir o confirmar", ps3KeyboardFocus: "Cambiar de control", ps3KeyboardPlaying: "En Reproduciendo: Espacio reproduce/pausa; ←/→ cambia de canción; ↑/↓ ajusta el volumen; M silencia; R repite; S activa el aleatorio.",
+        ps3Options: "Opciones", ps3TrackInfo: "Información de canción", ps3Format: "Formato", ps3Bitrate: "Bitrate", ps3SampleRate: "Frecuencia", ps3BitDepth: "Profundidad de bits", ps3Duration: "Duración", ps3Experience: "Experiencia XMB", ps3Ambient: "Modo ambiental", ps3AmbientDelay: "Ocultar controles después de", ps3Gamepad: "Navegación con mando", ps3GamepadHelp: "Cruceta o stick: navegar · ✕: entrar · ○: volver · △: opciones · L1/R1: categorías · START: reproducir/pausar.", ps3ActionFailed: "No se pudo completar la acción.",
         dynamicAlbumsSearching: "Buscando portada animada…", dynamicAlbumsUnavailable: "Portada animada no disponible; se muestra la carátula estática.", dynamicAlbumsServiceUnavailable: "El servicio de portadas no está disponible; se muestra la carátula estática.", dynamicAlbumsReady: "Mostrando portada animada.", dynamicAlbumsStandby: "Portadas animadas activadas para la carátula actual en Reproduciendo.",
         dynamicAlbums: "Álbumes dinámicos", dynamicAlbumsHint: "Consulta el servicio de portadas del servidor al reproducir. Los álbumes sin animación conservan su carátula estática.", dynamicArtworkExport: "Exportar lista de álbumes", dynamicArtworkExported: "Lista de álbumes exportada. Añádela como artwork/albums.json.", dynamicArtworkExportError: "No se pudo exportar la lista de álbumes.", dynamicAlbumsCountLabel: "Álbumes con portada animada", dynamicAlbumsCountOf: "de",
         ps3NavigationSound: "Sonido de navegación · XMB",
@@ -222,6 +232,11 @@
         httpWarning: 'Aviso: todo el tráfico que sea http a partir de ahora será permitido, pero es muy inseguro, ya que todo puede llegar a ser visible para otros usuarios de la red.'
       },
       fr: {
+        ps3KeyboardOptions: "Ouvrir ou fermer les options △",
+        ps3KeyboardViews: "Basculer Lecture / Ma musique",
+        ps3SpaceKey: "Espace", ps3KeyboardToggle: "Activer ou désactiver un réglage",
+        ps3ControllerGuide: "Manette", ps3KeyboardGuide: "Clavier", ps3KeyboardRows: "Parcourir les options", ps3KeyboardLevels: "Changer de catégorie ou de niveau", ps3KeyboardConfirm: "Ouvrir ou confirmer", ps3KeyboardFocus: "Changer de commande", ps3KeyboardPlaying: "En lecture : Espace lit/met en pause ; ←/→ change de morceau ; ↑/↓ règle le volume ; M coupe le son ; R répète ; S active la lecture aléatoire.",
+        ps3Options: "Options", ps3TrackInfo: "Informations du morceau", ps3Format: "Format", ps3Bitrate: "Débit", ps3SampleRate: "Fréquence", ps3BitDepth: "Profondeur de bits", ps3Duration: "Durée", ps3Experience: "Expérience XMB", ps3Ambient: "Mode ambiant", ps3AmbientDelay: "Masquer les commandes après", ps3Gamepad: "Navigation à la manette", ps3GamepadHelp: "Croix/stick : naviguer · ✕ : entrer · ○ : retour · △ : options · L1/R1 : catégories · START : lecture/pause.", ps3ActionFailed: "Impossible de terminer cette action.",
         dynamicAlbumsSearching: "Recherche de pochette animée…", dynamicAlbumsUnavailable: "Pochette animée indisponible ; pochette statique affichée.", dynamicAlbumsServiceUnavailable: "Le service de pochettes est indisponible ; pochette statique affichée.", dynamicAlbumsReady: "Pochette animée en cours.", dynamicAlbumsStandby: "Pochettes animées activées pour la pochette en lecture.",
         dynamicAlbums: "Albums dynamiques", dynamicAlbumsHint: "Interroge le service de pochettes du serveur pendant la lecture. Les albums sans animation gardent leur pochette statique.", dynamicArtworkExport: "Exporter la liste des albums", dynamicArtworkExported: "Liste des albums exportée. Ajoutez-la comme artwork/albums.json.", dynamicArtworkExportError: "Impossible d'exporter la liste des albums.", dynamicAlbumsCountLabel: "Albums avec pochette animée", dynamicAlbumsCountOf: "sur",
         ps3NavigationSound: "Son de navigation · XMB",
@@ -320,6 +335,11 @@
         httpWarning: 'Attention : tout le trafic HTTP sera autorisé, mais c\'est très peu sûr, car tout peut devenir visible pour d\'autres utilisateurs du réseau.'
       },
       de: {
+        ps3KeyboardOptions: "Optionen △ öffnen oder schließen",
+        ps3KeyboardViews: "Wiedergabe / Meine Musik wechseln",
+        ps3SpaceKey: "Leertaste", ps3KeyboardToggle: "Einstellung ein- oder ausschalten",
+        ps3ControllerGuide: "Controller", ps3KeyboardGuide: "Tastatur", ps3KeyboardRows: "Optionen durchlaufen", ps3KeyboardLevels: "Kategorie oder Ebene wechseln", ps3KeyboardConfirm: "Öffnen oder bestätigen", ps3KeyboardFocus: "Bedienelement wechseln", ps3KeyboardPlaying: "Bei Wiedergabe: Leertaste startet/pausiert; ←/→ wechselt Titel; ↑/↓ regelt die Lautstärke; M schaltet stumm; R wiederholt; S aktiviert die Zufallswiedergabe.",
+        ps3Options: "Optionen", ps3TrackInfo: "Titelinformationen", ps3Format: "Format", ps3Bitrate: "Bitrate", ps3SampleRate: "Abtastrate", ps3BitDepth: "Bittiefe", ps3Duration: "Dauer", ps3Experience: "XMB-Erlebnis", ps3Ambient: "Umgebungsmodus", ps3AmbientDelay: "Bedienelemente ausblenden nach", ps3Gamepad: "Controller-Navigation", ps3GamepadHelp: "Steuerkreuz/Stick: navigieren · ✕: öffnen · ○: zurück · △: Optionen · L1/R1: Kategorien · START: Wiedergabe/Pause.", ps3ActionFailed: "Die Aktion konnte nicht abgeschlossen werden.",
         dynamicAlbumsSearching: "Animiertes Cover wird gesucht…", dynamicAlbumsUnavailable: "Animiertes Cover nicht verfügbar; statisches Cover wird angezeigt.", dynamicAlbumsServiceUnavailable: "Der Cover-Dienst ist nicht verfügbar; statisches Cover wird angezeigt.", dynamicAlbumsReady: "Animiertes Cover wird abgespielt.", dynamicAlbumsStandby: "Animierte Cover für die aktuelle Wiedergabe aktiviert.",
         dynamicAlbums: "Dynamische Alben", dynamicAlbumsHint: "Fragt den Cover-Dienst des Servers während der Wiedergabe ab. Alben ohne Animation behalten ihr statisches Cover.", dynamicArtworkExport: "Albenliste exportieren", dynamicArtworkExported: "Albenliste exportiert. Als artwork/albums.json hinzufügen.", dynamicArtworkExportError: "Die Albenliste konnte nicht exportiert werden.", dynamicAlbumsCountLabel: "Alben mit animiertem Cover", dynamicAlbumsCountOf: "von",
         ps3NavigationSound: "Navigationsklang · XMB",
@@ -417,6 +437,11 @@
         httpWarning: 'Warnung: Der gesamte HTTP-Verkehr wird erlaubt, aber das ist sehr unsicher, da alles für andere Benutzer im Netzwerk sichtbar werden kann.'
       },
       it: {
+        ps3KeyboardOptions: "Apri o chiudi le opzioni △",
+        ps3KeyboardViews: "Alterna Riproduzione / La mia musica",
+        ps3SpaceKey: "Spazio", ps3KeyboardToggle: "Attiva o disattiva un’impostazione",
+        ps3ControllerGuide: "Controller", ps3KeyboardGuide: "Tastiera", ps3KeyboardRows: "Scorri le opzioni", ps3KeyboardLevels: "Cambia categoria o livello", ps3KeyboardConfirm: "Apri o conferma", ps3KeyboardFocus: "Cambia controllo", ps3KeyboardPlaying: "In riproduzione: Spazio avvia/mette in pausa; ←/→ cambia brano; ↑/↓ regola il volume; M disattiva l’audio; R ripete; S attiva la riproduzione casuale.",
+        ps3Options: "Opzioni", ps3TrackInfo: "Informazioni brano", ps3Format: "Formato", ps3Bitrate: "Bitrate", ps3SampleRate: "Frequenza", ps3BitDepth: "Profondità di bit", ps3Duration: "Durata", ps3Experience: "Esperienza XMB", ps3Ambient: "Modalità ambiente", ps3AmbientDelay: "Nascondi i controlli dopo", ps3Gamepad: "Navigazione con controller", ps3GamepadHelp: "Croce/stick: naviga · ✕: apri · ○: indietro · △: opzioni · L1/R1: categorie · START: riproduci/pausa.", ps3ActionFailed: "Impossibile completare questa azione.",
         dynamicAlbumsSearching: "Ricerca della copertina animata…", dynamicAlbumsUnavailable: "Copertina animata non disponibile; viene mostrata quella statica.", dynamicAlbumsServiceUnavailable: "Il servizio copertine non è disponibile; viene mostrata quella statica.", dynamicAlbumsReady: "Copertina animata in riproduzione.", dynamicAlbumsStandby: "Copertine animate abilitate per la copertina in riproduzione.",
         dynamicAlbums: "Album dinamici", dynamicAlbumsHint: "Interroga il servizio copertine del server durante la riproduzione. Gli album senza animazione mantengono la copertina statica.", dynamicArtworkExport: "Esporta elenco album", dynamicArtworkExported: "Elenco album esportato. Aggiungilo come artwork/albums.json.", dynamicArtworkExportError: "Impossibile esportare l'elenco album.", dynamicAlbumsCountLabel: "Album con copertina animata", dynamicAlbumsCountOf: "di",
         ps3NavigationSound: "Suono di navigazione · XMB",
@@ -514,6 +539,11 @@
         httpWarning: 'Avviso: tutto il traffico HTTP sarà consentito, ma è molto insicuro, poiché tutto può diventare visibile ad altri utenti della rete.'
       },
       pt: {
+        ps3KeyboardOptions: "Abrir ou fechar opções △",
+        ps3KeyboardViews: "Alternar Reprodução / A minha música",
+        ps3SpaceKey: "Espaço", ps3KeyboardToggle: "Ativar ou desativar uma opção",
+        ps3ControllerGuide: "Comando", ps3KeyboardGuide: "Teclado", ps3KeyboardRows: "Percorrer opções", ps3KeyboardLevels: "Mudar categoria ou nível", ps3KeyboardConfirm: "Abrir ou confirmar", ps3KeyboardFocus: "Mudar de controlo", ps3KeyboardPlaying: "Em reprodução: Espaço reproduz/pausa; ←/→ muda de música; ↑/↓ ajusta o volume; M silencia; R repete; S ativa a reprodução aleatória.",
+        ps3Options: "Opções", ps3TrackInfo: "Informações da música", ps3Format: "Formato", ps3Bitrate: "Taxa de bits", ps3SampleRate: "Frequência", ps3BitDepth: "Profundidade de bits", ps3Duration: "Duração", ps3Experience: "Experiência XMB", ps3Ambient: "Modo ambiente", ps3AmbientDelay: "Ocultar controlos após", ps3Gamepad: "Navegação com comando", ps3GamepadHelp: "Direcional/stick: navegar · ✕: entrar · ○: voltar · △: opções · L1/R1: categorias · START: reproduzir/pausar.", ps3ActionFailed: "Não foi possível concluir esta ação.",
         dynamicAlbumsSearching: "Buscando capa animada…", dynamicAlbumsUnavailable: "Capa animada indisponível; mostrando a capa estática.", dynamicAlbumsServiceUnavailable: "O serviço de capas está indisponível; mostrando a capa estática.", dynamicAlbumsReady: "Mostrando capa animada.", dynamicAlbumsStandby: "Capas animadas ativadas para a capa em reprodução.",
         dynamicAlbums: "Álbuns dinâmicos", dynamicAlbumsHint: "Consulta o serviço de capas do servidor durante a reprodução. Álbuns sem animação mantêm a capa estática.", dynamicArtworkExport: "Exportar lista de álbuns", dynamicArtworkExported: "Lista de álbuns exportada. Adiciona-a como artwork/albums.json.", dynamicArtworkExportError: "Não foi possível exportar a lista de álbuns.", dynamicAlbumsCountLabel: "Álbuns com capa animada", dynamicAlbumsCountOf: "de",
         ps3NavigationSound: "Som de navegação · XMB",

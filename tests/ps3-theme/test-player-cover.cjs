@@ -48,7 +48,7 @@ await new Promise(r=>setTimeout(r,500));
 assert.equal(await run("document.body.dataset.theme"),'ps3');
 
 
-for(const [width,height] of [[1341,772],[844,390],[390,844],[320,640]]){
+for(const [width,height] of [[1911,902],[1341,772],[844,390],[390,844],[320,640]]){
  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
  for(const index of [0,1,2]){
   await run(`playTrack(${index},true)`);
@@ -62,6 +62,14 @@ for(const [width,height] of [[1341,772],[844,390],[390,844],[320,640]]){
     && !document.getElementById('ps3-player-position').textContent.trim();
   })()`),'Album cover not updated or overlaps metadata at '+width+' track '+index);
  }
+ assert(await run(`(()=>{
+  const button=document.getElementById('ps3-playing-options'),box=button.getBoundingClientRect();
+  const overlaps=selector=>{const other=document.querySelector(selector).getBoundingClientRect();return box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top};
+  return box.width>=44&&box.height>=44&&box.top>=0&&box.bottom<=innerHeight
+    && !overlaps('#view-playing .progress-container')&&!overlaps('#ps3-transport')&&!overlaps('#ps3-scenes')
+    && button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+ })()`),'Options button overlaps playback controls or is blocked at '+width+'x'+height);
+ await run("document.getElementById('ps3-playing-options').click()");assert(await run('!ps3Panel.hidden'),'Options button must open its sheet');await run('closePS3Options()');
  const shot=await command('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(artifacts,'ps3-player-cover-'+width+'.png'),Buffer.from(shot.data,'base64'));
 }
 await run(`(()=>{

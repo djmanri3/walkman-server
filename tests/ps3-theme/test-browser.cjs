@@ -46,10 +46,11 @@ await run(`(()=>{
 await new Promise(r=>setTimeout(r,500));
 
 assert.equal(await run("document.body.dataset.theme"),'ps3');
+await run('setPS3Ambient(false)');
 
 for (const width of [1341,320]) {
  await command('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
- await run("toggleSettingsMenu();openSettingsSection('customization')");
+ await run("toggleSettingsMenu();openSettingsSection('customization');[...document.querySelectorAll('.ps3-menu-trigger')].find(button=>button.textContent.includes(t('ps3Colors'))).click()");
  await new Promise(r=>setTimeout(r,350));
  assert(await run("document.getElementById('settings-submenu-customization').contains(document.getElementById('ps3-color-settings'))"));
  const colors=await run("Object.keys(PS3_COLORS)");
@@ -58,9 +59,9 @@ for (const width of [1341,320]) {
   const point=await run(`(()=>{
    const button=document.querySelector('[data-ps3-color="${color}"]');button.scrollIntoView({block:'center',behavior:'instant'});
    const r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-   return {x,y,reachable:button.contains(document.elementFromPoint(x,y))};
+   return {x,y,reachable:button.contains(document.elementFromPoint(x,y)),hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,200),rect:{left:r.left,top:r.top,bottom:r.bottom}};
   })()`);
-  assert(point.reachable,'Color swatch blocked at '+width+': '+color);
+  assert(point.reachable,'Color swatch blocked at '+width+': '+color+' '+JSON.stringify(point));
   if (width<600) {
    await command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y,id:1}]});
    await command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -274,7 +275,7 @@ for (const [width,height] of [[1341,772],[844,390],[390,844],[320,640]]) {
  assert(await run(`(()=>!document.getElementById('ps3-detail-stage')
   && !document.getElementById('view-music').dataset.ps3Depth
   && ps3LibraryRows().length===2
-  && document.querySelector('#ps3-favorites-list .ps3-selected')?.dataset.ps3Favorites==='Songs')()`),'Favorite songs back did not restore the menu at '+width);
+  && document.querySelector('#ps3-favorites-list .ps3-selected')?.dataset.ps3Favorites==='Songs')()`),'Favorite songs back did not restore the menu at '+width+' '+JSON.stringify(await run("({stage:!!document.getElementById('ps3-detail-stage'),depth:document.getElementById('view-music').dataset.ps3Depth,rows:ps3LibraryRows().length,selected:document.querySelector('#ps3-favorites-list .ps3-selected')?.dataset.ps3Favorites})")));
 
  await run("document.querySelector('#ps3-favorites-list .ps3-favorite-row[data-ps3-favorites=Albums]').click()");
  await new Promise(r=>setTimeout(r,600));
@@ -308,7 +309,7 @@ await command('Input.dispatchKeyEvent',{type:'keyDown',key:await run("ps3Library
 await new Promise(r=>setTimeout(r,100));
 assert.equal(await run('ps3TestClickCount'),1,'XMB navigation did not play the supplied click');
 assert(await run(`(async()=>{const buffer=await loadPS3Click(ps3SoundContext);let peak=0;for(const value of buffer.getChannelData(0))peak=Math.max(peak,Math.abs(value));return buffer.duration>.08&&buffer.duration<.17&&peak>.1;})()`),'Supplied cut MP3 is silent or has the wrong duration');
-await run("toggleSettingsMenu();openSettingsSection('customization');document.getElementById('ps3-navigation-sound').scrollIntoView({block:'center',behavior:'instant'})");
+await run("toggleSettingsMenu();openSettingsSection('customization');[...document.querySelectorAll('.ps3-menu-trigger')].find(button=>button.textContent.includes(t('ps3NavigationSound'))).click();document.getElementById('ps3-navigation-sound').scrollIntoView({block:'center',behavior:'instant'})");
 await new Promise(r=>setTimeout(r,350));
 const soundPoint=await run(`(()=>{
  const button=document.getElementById('ps3-navigation-sound'),r=button.getBoundingClientRect();
@@ -319,10 +320,11 @@ assert(soundPoint.reachable,'Sound setting is blocked');
 await command('Input.dispatchMouseEvent',{type:'mousePressed',x:soundPoint.x,y:soundPoint.y,button:'left',clickCount:1});
 await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:soundPoint.x,y:soundPoint.y,button:'left',clickCount:1});
 assert.equal(await run("loadLS('walkman_ps3_navigation_sound')"),'false');
+const countWhenMuted=await run('ps3TestClickCount');
 await run('closeSettingsMenu()');
 await command('Input.dispatchKeyEvent',{type:'keyDown',key:await run("ps3LibraryRows()[0].classList.contains('ps3-selected') ? 'ArrowDown' : 'ArrowUp'")});
 await new Promise(r=>setTimeout(r,100));
-assert.equal(await run('ps3TestClickCount'),1,'Disabled click still produced sound');
+assert.equal(await run('ps3TestClickCount'),countWhenMuted,'Disabled click still produced sound');
 await run("setPS3NavigationSound(true);setPlayingTheme('modern');playPS3Click()");
 await new Promise(r=>setTimeout(r,100));
 const tonesOtherTheme=await run('ps3TestClickCount');
@@ -357,7 +359,7 @@ assert(await run(`(()=>{
  const row=document.querySelector('#items-container .ps3-selected').getBoundingClientRect();
  return row.y>150 && row.bottom<innerHeight-50 && document.activeElement.classList.contains('ps3-selected');
 })()`),'Long XMB list scrolled selected row out of view');
-await run("togglePS3Options()");
+await run("togglePS3Options();[...document.querySelectorAll('.ps3-action')].find(button=>button.textContent.includes(t('sortBy'))).click()");
 assert(await run("getComputedStyle(document.getElementById('list-sortbar')).display==='flex'"),'Sort options inaccessible');
 await run("togglePS3Options();openPS3Category('Albums')");
 await new Promise(r=>setTimeout(r,150));

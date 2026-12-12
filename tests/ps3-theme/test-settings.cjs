@@ -91,10 +91,25 @@ assert.deepEqual(await run('ps3SettingsActionCalls'),['fullscreen','cache']);
 for(const [width,height] of [[1341,772],[390,844],[844,390]]){
  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
  await run("openPS3SettingsPanel('customization')");await new Promise(r=>setTimeout(r,150));
+ assert(await run("document.activeElement.classList.contains('ps3-menu-trigger')"),'Opening settings must focus a visible XMB row');
  assert(await run(`(()=>{const panel=document.getElementById('ps3-settings-content').getBoundingClientRect();return panel.width>0&&panel.left>=0&&panel.right<=innerWidth+1&&panel.top>=0&&panel.bottom<=innerHeight+1;})()`),'Embedded settings overflow at '+width);
+ assert(await run(`(()=>{const detail=document.querySelector('.ps3-menu-detail');return detail.scrollWidth<=detail.clientWidth+1 && document.querySelectorAll('.ps3-menu-active').length===1;})()`),'XMB choices overflow at '+width);
+ await run("[...document.querySelectorAll('.ps3-menu-trigger')].find(button=>button.textContent.includes(t('ps3Colors'))).click()");
+ assert(await run("document.getElementById('ps3-color-settings').classList.contains('ps3-menu-active')"),'XMB submenu did not open its actual controls');
+ await run("document.querySelector('#ps3-colors [data-ps3-color=purple]').click()");
+ assert.equal(await run("loadLS('walkman_ps3_color')"),'purple','XMB values must apply the actual setting');
  const shot=await command('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(artifacts,'integrated-settings-'+width+'.png'),Buffer.from(shot.data,'base64'));
  await run('closePS3SettingsPanel()');
 }
+await run("openPS3SettingsPanel('customization');document.querySelector('.ps3-menu-trigger').focus()");
+await command('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowDown',code:'ArrowDown'});
+assert.equal(await run("document.activeElement.textContent.includes(t('dynamicAlbums'))"),true,'Down must select the next XMB settings row');
+await command('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight'});
+assert.equal(await run("document.activeElement.id"),'dynamic-albums-toggle','Right must enter the selected settings controls');
+await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});
+assert(await run("document.activeElement.classList.contains('ps3-menu-trigger') && !document.getElementById('ps3-settings-content').hidden"),'Escape must return from values to the option column');
+await run('closePS3SettingsPanel()');
+assert.equal(await run("document.querySelectorAll('.ps3-menu-columns,.ps3-menu-values').length"),0,'Temporary XMB layout must be restored on close');
 await run("toggleEqualizer()");assert.equal(await run('ps3EmbeddedSettings.key'),'soundEnhancements');
 await run("closePS3SettingsPanel();document.querySelector('[data-ps3-setting=serverSettings]').click()");
 assert(await run("document.getElementById('emby-modal').style.display==='flex' && document.querySelector('#emby-modal .modal-content') && !ps3EmbeddedSettings"),'Server settings did not open the normal modal');

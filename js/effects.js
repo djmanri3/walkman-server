@@ -3,7 +3,34 @@
     // --- Fallback de imagen de artista: si Emby/Jellyfin no tiene foto, la
     // buscamos en Deezer vía JSONP (Deezer no envía CORS, pero sí JSONP;
     // iTunes devuelve 403 en muchos entornos, así que no lo usamos). ---
-    const artistImageCache = {};
+    const artistImageCache = Object.create(null);
+    const artistImageCacheExpires = Object.create(null);
+    const ARTIST_PHOTO_CACHE_KEY='walkman_artist_photos_v1';
+    try{
+      const saved=JSON.parse(loadLS(ARTIST_PHOTO_CACHE_KEY) || '[]');
+      if(Array.isArray(saved))for(const entry of saved.slice(0,128)){
+        if(Array.isArray(entry) && typeof entry[0]==='string' && entry[0].length<=300 && Number.isFinite(entry[2]) && entry[2]>Date.now()){
+          const url=artistPictureUrl(entry[1]);
+          if(url){artistImageCache[entry[0]]=url;artistImageCacheExpires[entry[0]]=entry[2];}
+        }
+      }
+    }catch{}
+    let artistPhotoSaveTimer=null,artistPhotoPreconnected=false;
+    function artistPictureUrl(value){
+      try{
+        const url=new URL(value);
+        return ['https:','http:'].includes(url.protocol) && !url.username && !url.password && !url.pathname.includes('/images/artist//')?url.href:'';
+      }catch{return '';}
+    }
+    function persistArtistImageCache(){
+      clearTimeout(artistPhotoSaveTimer);
+      artistPhotoSaveTimer=setTimeout(()=>{
+        const entries=Object.entries(artistImageCache).filter(([key,url])=>url && artistImageCacheExpires[key]>Date.now())
+          .sort((a,b)=>artistImageCacheExpires[b[0]]-artistImageCacheExpires[a[0]]).slice(0,128)
+          .map(([key,url])=>[key,url,artistImageCacheExpires[key]]);
+        saveLS(ARTIST_PHOTO_CACHE_KEY,entries);
+      },100);
+    }
     // Cola limitada: Deezer limita el número de peticiones por instante, así
     // que lanzamos como máximo 4 búsquedas a la vez y reintentamos una vez
     // si una falla (por tiempo de espera, tasa limitada o error temporal).
@@ -37,46 +64,84 @@
       }
     }
 
+    function loadArtistPicture(url){
+      return new Promise(resolve=>{
+        const image=new Image();image.referrerPolicy='no-referrer';
+        const done=valid=>{clearTimeout(timer);image.onload=image.onerror=null;if(!valid)image.removeAttribute('src');resolve(valid);};
+        const timer=setTimeout(()=>done(false),2500);
+        image.onload=()=>done(image.naturalWidth>0);image.onerror=()=>done(false);image.src=url;
+      });
+    }
     function _queryDeezerImage(key) {
       return jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(key)}&limit=10&output=jsonp`)
-        .then(ddata => {
+        .then(async ddata => {
           const artists = ddata && ddata.data;
           if (!Array.isArray(artists) || !artists.length) return '';
-          const exact = artists.find(a => String(a.name || '').trim().toLowerCase() === key);
-          const chosen = exact || artists[0];
-          return chosen.picture_big || chosen.picture_xl || chosen.picture_medium || '';
+          const exact = artists.filter(a => String(a.name || '').trim().toLowerCase() === key);
+          const candidates=[];
+          for(const artist of exact.length?exact:artists.slice(0,1)){
+            for(const value of [artist.picture_medium,artist.picture_big,artist.picture_xl]){
+              // Prefer the lighter photo; keep larger versions as fallbacks.
+              const url=artistPictureUrl(value);if(url)candidates.push(url);
+            }
+          }
+          for(const url of [...new Set(candidates)].slice(0,3))if(await loadArtistPicture(url))return url;
+          return '';
         });
     }
 
     function _extTask(key) {
       return async () => {
         let url = '';
-        try { url = await _queryDeezerImage(key); } catch (e) {}
-        if (!url) {
-          await new Promise(r => setTimeout(r, 1500));
+        try { url = await _queryDeezerImage(key); } catch (e) {
+          // Retry transient request errors, not valid empty search results.
+          await new Promise(r => setTimeout(r, 150));
           try { url = await _queryDeezerImage(key); } catch (e) {}
         }
         artistImageCache[key] = url || '';
+        artistImageCacheExpires[key]=Date.now()+(url?7*24*60*60*1000:30000);
+        if(url)persistArtistImageCache();
         delete _extInFlight[key];
         return url;
       };
     }
 
-    function fetchExternalArtistImage(name) {
+    function fetchExternalArtistImage(name,priority=false) {
       const key = String(name || '').trim().toLowerCase();
       if (!key) return Promise.resolve('');
-      if (key in artistImageCache) return Promise.resolve(artistImageCache[key]);
-      if (_extInFlight[key]) return _extInFlight[key];
+      if (key in artistImageCache && artistImageCacheExpires[key]>Date.now()) return Promise.resolve(artistImageCache[key]);
+      if (_extInFlight[key]) {
+        const index=_extQueue.findIndex(task=>task.artistKey===key);
+        if(priority && index>0)_extQueue.unshift(_extQueue.splice(index,1)[0]);
+        return _extInFlight[key];
+      }
+      if(!artistPhotoPreconnected){
+        artistPhotoPreconnected=true;
+        for(const href of ['https://api.deezer.com','https://cdn-images.dzcdn.net']){
+          const link=document.createElement('link');link.rel='preconnect';link.href=href;document.head.appendChild(link);
+        }
+      }
       const p = new Promise(resolve => {
-        _extQueue.push(() => _extTask(key)().then(resolve, resolve));
+        const task=()=>_extTask(key)().then(resolve, resolve);task.artistKey=key;
+        if(priority)_extQueue.unshift(task);else _extQueue.push(task);
         _extNext();
       });
       _extInFlight[key] = p;
       return p;
     }
+    function showExternalArtistPicture(image,url,name,request){
+      setArtworkImage(image,url);
+      image.onerror=()=>{
+        if(image._artistFallbackRequest!==request)return;
+        const key=String(name).trim().toLowerCase();
+        if(artistImageCache[key]===url){delete artistImageCache[key];delete artistImageCacheExpires[key];persistArtistImageCache();}
+        handleArtworkError(image);
+      };
+    }
 
     async function handleImageFallback(el, item) {
       if (!el) return;
+      const request=el._artistFallbackRequest;
       const original = originalArtworkSource(el.src);
       if (original && original !== el.src) {
         el.onerror = () => handleImageFallback(el, item);
@@ -92,8 +157,9 @@
       el.dataset.extTried = '1';
       el.referrerPolicy = 'no-referrer';
       const name = String(item.Name || item.AlbumArtist || '').trim();
-      const url = await fetchExternalArtistImage(name);
-      if (url) { el.onerror = () => handleArtworkError(el); el.src = url; }
+      const url = await fetchExternalArtistImage(name,el.loading==='eager').catch(()=> '');
+      if(request!==el._artistFallbackRequest)return;
+      if (url) showExternalArtistPicture(el,url,name,request);
       else handleArtworkError(el);
     }
 
@@ -114,24 +180,40 @@
     // no se dispara; por eso comprobamos ImageTags en vez de esperar el error).
     function applyArtistImageFallback(imgEl, item) {
       if (!imgEl || !item) return;
+      const request={};imgEl._artistFallbackRequest=request;
       if (item.Type !== 'MusicArtist') {
+        if(item._ps3ArtworkSources?.length && typeof applyPS3AlbumImageFallback==='function'){
+          applyPS3AlbumImageFallback(imgEl,item);return;
+        }
         imgEl.onerror = () => handleArtworkError(imgEl);
         return;
       }
+      if(document.body.dataset.theme==='ps3' && typeof ps3ArtistPhotoUrl==='function'){
+        const loaded=ps3ArtistPhotoUrl(item);
+        ps3RememberArtistPhoto(imgEl,item,request);
+        if(loaded){
+          setArtworkImage(imgEl,loaded);
+          imgEl.onerror=()=>{ps3ForgetArtistPhoto(item,loaded);handleImageFallback(imgEl,item);};
+          return;
+        }
+      }
       if (hasServerImage(item)) {
         imgEl.onerror = () => handleImageFallback(imgEl, item);
+        if(imgEl.complete && !imgEl.naturalWidth)queueMicrotask(()=>imgEl.onerror?.());
         return;
       }
+      // The external lookup is already in flight; image errors must use the
+      // packaged fallback rather than launch a second artist lookup.
+      imgEl.onerror=()=>handleArtworkError(imgEl);
+      if(imgEl.complete && !imgEl.naturalWidth)queueMicrotask(()=>imgEl.onerror?.());
       imgEl.referrerPolicy = 'no-referrer';
       const name = String(item.Name || item.AlbumArtist || '').trim();
-      fetchExternalArtistImage(name).then(url => {
-        if (url && imgEl) {
+      fetchExternalArtistImage(name,imgEl.loading==='eager').then(url => {
+        if (url && imgEl._artistFallbackRequest===request) {
           imgEl.dataset.extTried = '1';
-          imgEl.onerror = () => handleArtworkError(imgEl);
-          imgEl.src = url;
+          showExternalArtistPicture(imgEl,url,name,request);
         }
       }).catch(() => {});
-      imgEl.onerror = () => handleImageFallback(imgEl, item);
     }
 
     // WEB AUDIO API - ECUALIZADOR, CLEAR BASS, VPT REVERB Y ANALYZER DE VISUALIZADOR

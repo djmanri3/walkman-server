@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.0">
-  <meta name="walkman-cache-version" content="walkman-v147">
+  <meta name="walkman-cache-version" content="walkman-v159">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -292,6 +292,24 @@
         <span data-i18n="ps3NavigationSound">Sonido de navegación · XMB</span>
         <input type="checkbox" role="switch" id="ps3-navigation-sound" onchange="setPS3NavigationSound(this.checked)">
       </label>
+    </div>
+
+    <div class="settings-group ps3-only" id="ps3-experience-settings">
+      <div class="settings-group-label" data-i18n="ps3Experience">Experiencia XMB</div>
+      <label class="ps3-sound-option ps3-experience-switch"><span data-i18n="ps3Ambient">Modo ambiental</span><input id="ps3-ambient-toggle" type="checkbox" role="switch" onchange="setPS3Ambient(this.checked)"></label>
+      <div class="ps3-delay-option"><span id="ps3-delay-label" data-i18n="ps3AmbientDelay">Ocultar controles después de</span><input id="ps3-ambient-delay" type="hidden" value="30"><div class="ps3-delay-choices" role="group" aria-labelledby="ps3-delay-label"><button type="button" data-ps3-delay="15" aria-pressed="false" onclick="setPS3AmbientDelay(15)">15 s</button><button type="button" data-ps3-delay="30" aria-pressed="true" onclick="setPS3AmbientDelay(30)">30 s</button><button type="button" data-ps3-delay="60" aria-pressed="false" onclick="setPS3AmbientDelay(60)">60 s</button></div></div>
+      <label class="ps3-sound-option ps3-experience-switch"><span data-i18n="ps3Gamepad">Navegación con mando</span><input id="ps3-gamepad-toggle" type="checkbox" role="switch" onchange="setPS3Gamepad(this.checked)"></label>
+      <section class="ps3-controls-guide" aria-labelledby="ps3-controller-guide-title"><h3 id="ps3-controller-guide-title" data-i18n="ps3ControllerGuide">Mando</h3><p class="settings-hint" data-i18n="ps3GamepadHelp">Cruceta o stick: navegar · ✕: entrar · ○: volver · △: opciones · L1/R1: categorías · START: reproducir/pausar.</p></section>
+      <section class="ps3-controls-guide" aria-labelledby="ps3-keyboard-guide-title"><h3 id="ps3-keyboard-guide-title" data-i18n="ps3KeyboardGuide">Teclado</h3><dl>
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-i18n="ps3KeyboardRows">Recorrer opciones</dd></div>
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-i18n="ps3KeyboardLevels">Cambiar categoría o nivel</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd data-i18n="ps3KeyboardConfirm">Abrir o confirmar</dd></div>
+        <div><dt><kbd data-i18n="ps3SpaceKey">Espacio</kbd></dt><dd data-i18n="ps3KeyboardToggle">Activar o desactivar un ajuste</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd data-i18n="back">Volver</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd data-i18n="ps3KeyboardFocus">Cambiar de control</dd></div>
+        <div><dt><kbd>H</kbd></dt><dd data-i18n="ps3KeyboardViews">Alternar Reproduciendo y Mi música</dd></div>
+        <div><dt><kbd>O</kbd></dt><dd data-i18n="ps3KeyboardOptions">Abrir o cerrar opciones △</dd></div>
+      </dl><p class="settings-hint" data-i18n="ps3KeyboardPlaying">En Reproduciendo: Espacio reproduce/pausa; ←/→ cambia de canción; ↑/↓ ajusta el volumen; M silencia; R repite; S activa el aleatorio.</p></section>
     </div>
 
     <div class="settings-group walkman-hires-only" id="walkman-hires-cassette-settings">
@@ -959,7 +977,7 @@
     <div class="ps3-only" id="ps3-xmb-footer">
       <button type="button" onclick="handlePS3Back()"><span class="ps3-key" aria-hidden="true">○</span><span data-i18n="back">Volver</span></button>
       <span class="ps3-xmb-help">← → &nbsp; / &nbsp; ↑ ↓ &nbsp; · &nbsp; Enter</span>
-      <button type="button" onclick="togglePS3Options()" aria-controls="list-sortbar" aria-expanded="false" id="ps3-options"><span class="ps3-key" aria-hidden="true">△</span><span data-i18n="sortBy">Ordenar por</span></button>
+      <button type="button" onclick="togglePS3Options()" aria-controls="ps3-action-overlay" aria-expanded="false" id="ps3-options"><span class="ps3-key" aria-hidden="true">△</span><span data-i18n="ps3Options">Opciones</span></button>
     </div>
     <div class="ps3-only" id="ps3-library-hint"><span class="material-icons">music_note</span><span data-i18n="selectTrack">Selecciona una canción</span></div>
     <div class="music-only" id="music-library-tabs" role="tablist" data-i18n-title="musicMyLibrary">
@@ -1354,6 +1372,7 @@
   <script src="js/walkman-hires.js"></script>
   <script src="js/walkman-hires-cassette.js"></script>
   <script src="js/ps3-theme.js"></script>
+  <script src="js/ps3-experience.js"></script>
   <script src="js/app.js"></script>
 
   <div id="local-banner" class="local-wait-banner" style="display:none;">

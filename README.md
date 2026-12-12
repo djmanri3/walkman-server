@@ -282,3 +282,14 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Connect_to_server_or_local_Local.png?raw=true" />
 
 Dynamic albums ask the bundled Python service (`/api/animated-artwork`) for the current album when playback starts. The service searches Apple Music, caches results in SQLite and is proxied by Nginx in Docker. On GitHub Pages a Node version of the same lookup runs during deployment and publishes `artwork/catalog.json`, used as a static fallback. Music also mirrors the animation into its blurred background. The video itself still loads from Apple’s CDN. See [service setup, catalog generation and behavior](docs/animated-artwork.md).
+
+PS3 · XMB also includes a triangle options sheet for the selected song, album or artist (play, queue, favorites and information). The Playing screen has its own △ button. Song information shows the artwork and available format, bitrate, sample rate, bit depth and duration. Missing metadata is marked unavailable.
+
+In **Settings → Customization → XMB experience**, ambient mode hides the playback controls after 30 seconds without interaction while music is playing; choose 15, 30 or 60 seconds, or disable it. Moving the pointer, touching the screen, pressing a key or using a controller restores the controls. The first key/button used to wake the screen does not trigger a playback action. Dialogs, paused playback and other themes prevent ambient mode.
+
+Standard-mapped browser gamepads are supported in the PS3 theme: D-pad/left stick navigates, ✕ confirms, ○ goes back, △ opens options, L1/R1 changes library categories (previous/next song in Playing), and START plays/pauses. Controller support can be disabled in XMB experience. Polling stops outside the PS3 theme and while the page is hidden. Navigation and sheet transitions respect reduced-motion preferences.
+
+In the PS3 theme, **H** switches between Playing and My music without interrupting playback; **O** opens or closes the triangle options sheet. Holding the key does not repeatedly switch views. The shortcut leaves connection dialogs untouched and does not run while typing in text fields.
+
+Verified external artist photo URLs are cached for seven days across app reloads (up to 128 artists). Search/header requests take priority over queued background artist lookups, and smaller photos are preferred. Browser HTTP caching reuses the downloaded image where available; the first lookup still depends on the external service.
+PS3 artist detail headers mirror the result image, including pending loads, instead of requesting a second server thumbnail size. Successfully loaded artist photos are also reused within the current media-server session when XMB search results are rebuilt.

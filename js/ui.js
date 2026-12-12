@@ -572,9 +572,9 @@
       if (st === 'plex') {
         const data = await fetchPlexJson(`${embyConfig.host}/search?query=${encodeURIComponent(query)}&X-Plex-Token=${embyConfig.token}`);
         const metadata = data.MediaContainer.Metadata || [];
-        return metadata.filter(m => [10, 9, 4].includes(m.type)).map(normalizePlexItem);
+        return metadata.filter(m => [10, 9, 8, 4].includes(m.type)).map(normalizePlexItem);
       }
-      const res = await fetch(`${embyConfig.host}/Users/${embyConfig.userId}/Items?SearchTerm=${encodeURIComponent(query)}&Recursive=true&IncludeItemTypes=Audio,MusicAlbum,MusicArtist&Fields=AlbumId,MediaSources&Limit=20&api_key=${embyConfig.token}`);
+      const res = await fetch(`${embyConfig.host}/Users/${embyConfig.userId}/Items?SearchTerm=${encodeURIComponent(query)}&Recursive=true&IncludeItemTypes=Audio,MusicAlbum,MusicArtist&Fields=AlbumId,MediaSources,ImageTags,PrimaryImageTag,AlbumPrimaryImageTag&Limit=20&api_key=${embyConfig.token}`);
       const data = await res.json();
       return data.Items || [];
     }
