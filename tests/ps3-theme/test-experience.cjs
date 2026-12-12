@@ -129,6 +129,25 @@ assert(await run("document.getElementById('view-playing').classList.contains('ac
 await run("closeServerModal();setPlayingTheme('modern')");await command('Input.dispatchKeyEvent',{type:'keyDown',key:'h',code:'KeyH'});
 assert(await run("document.getElementById('view-playing').classList.contains('active')"),'H must remain scoped to PS3');
 await run("setPlayingTheme('ps3')");
+// Contextual hints follow compatible, enabled controllers, including hot plugging.
+await run(`window.originalGamepadDescriptor=Object.getOwnPropertyDescriptor(navigator,'getGamepads');window.hintPads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>hintPads});syncPS3Gamepad()`);
+const assertHints=async gamepad=>{
+ assert.equal(await run('document.body.dataset.ps3Input'),gamepad?'gamepad':'keyboard');
+ assert(await run(`[...document.querySelectorAll('[data-ps3-input-hint]')].every(node=>node.textContent===(node.dataset.ps3InputHint==='back'?'${gamepad?'○':'Esc'}':'${gamepad?'△':'O'}'))`),'Footer, Playing and options sheet must agree');
+ assert(await run(`document.querySelector('.ps3-xmb-help').textContent.includes('${gamepad?'✕':'Enter'}')`),'Navigation help must match the controller');
+};
+await assertHints(false);
+await run(`hintPads=[{index:20,mapping:'standard',connected:true,axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))}];dispatchEvent(new Event('gamepadconnected'))`);
+await assertHints(true);
+await run('setPS3Gamepad(false)');await assertHints(false);
+await run('setPS3Gamepad(true)');await assertHints(true);
+await run(`hintPads.push({...hintPads[0],index:21});hintPads.shift();dispatchEvent(Object.assign(new Event('gamepaddisconnected'),{gamepad:{index:20}}))`);
+await assertHints(true);
+await run(`hintPads=[];dispatchEvent(new Event('gamepaddisconnected'))`);await assertHints(false);
+await run(`hintPads=[{index:22,mapping:'',connected:true}];syncPS3Gamepad()`);await assertHints(false);
+await run(`hintPads=[{index:22,mapping:'standard',connected:false}];syncPS3Gamepad()`);await assertHints(false);
+await run(`Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{throw new Error('Gamepad API unavailable')}});syncPS3Gamepad()`);await assertHints(false);
+await run(`if(originalGamepadDescriptor)Object.defineProperty(navigator,'getGamepads',originalGamepadDescriptor);else delete navigator.getGamepads;syncPS3Gamepad()`);
 // Hardware mapping: held action buttons fire once, directions repeat only after the delay.
 await run(`window.controllerCalls=[];window.realControllerAction=ps3ControllerAction;ps3ControllerAction=action=>controllerCalls.push(action);ps3GamepadStates.clear();window.pad={index:9,mapping:'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};pollPS3Gamepads(0,[pad]);pad.buttons[0].pressed=true;pollPS3Gamepads(1,[pad]);pollPS3Gamepads(100,[pad]);pad.buttons[0].pressed=false;pad.buttons[13].pressed=true;pollPS3Gamepads(101,[pad]);pollPS3Gamepads(400,[pad]);pollPS3Gamepads(552,[pad]);pollPS3Gamepads(553,[]);ps3ControllerAction=realControllerAction`);
 assert.deepEqual(await run('controllerCalls'),['confirm','down','down']);assert.equal(await run('ps3GamepadStates.size'),0,'Disconnected controllers must clear held states');

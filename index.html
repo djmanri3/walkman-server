@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.0">
-  <meta name="walkman-cache-version" content="walkman-v159">
+  <meta name="walkman-cache-version" content="walkman-v160">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -975,9 +975,9 @@
   <div id="view-music" class="view">
     <nav id="ps3-xmb" class="ps3-only" aria-label="Categorías XMB"><button type="button" data-ps3-category="Settings" onclick="openPS3Category('Settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button><button type="button" data-ps3-category="Songs" onclick="openPS3Category('Songs')" aria-current="false"><span class="material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Songs</span></button><button type="button" data-ps3-category="Albums" onclick="openPS3Category('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Albums</span></button><button type="button" data-ps3-category="Artists" onclick="openPS3Category('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person</span><span data-i18n="artists">Artists</span></button><button type="button" data-ps3-category="Playlists" onclick="openPS3Category('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Playlists</span></button><button type="button" data-ps3-category="Folders" onclick="openPS3Category('Folders')" aria-current="false"><span class="material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Folders</span></button><button type="button" data-ps3-category="Favorites" onclick="openPS3Category('Favorites')" aria-current="false"><span class="material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favorites</span></button><button type="button" data-ps3-category="Search" onclick="openPS3Category('Search')" aria-current="false"><span class="material-icons" aria-hidden="true">search</span><span data-i18n="search">Search</span></button></nav><div class="ps3-only" id="ps3-xmb-clock" aria-hidden="true"></div>
     <div class="ps3-only" id="ps3-xmb-footer">
-      <button type="button" onclick="handlePS3Back()"><span class="ps3-key" aria-hidden="true">○</span><span data-i18n="back">Volver</span></button>
+      <button type="button" onclick="handlePS3Back()" aria-keyshortcuts="Escape"><span class="ps3-key ps3-input-hint" data-ps3-input-hint="back" aria-hidden="true">Esc</span><span data-i18n="back">Volver</span></button>
       <span class="ps3-xmb-help">← → &nbsp; / &nbsp; ↑ ↓ &nbsp; · &nbsp; Enter</span>
-      <button type="button" onclick="togglePS3Options()" aria-controls="ps3-action-overlay" aria-expanded="false" id="ps3-options"><span class="ps3-key" aria-hidden="true">△</span><span data-i18n="ps3Options">Opciones</span></button>
+      <button type="button" onclick="togglePS3Options()" aria-controls="ps3-action-overlay" aria-expanded="false" aria-keyshortcuts="O" id="ps3-options"><span class="ps3-key ps3-input-hint" data-ps3-input-hint="options" aria-hidden="true">O</span><span data-i18n="ps3Options">Opciones</span></button>
     </div>
     <div class="ps3-only" id="ps3-library-hint"><span class="material-icons">music_note</span><span data-i18n="selectTrack">Selecciona una canción</span></div>
     <div class="music-only" id="music-library-tabs" role="tablist" data-i18n-title="musicMyLibrary">

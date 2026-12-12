@@ -493,3 +493,8 @@ body[data-theme=ps3] .ps3-controls-guide kbd{display:inline-block;min-width:22px
 body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item img{flex-shrink:0}
 body[data-theme=ps3] :is(#items-container,.ps3-detail-list) .list-item-info{min-width:0}
 body[data-theme=ps3] .ps3-title-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:inherit}
+/* Context hints follow the controller that can currently operate the XMB. */
+body[data-theme=ps3] .ps3-input-hint{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border:1px solid #fffb;border-radius:3px;font-family:inherit;font-size:12px;line-height:1;vertical-align:middle}
+body[data-theme=ps3][data-ps3-input=keyboard] #ps3-xmb-footer .ps3-input-hint{width:auto;min-width:26px;padding:0 5px;border-radius:3px;font-size:12px}
+body[data-theme=ps3][data-ps3-input=gamepad] .ps3-input-hint{width:26px;padding:0;border-radius:50%;font-size:18px}
+body[data-theme=ps3] .ps3-panel-back{display:flex;align-items:center;gap:10px;min-height:40px}

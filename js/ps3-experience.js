@@ -2,7 +2,7 @@
 let ps3PanelItem=null,ps3PanelReturnFocus=null,ps3PanelBusy=false;
 const ps3Panel=document.createElement('div');
 ps3Panel.id='ps3-action-overlay';ps3Panel.hidden=true;
-ps3Panel.innerHTML='<section id="ps3-action-panel" role="dialog" aria-modal="true" aria-labelledby="ps3-action-title" tabindex="-1"><button class="ps3-panel-back" type="button"><span aria-hidden="true">○</span> <span data-i18n="back"></span></button><h2 id="ps3-action-title"></h2><p id="ps3-action-sub"></p><div id="ps3-action-buttons"></div><div id="ps3-track-info" hidden></div></section>';
+ps3Panel.innerHTML='<section id="ps3-action-panel" role="dialog" aria-modal="true" aria-labelledby="ps3-action-title" tabindex="-1"><button class="ps3-panel-back" type="button" aria-keyshortcuts="Escape"><span class="ps3-input-hint" data-ps3-input-hint="back" aria-hidden="true">Esc</span> <span data-i18n="back"></span></button><h2 id="ps3-action-title"></h2><p id="ps3-action-sub"></p><div id="ps3-action-buttons"></div><div id="ps3-track-info" hidden></div></section>';
 document.body.appendChild(ps3Panel);
 ps3Panel.querySelector('.ps3-panel-back').onclick=()=>ps3PanelBack();
 ps3Panel.addEventListener('click',event=>{if(event.target===ps3Panel)closePS3Options();});
@@ -93,7 +93,7 @@ ps3Panel.addEventListener('keydown',event=>{
   }
 });
 // Triangle is also available on Playing without changing the five transport controls.
-const ps3PlayingOptions=document.createElement('button');ps3PlayingOptions.id='ps3-playing-options';ps3PlayingOptions.className='ps3-only';ps3PlayingOptions.type='button';ps3PlayingOptions.innerHTML='<span aria-hidden="true">△</span>';ps3PlayingOptions.onclick=()=>openPS3Options();
+const ps3PlayingOptions=document.createElement('button');ps3PlayingOptions.id='ps3-playing-options';ps3PlayingOptions.className='ps3-only';ps3PlayingOptions.type='button';ps3PlayingOptions.innerHTML='<span class="ps3-input-hint" data-ps3-input-hint="options" aria-hidden="true">O</span>';ps3PlayingOptions.setAttribute('aria-keyshortcuts','O');ps3PlayingOptions.onclick=()=>openPS3Options();
 ps3PlayingOptions.setAttribute('aria-label',t('ps3Options'));document.querySelector('#view-playing .controls-wrapper').appendChild(ps3PlayingOptions);
 ps3PlayingOptions.dataset.i18nAriaLabel='ps3Options';
 
@@ -159,6 +159,19 @@ new MutationObserver(()=>{if(!ps3AmbientAllowed())ps3SetAmbient(false);ps3ResetA
 /* Standard Gamepad API: edges for actions, delayed repeat for directions. */
 let ps3GamepadEnabled=loadLS('walkman_ps3_gamepad')!=='off',ps3GamepadFrame=0;
 const ps3GamepadStates=new Map();
+function ps3ConnectedGamepads(){
+  try{return [...(navigator.getGamepads?.() || [])];}catch{return [];}
+}
+function updatePS3InputHints(pads=ps3ConnectedGamepads()){
+  const gamepad=ps3GamepadEnabled && pads.some(pad=>pad && pad.connected!==false && pad.mapping==='standard');
+  const mode=gamepad?'gamepad':'keyboard';
+  if(document.body.dataset.ps3Input===mode)return;
+  document.body.dataset.ps3Input=mode;
+  for(const node of document.querySelectorAll('[data-ps3-input-hint]')){
+    node.textContent=node.dataset.ps3InputHint==='back'?(gamepad?'○':'Esc'):(gamepad?'△':'O');
+  }
+  document.querySelector('.ps3-xmb-help').textContent=gamepad?'↑ ↓ / ← → · ✕ · L1 / R1':'← → / ↑ ↓ · Enter';
+}
 function setPS3Gamepad(enabled){ps3GamepadEnabled=!!enabled;saveLS('walkman_ps3_gamepad',enabled?'on':'off');document.getElementById('ps3-gamepad-toggle').checked=ps3GamepadEnabled;syncPS3Gamepad();}
 function ps3VisibleControls(root){
   if(root.id==='queue-drawer'){
@@ -216,9 +229,10 @@ function ps3ControllerAction(action){
   (focused===document.body?document.querySelector('[data-ps3-category][aria-current=true]'):focused)?.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
 }
 function pollPS3Gamepads(now,pads){
+  updatePS3InputHints(pads);
   const seen=new Set();
   for(const pad of pads){
-    if(!pad || pad.mapping!=='standard')continue;seen.add(pad.index);
+    if(!pad || pad.connected===false || pad.mapping!=='standard')continue;seen.add(pad.index);
     const state=ps3GamepadStates.get(pad.index) || {held:new Set(),repeat:new Map()};
     const pressed=new Set();
     const map={0:'confirm',1:'back',3:'options',4:'previousCategory',5:'nextCategory',9:'start',12:'up',13:'down',14:'left',15:'right'};
@@ -236,6 +250,7 @@ function pollPS3Gamepads(now,pads){
 }
 function syncPS3Gamepad(){
   cancelAnimationFrame(ps3GamepadFrame);ps3GamepadFrame=0;ps3GamepadStates.clear();
+  updatePS3InputHints();
   if(!ps3GamepadEnabled || document.body.dataset.theme!=='ps3' || document.hidden)return;
   function frame(now){
     try{pollPS3Gamepads(now,[...(navigator.getGamepads?.() || [])]);}catch{}
@@ -252,7 +267,14 @@ function syncPS3Experience(){
 }
 new MutationObserver(syncPS3Experience).observe(document.body,{attributes:true,attributeFilter:['data-theme']});
 document.addEventListener('visibilitychange',syncPS3Experience);
-window.addEventListener('gamepadconnected',syncPS3Gamepad);window.addEventListener('gamepaddisconnected',()=>ps3GamepadStates.clear());
+window.addEventListener('gamepadconnected',event=>{
+  syncPS3Gamepad();
+  if(event.gamepad)updatePS3InputHints([...ps3ConnectedGamepads(),event.gamepad]);
+});
+window.addEventListener('gamepaddisconnected',event=>{
+  ps3GamepadStates.clear();
+  updatePS3InputHints(ps3ConnectedGamepads().filter(pad=>pad && pad.index!==event.gamepad?.index));
+});
 window.addEventListener('pagehide',()=>{clearTimeout(ps3AmbientTimer);cancelAnimationFrame(ps3GamepadFrame);ps3SetAmbient(false);});
 document.getElementById('ps3-ambient-toggle').checked=ps3AmbientEnabled;
 syncPS3AmbientDelay();
