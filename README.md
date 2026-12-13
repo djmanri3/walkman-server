@@ -179,11 +179,25 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Music.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_WalkmanHiRes.png?raw=true" />
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_WalkmanHiRes_Standby.png?raw=true" />
+
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_XMB.png?raw=true" />
+
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_XMB_Standby.png?raw=true" />
+
 ### Settings
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Settings.png?raw=true" />
 
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Settings_XMB.png?raw=true" />
+
 ## Player search
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Playing_search.png?raw=true" />
+
+
 
 ## Lyrics
 ### Theme Modern
@@ -197,6 +211,12 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Lyris_Music.png?raw=true" />
+
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Lyris_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Lyris_XMB.png?raw=true" />
 
 ## Ecualizer
 ### Clear bass
@@ -220,6 +240,13 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Library_Music_2.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Library_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Library_XMB.png?raw=true" />
+
+
 ### Songs
 ### Theme Modern and Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Songs.png?raw=true" />
@@ -230,6 +257,12 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Songs_Music.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Songs_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Songs_XMB.png?raw=true" />
+
 ### Artists
 ### Theme Modern and Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Artists.png?raw=true" />
@@ -239,6 +272,13 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Artists_Music.png?raw=true" />
+
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Artists_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Artists_XMB.png?raw=true" />
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Artists_inside_XMB.png?raw=true" />
 
 ### Albums
 ### Theme Modern and Classic
@@ -251,6 +291,12 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Albums_Music_1.png?raw=true" />
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Albums_Music_2.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Albums_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Albums_XMB.png?raw=true" />
+
 ### Playlist
 ### Theme Modern and Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Playlist.png?raw=true" />
@@ -261,12 +307,24 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Playlist_Music.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlists_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlists_XMB.png?raw=true" />
+
 ### Inside of playlists
 ### Theme Modern, Classic and Z1
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Inside_playlist.png?raw=true" />
 
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Inside_playlist_Music.png?raw=true" />
+
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlist_inside_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlist_inside_XMB.png?raw=true" />
 
 ### Connect to server or local
 #### Emby
