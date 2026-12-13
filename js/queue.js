@@ -147,6 +147,7 @@
     });
 
     function openContextMenu(event, item, queueIdx = -1) {
+      if(document.body.dataset.theme==='ps3' && typeof openPS3Options==='function'){openPS3Options(item,queueIdx);return;}
       ctxMenuItem = item;
       ctxQueueIdx = queueIdx;
       const overlay = document.getElementById('context-menu-overlay');
@@ -302,7 +303,7 @@
     document.addEventListener('click', event => {
       const drawer = document.getElementById('queue-drawer');
       if (!drawer.classList.contains('open')) return;
-      if (event.target.closest('#queue-drawer, [aria-controls="queue-drawer"], .context-menu')) return;
+      if (event.target.closest('#queue-drawer, [aria-controls="queue-drawer"], .context-menu, #ps3-action-overlay')) return;
       drawer.classList.remove('open');
     }, true);
 

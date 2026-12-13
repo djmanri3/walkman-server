@@ -39,6 +39,17 @@ docker-compose up -d
 ```
 - And acces to <ip server or locahost>:8081
 
+The image runs Nginx plus a small Python service that resolves animated artwork on demand. Nginx serves the web app and proxies `/api/` to the Python process; no Node.js or external lookup service is required at runtime.
+
+To build and run the current checkout (including changes not yet published to GHCR):
+
+```sh
+docker build -t walkman-server:local .
+docker run -d --name walkman-server --restart unless-stopped -p 8081:80 walkman-server:local
+```
+
+Open <http://localhost:8081>. The existing Compose file uses the artwork service once the updated image has been built and published.
+
 # Features
 - Native equaliser with 5 bands [not working on iPad and iPhone]
 - Open Bass: an independently written bass effect using public DSP equations and runtime-calculated coefficients. Uses AudioWorklet on HTTPS/localhost and the same DSP in compatible mode over plain HTTP, with a final anti-clipping guard. [Design, validation and provenance](docs/open-bass.md). Audio effects remain disabled on iPad and iPhone.
@@ -138,6 +149,10 @@ docker-compose up -d
 - Optimize cache albums arts
 - Optimeze albums images load
 
+### Version 5.0
+- Add PS3 · XMB theme with animated waves, a console-style player and horizontal library categories. Select it in Settings → Playing theme. XMB Settings integrates the live customization, effects, sound controls, equalizer/VPT, language, library settings, fullscreen, cache reset and version information directly in the menu. Server settings open the standard connection window. The equalizer button in Playing opens the regular EQ/VPT panel over the player; in My Music it uses the integrated XMB settings. The selected category stays at the XMB crossing while the icons slide horizontally. Use left/right arrows or horizontal swipes to change categories, and up/down + Enter to browse tracks. Playback keyboard shortcuts are disabled in My Music for the PS3 theme so XMB navigation does not change playback or volume. Tap an item to select it and tap again to open it. Sorting is available from the triangle button. The PS3 player displays the current album cover beside its metadata and shows previous, play/pause, next, queue and lyrics in a single row above the playback time. Player backgrounds include XMB, spectrum, wave and particles. Their selector appears when the mouse approaches its lower-screen area or a button receives keyboard focus; it stays visible on touchscreens. Favorites use the same vertical XMB rows for albums and songs. The supplied cut PS3 navigation click is embedded unchanged for direct file:// use, bundled in Docker and cached offline. It can be enabled or disabled in Settings → Customization. With the PS3 theme selected, Settings → Customization offers twelve classic XMB color presets and an Album cover option that follows the current artwork; the saved color applies to both the library and the original playback background.
+- Dynamic albums resolve animated artwork at playback time through the bundled Python service, proxied by Nginx under `/api/` **ONLY WORK ONPREMISE (DOCKER COMPOSE)**.
+
 ### App update notices
 When hosted over HTTP(S), the app checks `version.json` without using the cached response on each page load. It compares the installed cache revision with the available one and shows an update notice in the selected language. **Update** activates the downloaded service worker, removes obsolete app caches and reloads; server configuration, preferences and local-library storage are preserved. **Later** hides the notice until the next page load. Offline checks leave the current installation unchanged.
 
@@ -164,11 +179,25 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_Music.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_WalkmanHiRes.png?raw=true" />
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_WalkmanHiRes_Standby.png?raw=true" />
+
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_XMB.png?raw=true" />
+
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Player_XMB_Standby.png?raw=true" />
+
 ### Settings
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Settings.png?raw=true" />
 
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Settings_XMB.png?raw=true" />
+
 ## Player search
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Playing_search.png?raw=true" />
+
+
 
 ## Lyrics
 ### Theme Modern
@@ -182,6 +211,12 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Lyris_Music.png?raw=true" />
+
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Lyris_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Lyris_XMB.png?raw=true" />
 
 ## Ecualizer
 ### Clear bass
@@ -205,6 +240,13 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Library_Music_2.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Library_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Library_XMB.png?raw=true" />
+
+
 ### Songs
 ### Theme Modern and Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Songs.png?raw=true" />
@@ -215,6 +257,12 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Songs_Music.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Songs_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Songs_XMB.png?raw=true" />
+
 ### Artists
 ### Theme Modern and Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Artists.png?raw=true" />
@@ -224,6 +272,13 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Artists_Music.png?raw=true" />
+
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Artists_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Artists_XMB.png?raw=true" />
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Artists_inside_XMB.png?raw=true" />
 
 ### Albums
 ### Theme Modern and Classic
@@ -236,6 +291,12 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Albums_Music_1.png?raw=true" />
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Albums_Music_2.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Albums_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Albums_XMB.png?raw=true" />
+
 ### Playlist
 ### Theme Modern and Classic
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Playlist.png?raw=true" />
@@ -246,12 +307,24 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Playlist_Music.png?raw=true" />
 
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlists_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlists_XMB.png?raw=true" />
+
 ### Inside of playlists
 ### Theme Modern, Classic and Z1
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Inside_playlist.png?raw=true" />
 
 ### Theme Music
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-emby/blob/main/Demo_images/Inside_playlist_Music.png?raw=true" />
+
+### WalkmanHiRes
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlist_inside_WalkmanHiRes.png?raw=true" />
+
+### Theme PS3-XMB
+<img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/dev/Demo_images/Playlist_inside_XMB.png?raw=true" />
 
 ### Connect to server or local
 #### Emby
@@ -265,3 +338,16 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 #### Local
 <img width="1915" height="952" alt="image" src="https://github.com/djmanri3/walkman-server/blob/main/Demo_images/Connect_to_server_or_local_Local.png?raw=true" />
+
+Dynamic albums ask the bundled Python service (`/api/animated-artwork`) for the current album when playback starts. The service searches Apple Music, caches results in SQLite and is proxied by Nginx in Docker. On GitHub Pages a Node version of the same lookup runs during deployment and publishes `artwork/catalog.json`, used as a static fallback. Music also mirrors the animation into its blurred background. The video itself still loads from Apple’s CDN. See [service setup, catalog generation and behavior](docs/animated-artwork.md).
+
+PS3 · XMB also includes a triangle options sheet for the selected song, album or artist (play, queue, favorites and information). The Playing screen has its own △ button. Song information shows the artwork and available format, bitrate, sample rate, bit depth and duration. Missing metadata is marked unavailable.
+
+In **Settings → Customization → XMB experience**, ambient mode hides the playback controls after 30 seconds without interaction while music is playing; choose 15, 30 or 60 seconds, or disable it. Moving the pointer, touching the screen, pressing a key or using a controller restores the controls. The first key/button used to wake the screen does not trigger a playback action. Dialogs, paused playback and other themes prevent ambient mode.
+
+Standard-mapped browser gamepads are supported in the PS3 theme: D-pad/left stick navigates, ✕ confirms, ○ goes back, △ opens options, L1/R1 changes library categories (previous/next song in Playing), and START plays/pauses. Controller support can be disabled in XMB experience. Polling stops outside the PS3 theme and while the page is hidden. Navigation and sheet transitions respect reduced-motion preferences.
+
+In the PS3 theme, **H** switches between Playing and My music without interrupting playback; **O** opens or closes the triangle options sheet. Holding the key does not repeatedly switch views. The shortcut leaves connection dialogs untouched and does not run while typing in text fields.
+
+Verified external artist photo URLs are cached for seven days across app reloads (up to 128 artists). Search/header requests take priority over queued background artist lookups, and smaller photos are preferred. Browser HTTP caching reuses the downloaded image where available; the first lookup still depends on the external service.
+PS3 artist detail headers mirror the result image, including pending loads, instead of requesting a second server thumbnail size. Successfully loaded artist photos are also reused within the current media-server session when XMB search results are rebuilt.

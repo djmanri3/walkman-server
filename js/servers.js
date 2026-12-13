@@ -258,8 +258,8 @@
       return obj;
     }
 
-    async function fetchPlexJson(url, requireSuccess = false) {
-      const res = await fetch(url);
+    async function fetchPlexJson(url, requireSuccess = false, options = {}) {
+      const res = await fetch(url, options);
       if (requireSuccess && !res.ok) throw new Error('Plex request failed: ' + res.status);
       const text = await res.text();
       if (!text || !text.trim()) return { MediaContainer: { Metadata: [], Directory: [] } };
@@ -809,6 +809,7 @@ let audioQuality = null;
     }
 
     function getEmbyImageUrl(item, displaySize = 0) {
+      if(item?._ps3ArtworkSources?.length)return getEmbyImageUrl(item._ps3ArtworkSources[0],displaySize);
       const size = artworkPixelSize(displaySize);
       const fallback = size ? thumbnailPlaceholder : defaultPlaceholder;
       if (!item) return fallback;

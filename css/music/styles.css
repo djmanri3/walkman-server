@@ -17,10 +17,11 @@ body[data-theme="music"].music-library-open #view-music::-webkit-scrollbar-thumb
 }
 body[data-theme="music"].music-library-open #view-music::-webkit-scrollbar-thumb:hover { background: #eee; }
 body[data-theme="music"] #bg-container { overflow: hidden; }
-body[data-theme="music"] #music-album-background {
+body[data-theme="music"] :is(#music-album-background,#music-animated-background,#bg-container > .dynamic-album-video.is-ready) {
   display: block; width: 100%; height: 100%; object-fit: cover;
   filter: blur(65px) saturate(1.2) brightness(1.3); transform: scale(1.25); opacity: .9;
 }
+body[data-theme="music"] #music-animated-background { position:absolute; inset:0; pointer-events:none; }
 body[data-theme="music"] #bg-container::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(

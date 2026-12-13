@@ -63,3 +63,10 @@
   background: #202a2c;
   font: inherit;
 }
+
+/* Animated artwork overlays the original image, preserving theme sizing and badges. */
+.dynamic-album-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; opacity:0; }
+.dynamic-album-video.is-ready { opacity:1; }
+#dynamic-albums-hint, #dynamic-albums-status, #dynamic-albums-lookup, #dynamic-artwork-scan { color:#aaa; font-size:12px; line-height:1.5; }
+
+#dynamic-albums-settings .settings-btn { width:100%; margin-bottom:8px; }

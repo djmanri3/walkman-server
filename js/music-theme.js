@@ -320,7 +320,7 @@ function beginMusicLibraryRequest(nextScrollKey = '') {
     musicLibraryScrollPending = !!nextScrollKey;
   }
   const id = ++musicLibraryRequestId;
-  return document.body.dataset.theme === 'music' ? { id, source: musicLibrarySource() } : null;
+  return ['music', 'ps3'].includes(document.body.dataset.theme) ? { id, source: musicLibrarySource() } : null;
 }
 
 function isCurrentMusicLibraryRequest(request) {
@@ -343,6 +343,7 @@ function isMusicLibraryBackgroundEnabled() {
 function toggleMusicLibraryBackground() {
   saveLS('walkman_music_artwork_background', isMusicLibraryBackgroundEnabled() ? 'off' : 'on');
   updateMusicLibraryChrome();
+  updateDynamicAlbums();
 }
 
 function toggleMusicPlayingAccent() {

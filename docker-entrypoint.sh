@@ -29,4 +29,11 @@ fi
 
 render_config
 
+# Servicio de portadas animadas (solo API, Nginx lo publica en /api/).
+python3 /usr/local/bin/walkman-artwork.py \
+  --host 127.0.0.1 \
+  --port 8766 \
+  --api-only \
+  --cache "${ARTWORK_CACHE_PATH:-/var/cache/walkman/artwork.sqlite3}" &
+
 exec "$@"
