@@ -36,10 +36,12 @@ function openPS3Options(item=ps3SelectedItem(),queueIndex=-1){
   if(item){
     if(['Audio','MusicAlbum','MusicArtist','Playlist'].includes(item.Type) || item===getCurrentTrack()){
       add('play_arrow','play',shared(ctxPlay));
+      add('skip_next','playNext',shared(ctxPlayNext));
       add('queue_music','addToQueue',shared(ctxAddToQueue));
     }
     if(favoriteKind(item))add(isFavorite(item)?'favorite':'favorite_border',isFavorite(item)?'removeFromFavorites':'addToFavorites',async()=>{await toggleFavorite(item);closePS3Options();});
     if(queueIndex>=0)add('remove_circle_outline','removeFromQueue',shared(ctxRemoveFromQueue));
+    if(item.Type==='Audio'||item===getCurrentTrack())add('playlist_add','addToPlaylist',shared(ctxAddToPlaylist));
     add('info_outline','ps3TrackInfo',()=>showPS3TrackInfo(item));
   }
   if(document.getElementById('view-music').classList.contains('active') && document.getElementById('list-sortbar').style.display!=='none'){
@@ -113,7 +115,14 @@ const ps3AmbientTitle=document.createElement('div'),ps3AmbientArtist=document.cr
 function ps3HasOpenDialog(){return !ps3Panel.hidden || !!document.querySelector('.modal[style*="flex"],.context-menu-overlay.open,#settings-overlay.open,#library-overlay.open,#eq-dropdown.open,#queue-drawer.open') || document.getElementById('view-lyrics').classList.contains('active');}
 function ps3AmbientAllowed(){return ps3AmbientEnabled && document.body.dataset.theme==='ps3' && !document.hidden && document.getElementById('view-playing').classList.contains('active') && !audio.paused && !!getCurrentTrack() && !ps3HasOpenDialog();}
 function ps3SetAmbient(active){
-  active=!!active && ps3AmbientAllowed();document.body.classList.toggle('ps3-ambient',active);ps3AmbientCaption.hidden=!active;
+  active=!!active && ps3AmbientAllowed();
+  // Evita rehacer el trabajo (inert, textos) cuando el estado no cambia:
+  // el observador de clases del subárbol dispara esta función muy a menudo.
+  if(active===document.body.classList.contains('ps3-ambient')){
+    if(active){const item=getCurrentTrack();ps3AmbientTitle.textContent=item?.Name || '';ps3AmbientArtist.textContent=item?.Artists?.join(', ') || item?.AlbumArtist || '';}
+    return;
+  }
+  document.body.classList.toggle('ps3-ambient',active);ps3AmbientCaption.hidden=!active;
   for(const node of document.querySelectorAll('header,#ps3-transport,#ps3-scenes,#view-playing .progress-container,#ps3-playing-options'))node.inert=active;
   const item=getCurrentTrack();ps3AmbientTitle.textContent=item?.Name || '';ps3AmbientArtist.textContent=item?.Artists?.join(', ') || item?.AlbumArtist || '';
 }
@@ -134,8 +143,16 @@ function syncPS3AmbientDelay(){
   document.querySelectorAll('[data-ps3-delay]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.ps3Delay)===ps3AmbientDelay)));
 }
 function setPS3AmbientDelay(value){ps3AmbientDelay=ps3AmbientDelays.includes(Number(value))?Number(value):5;saveLS('walkman_ps3_ambient_delay',String(ps3AmbientDelay));syncPS3AmbientDelay();ps3WakeAmbient();}
+let ps3WakeMoveAt=0;
 ['pointermove','pointerdown','wheel','keydown'].forEach(type=>document.addEventListener(type,event=>{
   if(document.body.dataset.theme!=='ps3')return;
+  if(type==='pointermove'){
+    // El táctil genera pointermove en cada fotograma del gesto; sin límite
+    // esto despierta el modo ambiental y recalcula temporizadores sin parada.
+    const now=performance.now();
+    if(now-ps3WakeMoveAt<400)return;
+    ps3WakeMoveAt=now;
+  }
   if(document.body.classList.contains('ps3-ambient') && type!=='pointermove' && type!=='wheel'){
     if(type==='pointerdown')ps3WakeClickUntil=performance.now()+500;
     event.preventDefault();event.stopImmediatePropagation();
@@ -161,10 +178,13 @@ document.addEventListener('keydown',event=>{
 },{capture:true});
 ['play','pause','ended','emptied'].forEach(type=>audio.addEventListener(type,ps3WakeAmbient));
 // Rendering updates are not user activity: retain the existing inactivity deadline.
-new MutationObserver(syncPS3AmbientState).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:false});
+// Se agrupa en microtarea: los ráfagas de cambios de clase (renders, toasts)
+// solo necesitan una comprobación, no una por mutación.
+let ps3AmbientSyncPending=false;
+new MutationObserver(()=>{if(ps3AmbientSyncPending)return;ps3AmbientSyncPending=true;queueMicrotask(()=>{ps3AmbientSyncPending=false;syncPS3AmbientState();});}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:false});
 
 /* Standard Gamepad API: edges for actions, delayed repeat for directions. */
-let ps3GamepadEnabled=loadLS('walkman_ps3_gamepad')!=='off',ps3GamepadFrame=0;
+let ps3GamepadEnabled=loadLS('walkman_ps3_gamepad')!=='off',ps3GamepadFrame=0,ps3GamepadTimer=0;
 const ps3GamepadStates=new Map();
 function ps3ConnectedGamepads(){
   try{return [...(navigator.getGamepads?.() || [])];}catch{return [];}
@@ -256,14 +276,22 @@ function pollPS3Gamepads(now,pads){
   for(const index of ps3GamepadStates.keys())if(!seen.has(index))ps3GamepadStates.delete(index);
 }
 function syncPS3Gamepad(){
-  cancelAnimationFrame(ps3GamepadFrame);ps3GamepadFrame=0;ps3GamepadStates.clear();
+  cancelAnimationFrame(ps3GamepadFrame);ps3GamepadFrame=0;clearTimeout(ps3GamepadTimer);ps3GamepadTimer=0;ps3GamepadStates.clear();
   updatePS3InputHints();
   if(!ps3GamepadEnabled || document.body.dataset.theme!=='ps3' || document.hidden)return;
   function frame(now){
-    try{pollPS3Gamepads(now,[...(navigator.getGamepads?.() || [])]);}catch{}
-    ps3GamepadFrame=requestAnimationFrame(frame);
+    let hasPad=false;
+    try{
+      const pads=[...(navigator.getGamepads?.() || [])];
+      hasPad=pads.some(pad=>pad && pad.connected!==false && pad.mapping==='standard');
+      pollPS3Gamepads(now,pads);
+    }catch{}
+    // Sin mando conectado solo se comprueba dos veces por segundo: un bucle a
+    // 60 fps mantendría el procesador despierto sin necesidad (móviles).
+    if(hasPad)ps3GamepadFrame=requestAnimationFrame(frame);
+    else ps3GamepadTimer=setTimeout(()=>frame(performance.now()),500);
   }
-  ps3GamepadFrame=requestAnimationFrame(frame);
+  frame(performance.now());
 }
 function syncPS3Experience(){
   if(document.body.dataset.theme!=='ps3'){
@@ -282,7 +310,7 @@ window.addEventListener('gamepaddisconnected',event=>{
   ps3GamepadStates.clear();
   updatePS3InputHints(ps3ConnectedGamepads().filter(pad=>pad && pad.index!==event.gamepad?.index));
 });
-window.addEventListener('pagehide',()=>{clearTimeout(ps3AmbientTimer);cancelAnimationFrame(ps3GamepadFrame);ps3SetAmbient(false);});
+window.addEventListener('pagehide',()=>{clearTimeout(ps3AmbientTimer);clearTimeout(ps3GamepadTimer);cancelAnimationFrame(ps3GamepadFrame);ps3SetAmbient(false);});
 document.getElementById('ps3-ambient-toggle').checked=ps3AmbientEnabled;
 syncPS3AmbientDelay();
 document.getElementById('ps3-gamepad-toggle').checked=ps3GamepadEnabled;

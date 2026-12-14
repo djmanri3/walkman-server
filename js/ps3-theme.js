@@ -2,6 +2,18 @@
 let ps3Scene = ['original', 'spectrum', 'wave', 'particles'].includes(loadLS('walkman_ps3_scene'))
   ? loadLS('walkman_ps3_scene') : 'original';
 let ps3Frame = 0;
+// Sprites de partícula pre-renderizados (36 matices de 10°): se reutilizan
+// en cada frame de la escena "particles" en vez de recrear degradados.
+const ps3ParticleSprites = [];
+for (let h = 0; h < 36; h++) {
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 64;
+  const sctx = sprite.getContext('2d');
+  const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, `hsla(${h * 10},85%,75%,.7)`); grad.addColorStop(1, 'transparent');
+  sctx.fillStyle = grad; sctx.fillRect(0, 0, 64, 64);
+  ps3ParticleSprites.push(sprite);
+}
 function setPS3Scene(scene) {
   if (!['original', 'spectrum', 'wave', 'particles'].includes(scene)) return;
   ps3Scene = scene;
@@ -354,8 +366,14 @@ function updatePS3Theme() {
   if (!show || document.hidden) return;
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // En pantallas táctiles se limita a ~30 fps: el dibujado a 60 fps duplica
+  // el trabajo de GPU/CPU y es una fuente de calor reconocida en móviles.
+  const minFrameMs = matchMedia('(pointer:coarse)').matches ? 32 : 0;
+  let lastFrameMs = 0;
   function draw(now) {
     ps3Frame = 0;
+    if (!reduced && !audio.paused && now - lastFrameMs < minFrameMs) { ps3Frame = requestAnimationFrame(draw); return; }
+    lastFrameMs = now;
     const width = Math.min(innerWidth, 1600), height = Math.round(width * innerHeight / innerWidth);
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.clearRect(0,0,width,height);
@@ -390,9 +408,10 @@ function updatePS3Theme() {
         const x = ((i*137.5 + Math.sin(time*.2+i)*60)%width+width)%width;
         const y = height*.25 + ((i*79 + time*12)%(height*.6));
         const radius = 3 + (i%9)*3 + (vis?.avg || 0)*20;
-        const gradient = ctx.createRadialGradient(x,y,0,x,y,radius);
-        gradient.addColorStop(0,`hsla(${i*23%360},85%,75%,.7)`); gradient.addColorStop(1,'transparent');
-        ctx.fillStyle=gradient; ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+        // Sprite pre-renderizado por matiz: crear un degradado radial por
+        // partícula en cada frame era la parte más cara de esta escena.
+        const sprite = ps3ParticleSprites[Math.round(i*23%360/10)%36];
+        ctx.drawImage(sprite, x-radius, y-radius, radius*2, radius*2);
       }
     }
     if (!reduced && !audio.paused) ps3Frame = requestAnimationFrame(draw);

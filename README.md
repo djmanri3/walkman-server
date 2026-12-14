@@ -341,7 +341,7 @@ When opened with `file://`, the app compares the bundle version embedded in `ind
 
 Dynamic albums ask the bundled Python service (`/api/animated-artwork`) for the current album when playback starts. The service searches Apple Music, caches results in SQLite and is proxied by Nginx in Docker. On GitHub Pages a Node version of the same lookup runs during deployment and publishes `artwork/catalog.json`, used as a static fallback. Music also mirrors the animation into its blurred background. The video itself still loads from Apple’s CDN. See [service setup, catalog generation and behavior](docs/animated-artwork.md).
 
-PS3 · XMB also includes a triangle options sheet for the selected song, album or artist (play, queue, favorites and information). The Playing screen has its own △ button. Song information shows the artwork and available format, bitrate, sample rate, bit depth and duration. Missing metadata is marked unavailable.
+PS3 · XMB also includes a triangle options sheet for the selected song, album or artist (play, play next, queue, remove from queue, favorites, add to playlist and information). The Playing screen has its own △ button. Song information shows the artwork and available format, bitrate, sample rate, bit depth and duration. Missing metadata is marked unavailable.
 
 In **Settings → Customization → XMB experience**, ambient mode hides the playback controls after 30 seconds without interaction while music is playing; choose 15, 30 or 60 seconds, or disable it. Moving the pointer, touching the screen, pressing a key or using a controller restores the controls. The first key/button used to wake the screen does not trigger a playback action. Dialogs, paused playback and other themes prevent ambient mode.
 
