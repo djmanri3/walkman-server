@@ -325,7 +325,7 @@
     }
 
     function applyPlayingTheme(theme) {
-      const selected = ['modern', 'classic', 'z1', 'music', 'ericsony', 'walkmanhires', 'ps3'].includes(theme) ? theme : 'modern';
+      const selected = ['modern', 'classic', 'z1', 'music', 'ericsony', 'walkmanhires', 'ps3', 'mediago'].includes(theme) ? theme : 'modern';
       document.querySelector('#view-playing .carousel-container').cancelAlbumSwipe?.();
       document.getElementById('view-playing').dataset.theme = selected;
       document.body.dataset.theme = selected;
@@ -444,6 +444,7 @@
         `${track ? currentTrackIndex + 1 : 0}/${playlist.length}`;
       updateZ1MiniPlayer();
       updateMusicThemeData();
+      updateMediaGoData();
     }
 
     function closeZ1HeaderMenu() {

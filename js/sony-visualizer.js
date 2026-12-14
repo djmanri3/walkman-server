@@ -48,7 +48,9 @@ window.SonyVisualizer = (() => {
     return loading;
   }
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const mobile = matchMedia('(any-pointer: coarse), (max-width: 760px)').matches;
+    const budget = mobile ? Math.min(1, Math.sqrt(750000 / Math.max(1, root.clientWidth * root.clientHeight))) : 1.5;
+    const ratio = Math.min(window.devicePixelRatio || 1, budget);
     const w = Math.max(1, Math.round(root.clientWidth * ratio));
     const h = Math.max(1, Math.round(root.clientHeight * ratio));
     if (w === canvas.width && h === canvas.height) return;

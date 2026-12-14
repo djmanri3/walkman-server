@@ -360,7 +360,7 @@ function updatePS3Theme() {
   ps3Frame = 0;
   const canvas = document.getElementById('ps3-visualizer');
   const active = document.body.dataset.theme === 'ps3';
-  const show = active && document.getElementById('view-playing').classList.contains('active') && ps3Scene !== 'original';
+  const show = active && document.getElementById('view-playing').classList.contains('active') && ps3Scene !== 'original' && !document.getElementById('visualizer-overlay').classList.contains('open');
   canvas.hidden = !show;
   updatePS3Metadata();
   if (!show || document.hidden) return;
@@ -368,13 +368,13 @@ function updatePS3Theme() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // En pantallas táctiles se limita a ~30 fps: el dibujado a 60 fps duplica
   // el trabajo de GPU/CPU y es una fuente de calor reconocida en móviles.
-  const minFrameMs = matchMedia('(pointer:coarse)').matches ? 32 : 0;
+  const minFrameMs = isMobileVisualDevice() ? 50 : 0;
   let lastFrameMs = 0;
   function draw(now) {
     ps3Frame = 0;
     if (!reduced && !audio.paused && now - lastFrameMs < minFrameMs) { ps3Frame = requestAnimationFrame(draw); return; }
     lastFrameMs = now;
-    const width = Math.min(innerWidth, 1600), height = Math.round(width * innerHeight / innerWidth);
+    const width = Math.round(Math.min(innerWidth, isMobileVisualDevice() ? Math.sqrt(750000 * innerWidth / innerHeight) : 1600)), height = Math.round(width * innerHeight / innerWidth);
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.clearRect(0,0,width,height);
     ctx.fillStyle = '#080910'; ctx.fillRect(0,0,width,height);
@@ -423,6 +423,7 @@ new MutationObserver(updatePS3Theme).observe(document.getElementById('view-playi
 new MutationObserver(updatePS3Metadata).observe(document.getElementById('track-title-text'),{childList:true,subtree:true,characterData:true});
 audio.addEventListener('timeupdate',updatePS3Metadata);
 ['play','pause','loadedmetadata','emptied'].forEach(event => audio.addEventListener(event,updatePS3Theme));
+new MutationObserver(updatePS3Theme).observe(document.getElementById('visualizer-overlay'),{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',updatePS3Theme);
 window.addEventListener('resize',updatePS3Theme);
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',updatePS3Theme);

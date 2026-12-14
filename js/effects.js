@@ -556,6 +556,10 @@
     function drawProgressParticles(now) {
       progressParticlesFrame = null;
       if (!progressParticlesEnabled || document.hidden) { clearProgressParticles(); return; }
+      if (isMobileVisualDevice() && particleVisualLastFrame && now - particleVisualLastFrame < 1000 / 30) {
+        progressParticlesFrame = requestAnimationFrame(drawProgressParticles); return;
+      }
+      particleVisualLastFrame = now;
       const dt = progressParticlesTime ? Math.min(.05, (now - progressParticlesTime) / 1000) : 1 / 60;
       progressParticlesTime = now;
       const playing = !audio.paused && !audio.ended;
@@ -566,7 +570,7 @@
       const color = getProgressParticlesColor();
       const rgb = progressParticlesColorMode === 'custom' && progressParticlesRgbEnabled;
       const visualizerOpen = document.getElementById('visualizer-overlay').classList.contains('open');
-      let alive = false;
+      let alive = false, hasVisibleLayer = false;
       progressParticleLayers.forEach(layer => {
         const { bar, canvas, ctx } = layer;
         const rect = bar.getBoundingClientRect();
@@ -585,9 +589,10 @@
           layer.emission = 0;
           return;
         }
+        hasVisibleLayer = true;
         canvas.hidden = false;
         const width = rect.width, height = 76;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileVisualDevice() ? 1 : 2);
         const pixels = Math.round(width * dpr);
         if (canvas.width !== pixels || canvas.height !== height * dpr) {
           canvas.width = pixels;
@@ -640,7 +645,7 @@
         ctx.restore();
         alive = alive || layer.particles.length > 0;
       });
-      if (playing || alive) progressParticlesFrame = requestAnimationFrame(drawProgressParticles);
+      if ((playing && hasVisibleLayer) || alive) progressParticlesFrame = requestAnimationFrame(drawProgressParticles);
       else progressParticlesTime = 0;
     }
 
@@ -767,6 +772,7 @@
       beatGlowEnabled = !beatGlowEnabled;
       saveLS('walkman_beatglow', beatGlowEnabled ? 'on' : 'off');
       applyBeatGlowUI();
+      syncThemeVisualEffects();
       if (beatGlowEnabled) {
         beatGlowPulse = 0; beatGlowAvg = 0;
         resetBeatGlowBackground();
@@ -784,7 +790,11 @@
     }
 
     function beatGlowLoop(now = performance.now()) {
-      if (!beatGlowEnabled) { beatGlowAnimId = null; return; }
+      if (!beatGlowEnabled || !themeBeatVisible || document.hidden || audio.paused) { beatGlowAnimId = null; return; }
+      if (isMobileVisualDevice() && beatVisualLastFrame && now - beatVisualLastFrame < 1000 / 30) {
+        beatGlowAnimId = requestAnimationFrame(beatGlowLoop); return;
+      }
+      beatVisualLastFrame = now;
       try {
         if (!analyserNode && audio) initAudioContext();
         if (analyserNode && audioCtx && audioCtx.state === 'suspended') {
@@ -800,7 +810,7 @@
           try {
             const bin = analyserNode.frequencyBinCount;
             if (!visBands || visBands.length !== bin) visBands = new Uint8Array(bin);
-            analyserNode.getByteFrequencyData(visBands);
+            readVisualFrequencyData(visBands);
             bands = visBands;
             binHz = audioCtx.sampleRate / analyserNode.fftSize;
             if (typeof analyserNode.getFloatTimeDomainData === 'function') {
@@ -824,7 +834,7 @@
           const bin = analyserNode.frequencyBinCount;
           if (bin > 0) {
             if (!visBands || visBands.length !== bin) visBands = new Uint8Array(bin);
-            analyserNode.getByteFrequencyData(visBands);
+            readVisualFrequencyData(visBands);
             // Energía de graves (donde suele estar el ritmo)
             const low = Math.min(24, bin);
             let sum = 0;
@@ -934,6 +944,7 @@
       if (xpspLedEnabled) {
         buildXpspLedStrip();
         resetXpspLedLevels();
+        syncThemeVisualEffects();
         try { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
         if (!xpspLedAnimId) xpspLedLoop();
       } else {
@@ -1002,8 +1013,12 @@
       });
     }
 
-    function xpspLedLoop() {
-      if (!xpspLedEnabled) { xpspLedAnimId = null; return; }
+    function xpspLedLoop(frameTime = performance.now()) {
+      if (!xpspLedEnabled || !themeLedsVisible || document.hidden || audio.paused) { xpspLedAnimId = null; return; }
+      if (isMobileVisualDevice() && ledVisualLastFrame && frameTime - ledVisualLastFrame < 1000 / 30) {
+        xpspLedAnimId = requestAnimationFrame(xpspLedLoop); return;
+      }
+      ledVisualLastFrame = frameTime;
       try {
         if (!analyserNode && audio) initAudioContext();
         if (analyserNode && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -1013,7 +1028,7 @@
         if (analyserNode && audio && !audio.paused && !audio.ended && analyserNode.frequencyBinCount > 0) {
           const bin = analyserNode.frequencyBinCount;
           if (visBands.length !== bin) visBands = new Uint8Array(bin);
-          analyserNode.getByteFrequencyData(visBands);
+          readVisualFrequencyData(visBands);
           updateXpspLedLevels(visBands, dt, audioCtx.sampleRate / analyserNode.fftSize);
         } else {
           resetXpspLedLevels();

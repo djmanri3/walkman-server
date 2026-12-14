@@ -1,0 +1,18 @@
+/* One composited ribbon layer avoids repainting three full-screen SVG paths. */
+@media (any-pointer: coarse), (max-width: 760px) {
+  #media-go-background path, #ps3-background path { animation: none; }
+  #media-go-background svg { filter: none; }
+  #media-go-background svg, #ps3-background svg {
+    animation: media-go-wave 24s steps(480, end) infinite alternate;
+    will-change: transform;
+  }
+  body[data-theme=mediago] #view-playing .art-card { -webkit-box-reflect: unset; }
+}
+/* Keep decorative waves moving independently of audio, pausing only while the app is hidden. */
+html:not([data-visual-motion=running]) :is(#media-go-background, #ps3-background) svg,
+html:not([data-visual-motion=running]) :is(#media-go-background, #ps3-background) path { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  #media-go-background svg, #ps3-background svg { animation: none; will-change: auto; }
+}
+/* These themes suppress the legacy strip even when its saved setting adds inline display. */
+body:is([data-theme=mediago], [data-theme=ps3]) #xpsp-led-strip { display: none !important; }

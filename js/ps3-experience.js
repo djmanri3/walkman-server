@@ -280,16 +280,16 @@ function syncPS3Gamepad(){
   updatePS3InputHints();
   if(!ps3GamepadEnabled || document.body.dataset.theme!=='ps3' || document.hidden)return;
   function frame(now){
+    ps3GamepadFrame=0;
     let hasPad=false;
     try{
       const pads=[...(navigator.getGamepads?.() || [])];
       hasPad=pads.some(pad=>pad && pad.connected!==false && pad.mapping==='standard');
       pollPS3Gamepads(now,pads);
     }catch{}
-    // Sin mando conectado solo se comprueba dos veces por segundo: un bucle a
-    // 60 fps mantendría el procesador despierto sin necesidad (móviles).
+    // Poll only a connected controller; connection events wake this loop.
     if(hasPad)ps3GamepadFrame=requestAnimationFrame(frame);
-    else ps3GamepadTimer=setTimeout(()=>frame(performance.now()),500);
+    // gamepadconnected restarts polling; an absent controller needs no timer.
   }
   frame(performance.now());
 }

@@ -322,6 +322,7 @@
     }
 
     function renderQueueList() {
+      if (document.body.dataset.theme === 'mediago') refreshCarouselImages();
       if (typeof renderMusicLibrary === 'function') renderMusicLibrary();
       if (typeof updateWalkmanHiResQueuePlayer === 'function') updateWalkmanHiResQueuePlayer();
       const container = document.getElementById('queue-list-container');

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.0">
-  <meta name="walkman-cache-version" content="walkman-v163">
+  <meta name="walkman-cache-version" content="walkman-v171">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -247,6 +247,10 @@
           </svg>
           <span class="playing-theme-caption"><span>WalkmanHiRes</span><span class="material-icons theme-check" aria-hidden="true">check_circle</span></span>
         </button>
+        <button type="button" class="playing-theme-option" data-playing-theme="mediago" aria-pressed="false" onclick="setPlayingTheme('mediago')">
+          <svg class="playing-theme-preview" viewBox="0 0 160 104" aria-hidden="true"><defs><linearGradient id="mediago-preview" x2="0" y2="1"><stop stop-color="#080c30"/><stop offset="1" stop-color="#26349d"/></linearGradient></defs><rect width="160" height="104" fill="url(#mediago-preview)"/><path d="M0 49C45 15 90 83 160 35M0 54C70 23 95 70 160 30" fill="none" stroke="#9dbfff" stroke-width="2"/><g fill="white" font-family="sans-serif"><text x="14" y="23" font-size="12">♫　▣　♙　☷</text><text x="91" y="72" font-size="10">Media Go</text></g><g stroke="#c5d5ff"><path fill="#314296" d="M21 62h25v28H21zm45 0h18v28H66z"/><path fill="#6b88d2" d="M38 52h31v39H38z"/></g><path d="M16 98h128" stroke="#bbcfff"/></svg>
+          <span class="playing-theme-caption"><span>Media Go</span><span class="material-icons theme-check" aria-hidden="true">check_circle</span></span>
+        </button>
         <button type="button" class="playing-theme-option" data-playing-theme="ps3" aria-pressed="false" onclick="setPlayingTheme('ps3')">
           <svg class="playing-theme-preview" viewBox="0 0 160 104" aria-hidden="true"><defs><linearGradient id="ps3-preview" x2="0" y2="1"><stop stop-color="#b40919"/><stop offset="1" stop-color="#ff9426"/></linearGradient></defs><rect width="160" height="104" fill="url(#ps3-preview)"/><path d="M0 64 Q50 87 160 42V104H0Z" fill="#ffb546" opacity=".55"/><g fill="white" font-family="sans-serif"><text x="14" y="28" font-size="16">♫</text><text x="39" y="27" font-size="9">Music</text><text x="39" y="39" font-size="6">XrossMediaBar</text></g><path d="M84 85h61" stroke="white"/><path d="M84 85h18" stroke="#456cff"/></svg>
           <span class="playing-theme-caption"><span>PS3 · XMB</span><span class="material-icons theme-check" aria-hidden="true">check_circle</span></span>
@@ -280,6 +284,17 @@
         <input id="modern-cover-count" type="number" min="3" max="3" step="2" value="3" onchange="setModernCoverCount(this.value)" aria-describedby="modern-cover-count-hint">
       </label>
       <p id="modern-cover-count-hint" data-i18n="modernCoverCountHint">3, 5, 7… El máximo se adapta a la pantalla y al tamaño de las carátulas. Se muestran las disponibles en la cola.</p>
+    </div>
+
+    <div class="settings-group media-go-only" id="media-go-background-settings">
+      <div class="settings-group-label" id="media-go-background-label" data-i18n="mediaGoBackground">Fondo · Media Go</div>
+      <div class="media-go-background-options" role="group" aria-labelledby="media-go-background-label">
+        <button type="button" data-media-go-background="original" onclick="setMediaGoBackground('original')" aria-pressed="true" data-i18n="mediaGoOriginal">Azul original</button>
+        <button type="button" data-media-go-background="custom" onclick="setMediaGoBackground('custom')" aria-pressed="false" data-i18n="custom">Personalizado</button>
+        <button type="button" data-media-go-background="album" onclick="setMediaGoBackground('album')" aria-pressed="false" data-i18n="mediaGoAlbumColor">Color de la carátula</button>
+      </div>
+      <label id="media-go-background-picker" for="media-go-background-color" hidden><span data-i18n="mediaGoPickColor">Elegir color de fondo</span><input type="color" id="media-go-background-color" value="#283d9b" oninput="setMediaGoBackgroundColor(this.value)"></label>
+      <p class="settings-hint" data-i18n="mediaGoBackgroundHint">Solo cambia el fondo de Media Go. El modo carátula sigue el color del álbum que está sonando.</p>
     </div>
 
     <div class="settings-group ps3-only" id="ps3-color-settings">
@@ -785,6 +800,14 @@
     </div>
 
   <div id="ps3-background" class="ps3-only" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><linearGradient id="ps3-wave-fill" x2="0" y2="1"><stop stop-color="#ffb64b" stop-opacity=".6"/><stop offset="1" stop-color="#ff6d17" stop-opacity="0"/></linearGradient></defs><path d="M-200 580 C300 820 800 260 1800 530 L1800 1100H-200Z"/><path d="M-200 640 C500 400 950 900 1800 390 L1800 1100H-200Z"/><path d="M-200 610 C350 950 1000 300 1800 620 L1800 1100H-200Z"/></svg><canvas id="ps3-visualizer"></canvas></div>
+  <div id="media-go-background" class="media-go-only" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><linearGradient id="media-go-ribbon" x2="0" y2="1"><stop style="stop-color:var(--media-go-wave-top,#9ecaff)" stop-opacity=".36"/><stop offset="1" style="stop-color:var(--media-go-wave-bottom,#5378ff)" stop-opacity="0"/></linearGradient></defs><path d="M-200 420 C350 120 750 720 1800 270 L1800 365 C800 820 380 240 -200 480Z"/><path d="M-200 470 C400 210 850 690 1800 230 L1800 300 C900 790 300 260 -200 500Z"/><path d="M-200 450 C500 350 700 650 1800 350"/></svg></div>
+  <nav id="media-go-navigation" class="media-go-only" aria-label="Media Go">
+    <button type="button" data-media-go-category="playing" onclick="navigateMediaGo('playing')" aria-current="false"><span class="material-icons" aria-hidden="true">music_note</span><span data-i18n="mediaGoMusic">Música</span></button>
+    <button type="button" data-media-go-category="Albums" onclick="navigateMediaGo('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Álbumes</span></button>
+    <button type="button" data-media-go-category="Artists" onclick="navigateMediaGo('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person_outline</span><span data-i18n="artists">Artistas</span></button>
+    <button type="button" data-media-go-category="Playlists" onclick="navigateMediaGo('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Listas</span></button>
+    <button type="button" data-media-go-category="settings" onclick="navigateMediaGo('settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button>
+  </nav>
   <!-- VISTA: PLAYING -->
   <div id="view-playing" class="view active">
     
@@ -927,6 +950,13 @@
       </div>
     </div>
 
+    <section id="media-go-queue" class="media-go-only" aria-labelledby="media-go-queue-heading">
+      <h2 id="media-go-queue-heading" data-i18n="musicPlayQueue">Cola de reproducción</h2>
+      <div id="media-go-queue-tracks"></div>
+      <div class="media-go-mobile-actions"><button class="media-go-open-library" type="button" onclick="switchTab('music')"><span class="material-icons" aria-hidden="true">library_music</span><span data-i18n="myMusic">Mi música</span></button>
+      <button type="button" onclick="toggleQueueDrawer()" data-i18n-aria-label="musicPlayQueue" aria-label="Cola de reproducción" aria-controls="queue-drawer"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="musicPlayQueue">Cola de reproducción</span></button>
+      <button type="button" onclick="toggleLyricsView()" data-i18n-aria-label="lyrics" aria-label="Letras"><span class="material-icons" aria-hidden="true">menu_book</span><span data-i18n="lyrics">Letras</span></button></div>
+    </section>
     <div class="controls-wrapper">
       <div class="ericsony-only ericsony-shortcuts">
         <button type="button" onclick="switchTab('music')" data-i18n-title="myMusic" aria-label="Mi música" data-a11y="myMusic"><span class="material-icons">folder</span></button>
@@ -1353,6 +1383,7 @@
 
     <!-- Módulos de la aplicación (divididos desde el monolito original) -->
   <script src="js/utils.js"></script>
+  <script src="js/visual-performance.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/servers.js"></script>
   <script src="js/local.js"></script>
@@ -1373,6 +1404,7 @@
   <script src="js/walkman-hires-cassette.js"></script>
   <script src="js/ps3-theme.js"></script>
   <script src="js/ps3-experience.js"></script>
+  <script src="js/media-go.js"></script>
   <script src="js/app.js"></script>
 
   <div id="local-banner" class="local-wait-banner" style="display:none;">

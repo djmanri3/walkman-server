@@ -1,0 +1,167 @@
+/* Scoped presentation: all media, library and transport actions remain shared. */
+.media-go-only { display: none; }
+body[data-theme=mediago] {
+  --accent-color: #a9c5ff;
+  --media-go-cover-spread: 2.5;
+  --media-go-far-offset: .43;
+  --media-go-near-offset: .63;
+  --media-go-album-base: min(21vw, 36vh, 340px);
+  --media-go-album-limit: 21vw;
+  --album-size: min(calc(var(--media-go-album-base) * var(--carousel-size)), var(--media-go-album-limit));
+  --album-shift: calc(var(--album-size) * .63);
+  background: #080c2b; color: #f5f7ff;
+}
+body[data-theme=mediago] #bg-container { display: none; }
+body[data-theme=mediago] .media-go-only { display: block; }
+body[data-theme=mediago] #media-go-background {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse at 60% 65%, var(--media-go-bg-glow, #283d9b) 0, transparent 65%), linear-gradient(160deg, var(--media-go-bg-top, #070a24), var(--media-go-bg-middle, #121c62) 65%, var(--media-go-bg-bottom, #0c123d));
+}
+#media-go-background svg { width: 120%; height: 100%; margin-left: -10%; filter: drop-shadow(0 0 9px var(--media-go-wave-glow, #729bff)); }
+#media-go-background path { fill: url(#media-go-ribbon); stroke: var(--media-go-wave-edge, #b2d0ff); stroke-width: 1.5; animation: media-go-wave 19s ease-in-out infinite alternate; }
+#media-go-background path:nth-child(2) { animation-delay: -8s; animation-duration: 25s; opacity: .6; }
+#media-go-background path:last-child { fill: none; opacity: .5; animation-delay: -12s; }
+@keyframes media-go-wave { from { transform: translateY(-45px) rotate(-3deg); } to { transform: translateY(55px) rotate(3deg); } }
+body[data-theme=mediago] header { flex-shrink: 0; background: transparent; border: 0; box-shadow: none; padding-inline: 4vw; }
+body[data-theme=mediago] #app-logo { letter-spacing: 3px; font-size: 19px; font-weight: 300; }
+body[data-theme=mediago] .top-nav { font-weight: 300; color: #b6c4ed; }
+body[data-theme=mediago] #media-go-navigation {
+  display: flex; justify-content: center; gap: clamp(12px, 5vw, 90px); padding: 18px 4vw 24px; flex-shrink: 0;
+}
+#media-go-navigation button {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  min-width: 64px; padding: 6px; border: 0; color: #d3ddff; background: none; cursor: pointer; font-size: 17px; font-weight: 300;
+}
+#media-go-navigation .material-icons { font-size: 40px; font-weight: normal; }
+#media-go-navigation button[aria-current=true] { color: white; text-shadow: 0 0 14px #b1c9ff; }
+#media-go-navigation button[aria-current=true]::after { content: ''; position: absolute; bottom: -7px; height: 3px; width: 85%; background: #e0eaff; box-shadow: 0 0 12px 3px #8bafff; border-radius: 50%; }
+body[data-theme=mediago] #view-playing.active {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr auto; column-gap: 4vw; row-gap: 12px;
+  padding: 20px 4vw max(18px, env(safe-area-inset-bottom)); min-height: 0; align-items: center;
+}
+body[data-theme=mediago] .track-header-wrapper { grid-column: 2; grid-row: 1; align-self: end; margin: 0; align-items: flex-start; }
+body[data-theme=mediago] .track-info { padding: 0; border: 0; }
+body[data-theme=mediago] #track-title { font-size: clamp(24px, 2.8vw, 44px); font-weight: 300; }
+body[data-theme=mediago] #track-artist { font-size: clamp(16px, 1.9vw, 26px); color: #e3eaff; margin-top: 8px; }
+body[data-theme=mediago] #track-album { display: block; color: #b5c5ec; font-size: 16px; margin-top: 5px; }
+body[data-theme=mediago] .top-btns { position: static; flex-shrink: 0; gap: 8px; }
+body[data-theme=mediago] .xpsp-led-strip { display: none; }
+body[data-theme=mediago] #view-playing .carousel-wrapper { grid-column: 1; grid-row: 1 / 4; width: 100%; min-width: 0; }
+body[data-theme=mediago] #view-playing .carousel-container { height: calc(var(--album-size) * 1.3); perspective: 1100px; }
+body[data-theme=mediago] #view-playing .art-card { border: 1px solid #c0d3ffa6; border-radius: 3px; box-shadow: 0 12px 35px #02061e8c; -webkit-box-reflect: below 8px linear-gradient(transparent 65%, #ffffff12); }
+body[data-theme=mediago] #view-playing .art-card.current { box-shadow: 0 0 18px #a0bbff70, 0 20px 40px #02061e80; }
+body[data-theme=mediago] #view-playing .art-card.prev { transform: translateX(calc(-1 * var(--album-shift))) scale(.8) rotateY(25deg); opacity: .85; }
+body[data-theme=mediago] #view-playing .art-card.next { transform: translateX(var(--album-shift)) scale(.8) rotateY(-25deg); opacity: .85; }
+body[data-theme=mediago] #view-playing .media-go-far { padding: 0; cursor: pointer; z-index: 1; opacity: .65; transform: translateX(calc(var(--media-go-slot) * var(--album-size) * var(--media-go-far-offset))) scale(.65); }
+body[data-theme=mediago] #media-go-queue { grid-column: 2; grid-row: 2; width: 100%; min-width: 0; padding-top: 16px; }
+#media-go-queue h2 { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 2px; color: #b6c8f2; margin-bottom: 12px; }
+.media-go-queue-track { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid transparent; border-bottom-color: #c4d6ff24; color: #e4ecff; background: transparent; text-align: left; cursor: pointer; font-size: 15px; }
+.media-go-queue-track[aria-current=true] { color: white; background: linear-gradient(#7997ff66, #4a64d744); border-color: #bfd0ff99; border-radius: 4px; box-shadow: inset 0 0 12px #9fbaff30, 0 0 8px #6386ff60; }
+.media-go-track-number { font-size: 12px; color: #c5d5ff; font-variant-numeric: tabular-nums; }
+.media-go-track-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.media-go-track-duration { font-variant-numeric: tabular-nums; font-size: 13px; }
+.media-go-open-library { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 0; color: #c9d8ff; background: none; border: 0; font-size: 13px; cursor: pointer; }
+body[data-theme=mediago] #view-playing .controls-wrapper { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: auto auto minmax(120px, 1fr) minmax(100px, 150px); gap: 22px; align-items: center; max-width: none; padding-top: 18px; border-top: 1px solid #bacdff40; }
+body[data-theme=mediago] .controls { gap: 12px; margin: 0; }
+body[data-theme=mediago] .control-btn { width: 44px; height: 44px; background: none; border: 0; }
+body[data-theme=mediago] .control-btn.play { width: 56px; height: 56px; border: 2px solid #eef4ff; box-shadow: 0 0 12px #a0baff4d; }
+body[data-theme=mediago] .extra-controls-right { position: static; gap: 6px; }
+body[data-theme=mediago] .mode-btn { min-width: 36px; min-height: 44px; justify-content: center; }
+body[data-theme=mediago] .progress-container { color: #e0eaff; min-width: 0; font-size: 12px; }
+body[data-theme=mediago] .progress-bar { min-width: 0; }
+body[data-theme=mediago] .volume-container { width: 100%; margin: 0; color: #d3ddff; }
+body[data-theme=mediago] .volume-bar { width: 100%; opacity: 1; visibility: visible; }
+body[data-theme=mediago] .progress-bar::-webkit-slider-runnable-track { background: #8ca9ff66; box-shadow: 0 0 5px #9ebaff66; }
+body[data-theme=mediago] .progress-bar::-webkit-slider-thumb { background: #f1f5ff; box-shadow: 0 0 9px #aac8ff; }
+body[data-theme=mediago] #view-music { padding: 14px 6vw 30px; }
+body[data-theme=mediago] :is(.grid-card,.list-item,.home-featured-card) { background-color: #1b2b713d; border: 1px solid #bdd0ff26; box-shadow: none; }
+body[data-theme=mediago] .list-item:hover { background: #738fff30; }
+body[data-theme=mediago] .grid-card::before { background: linear-gradient(transparent, #111b52d9); }
+body[data-theme=mediago] :is(button,[role=button],input):focus-visible { outline: 2px solid #d8e6ff; outline-offset: 4px; }
+@media (max-width: 760px) {
+  body[data-theme=mediago] { --media-go-album-base: min(56vw, 30vh, 300px); --media-go-album-limit: 76vw; --album-shift: calc(var(--album-size) * .6); }
+  body[data-theme=mediago] header { padding-inline: 16px; }
+  body[data-theme=mediago] #app-logo { font-size: 14px; letter-spacing: 2px; }
+  body[data-theme=mediago] #media-go-navigation { gap: 0; justify-content: space-around; padding: 12px 8px 20px; }
+  #media-go-navigation button { min-width: 0; flex: 1; font-size: 11px; gap: 7px; }
+  #media-go-navigation .material-icons { font-size: 28px; }
+  body[data-theme=mediago] #view-playing.active { display: flex; flex-direction: column; justify-content: flex-start; gap: 18px; padding: 14px 6vw 24px; }
+  body[data-theme=mediago] #view-playing .carousel-wrapper { order: 0; flex: 0 0 auto; }
+  body[data-theme=mediago] .track-header-wrapper { order: 1; align-self: auto; text-align: center; position: relative; }
+  body[data-theme=mediago] #track-title { font-size: 24px; }
+  body[data-theme=mediago] #track-artist { font-size: 17px; margin-top: 4px; }
+  body[data-theme=mediago] #track-album { font-size: 14px; }
+  body[data-theme=mediago] .top-btns { display: none; }
+  body[data-theme=mediago] #media-go-queue { order: 3; padding-top: 6px; }
+  body[data-theme=mediago] #media-go-queue-tracks, body[data-theme=mediago] #media-go-queue h2 { display: none; }
+  .media-go-open-library { margin: 0 auto; }
+  body[data-theme=mediago] #view-playing .controls-wrapper { order: 2; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding-top: 0; border: 0; }
+  body[data-theme=mediago] .progress-container { grid-column: 1 / -1; grid-row: 1; }
+  body[data-theme=mediago] .controls { grid-column: 1; grid-row: 2; justify-content: space-evenly; }
+  body[data-theme=mediago] .extra-controls-right { grid-column: 2; grid-row: 2; }
+  body[data-theme=mediago] .volume-container { grid-column: 1 / -1; grid-row: 3; max-width: 220px; justify-self: center; }
+  body[data-theme=mediago] .media-go-far { display: none; }
+}
+@media (min-width: 761px) and (max-height: 600px) {
+  body[data-theme=mediago] { --media-go-album-base: min(22vw, 34vh); --media-go-album-limit: min(22vw, 40vh); }
+  body[data-theme=mediago] #media-go-navigation { padding-block: 4px 12px; }
+  #media-go-navigation .material-icons { font-size: 28px; }
+  #media-go-navigation button { gap: 4px; font-size: 13px; }
+  body[data-theme=mediago] #view-playing.active { grid-template-rows: 1fr auto 1fr auto; row-gap: 6px; padding-top: 8px; }
+  body[data-theme=mediago] #media-go-queue { padding-top: 0; }
+  #media-go-queue h2, .media-go-open-library { display: none; }
+  .media-go-queue-track { min-height: 34px; padding-block: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #media-go-background path { animation: none; }
+  body[data-theme=mediago] #view-playing .art-card { transition: none; }
+}
+body[data-theme=mediago] #app-logo::after { content: ' / MEDIA GO'; font-size: 10px; letter-spacing: 2px; color: #b6c8f2; }
+.media-go-mobile-actions { display: flex; align-items: center; gap: 20px; }
+.media-go-mobile-actions > button:not(.media-go-open-library) { display: none; }
+@media (max-width: 760px) {
+  body[data-theme=mediago] #app-logo::after { display: none; }
+  .media-go-mobile-actions { justify-content: space-around; gap: 8px; border-top: 1px solid #b6c8f233; padding-top: 14px; }
+  .media-go-mobile-actions > button, .media-go-mobile-actions > button:not(.media-go-open-library) { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 4px; background: none; border: 0; color: #c9d8ff; font-size: 11px; cursor: pointer; }
+}
+
+@media (min-width: 761px) and (max-height: 500px) {
+  body[data-theme=mediago] #media-go-queue { display: none; }
+  body[data-theme=mediago] .track-header-wrapper { grid-row: 1 / 4; align-self: center; }
+  body[data-theme=mediago] #view-playing.active { row-gap: 0; }
+  body[data-theme=mediago] #view-playing .controls-wrapper { padding-top: 10px; }
+}
+/* Keep the familiar repeat and shuffle glyphs while retaining shared state. */
+body[data-theme=mediago] :is(#repeat-btn,#shuffle-btn) > .material-icons { font-size: 0; }
+body[data-theme=mediago] :is(#repeat-btn,#shuffle-btn) > .material-icons::before { font-size: 24px; }
+body[data-theme=mediago] #repeat-btn > .material-icons::before { content: 'repeat'; }
+body[data-theme=mediago] #shuffle-btn > .material-icons::before { content: 'shuffle'; }
+
+/* Fit every sleeve inside its column, including enlarged artwork and UI zoom. */
+@media (min-width: 761px) {
+  body[data-theme=mediago] #view-playing .carousel-wrapper { container-type: inline-size; }
+  body[data-theme=mediago] #view-playing .carousel-container {
+    --album-shift: calc(var(--album-size) * var(--media-go-near-offset));
+    --media-go-fitted-base: min(var(--media-go-album-base), var(--media-go-album-limit), calc((100cqi - 32px) / var(--media-go-cover-spread)));
+    --album-size: min(calc(var(--media-go-fitted-base) * var(--carousel-size)), var(--media-go-album-limit), calc((100cqi - 32px) / var(--media-go-cover-spread)));
+  }
+}
+
+/* Give unfolded screens larger artwork while keeping the queue alongside it. */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 601px) and (max-aspect-ratio: 4/3) {
+  body[data-theme=mediago] {
+    --media-go-album-base: min(27vw, 36vh, 340px);
+    --media-go-album-limit: 28vw;
+    --media-go-cover-spread: 2;
+    --media-go-far-offset: .31;
+    --media-go-near-offset: .46;
+  }
+  body[data-theme=mediago] #view-playing.active { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+
+.media-go-background-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.media-go-background-options button { flex: 1 1 110px; min-height: 44px; padding: 10px 12px; color: #dce5ff; background: #18203b; border: 1px solid #53628b; border-radius: 6px; cursor: pointer; }
+.media-go-background-options button[aria-pressed=true] { color: white; background: #384f94; border-color: #b9cdff; }
+#media-go-background-picker:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; font-size: 13px; }
+#media-go-background-color { width: 60px; height: 40px; padding: 2px; border: 1px solid #7e8eb7; border-radius: 4px; background: transparent; cursor: pointer; }
