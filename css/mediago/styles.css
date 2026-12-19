@@ -61,7 +61,9 @@ body[data-theme=mediago] #media-go-queue { grid-column: 2; grid-row: 2; width: 1
 .media-go-track-number { font-size: 12px; color: #c5d5ff; font-variant-numeric: tabular-nums; }
 .media-go-track-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .media-go-track-duration { font-variant-numeric: tabular-nums; font-size: 13px; }
-.media-go-open-library { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 0; color: #c9d8ff; background: none; border: 0; font-size: 13px; cursor: pointer; }
+.media-go-queue-action { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 0; color: #c9d8ff; background: none; border: 0; font-size: 13px; cursor: pointer; }
+/* Queue drawer surface mirrors the Z1 theme background. */
+body[data-theme=mediago] .queue-drawer { background: rgba(25,35,37,.45); backdrop-filter: blur(24px) saturate(130%); -webkit-backdrop-filter: blur(24px) saturate(130%); }
 body[data-theme=mediago] #view-playing .controls-wrapper { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: auto auto minmax(120px, 1fr) minmax(100px, 150px); gap: 22px; align-items: center; max-width: none; padding-top: 18px; border-top: 1px solid #bacdff40; }
 body[data-theme=mediago] .controls { gap: 12px; margin: 0; }
 body[data-theme=mediago] .control-btn { width: 44px; height: 44px; background: none; border: 0; }
@@ -95,7 +97,7 @@ body[data-theme=mediago] :is(button,[role=button],input):focus-visible { outline
   body[data-theme=mediago] .top-btns { display: none; }
   body[data-theme=mediago] #media-go-queue { order: 3; padding-top: 6px; }
   body[data-theme=mediago] #media-go-queue-tracks, body[data-theme=mediago] #media-go-queue h2 { display: none; }
-  .media-go-open-library { margin: 0 auto; }
+  .media-go-queue-action { margin: 0 auto; }
   body[data-theme=mediago] #view-playing .controls-wrapper { order: 2; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding-top: 0; border: 0; }
   body[data-theme=mediago] .progress-container { grid-column: 1 / -1; grid-row: 1; }
   body[data-theme=mediago] .controls { grid-column: 1; grid-row: 2; justify-content: space-evenly; }
@@ -110,7 +112,7 @@ body[data-theme=mediago] :is(button,[role=button],input):focus-visible { outline
   #media-go-navigation button { gap: 4px; font-size: 13px; }
   body[data-theme=mediago] #view-playing.active { grid-template-rows: 1fr auto 1fr auto; row-gap: 6px; padding-top: 8px; }
   body[data-theme=mediago] #media-go-queue { padding-top: 0; }
-  #media-go-queue h2, .media-go-open-library { display: none; }
+  #media-go-queue h2, .media-go-queue-action { display: none; }
   .media-go-queue-track { min-height: 34px; padding-block: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -119,11 +121,11 @@ body[data-theme=mediago] :is(button,[role=button],input):focus-visible { outline
 }
 body[data-theme=mediago] #app-logo::after { content: ' / MEDIA GO'; font-size: 10px; letter-spacing: 2px; color: #b6c8f2; }
 .media-go-mobile-actions { display: flex; align-items: center; gap: 20px; }
-.media-go-mobile-actions > button:not(.media-go-open-library) { display: none; }
+.media-go-mobile-actions > button:not(.media-go-queue-action) { display: none; }
 @media (max-width: 760px) {
   body[data-theme=mediago] #app-logo::after { display: none; }
   .media-go-mobile-actions { justify-content: space-around; gap: 8px; border-top: 1px solid #b6c8f233; padding-top: 14px; }
-  .media-go-mobile-actions > button, .media-go-mobile-actions > button:not(.media-go-open-library) { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 4px; background: none; border: 0; color: #c9d8ff; font-size: 11px; cursor: pointer; }
+  .media-go-mobile-actions > button, .media-go-mobile-actions > button:not(.media-go-queue-action) { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 4px; background: none; border: 0; color: #c9d8ff; font-size: 11px; cursor: pointer; }
 }
 
 @media (min-width: 761px) and (max-height: 500px) {
