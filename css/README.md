@@ -18,3 +18,7 @@ Añade cualquier hoja nueva a `SHELL_ASSETS` en `sw.js` para mantener su uso sin
 conexión.
 
 - `ps3/`: tema PS3, fondo animado, reproductor y biblioteca XMB.
+
+- `mediago/`: tema Media Go inspirado en PSP, ondas azules, carrusel y cola.
+
+- `shared/visual-performance.css`: límites de efectos en móvil y pausa de fondos decorativos.

@@ -2,6 +2,8 @@
     // ---- Sistema de idiomas (i18n) ----
     const I18N = {
       en: {
+        mediaGoBackground: "Background · Media Go", mediaGoOriginal: "Original blue", mediaGoAlbumColor: "Album cover color", mediaGoPickColor: "Choose background color", mediaGoBackgroundHint: "Only changes the Media Go background. Album mode follows the color of the album currently playing.",
+        mediaGoMusic: "Music",
         ps3KeyboardOptions: "Open or close options △",
         ps3KeyboardViews: "Switch Playing / My music",
         ps3SpaceKey: "Space", ps3KeyboardToggle: "Toggle a setting",
@@ -34,6 +36,7 @@
         musicRecentRetry: "Retry",
         musicHome: "Home",
         musicPlayQueue: "Play queue",
+        currentPlaylist: "Current playlist",
         musicOpenQueue: "Open",
         moreOptions: "More options",
         appUpdateAvailable: "A new update is available!",
@@ -117,6 +120,8 @@
         httpWarning: 'Warning: all HTTP traffic will be allowed, but it is very insecure, since everything may become visible to other users on the network.'
       },
       es: {
+        mediaGoBackground: "Fondo · Media Go", mediaGoOriginal: "Azul original", mediaGoAlbumColor: "Color de la carátula", mediaGoPickColor: "Elegir color de fondo", mediaGoBackgroundHint: "Solo cambia el fondo de Media Go. El modo carátula sigue el color del álbum que está sonando.",
+        mediaGoMusic: "Música",
         ps3KeyboardOptions: "Abrir o cerrar opciones △",
         ps3KeyboardViews: "Alternar Reproduciendo y Mi música",
         ps3SpaceKey: "Espacio", ps3KeyboardToggle: "Activar o desactivar un ajuste",
@@ -149,6 +154,7 @@
         musicRecentRetry: "Reintentar",
         musicHome: "Inicio",
         musicPlayQueue: "Cola de reproducción",
+        currentPlaylist: "Lista de reproducción en curso",
         musicOpenQueue: "Abrir",
         moreOptions: "Más opciones",
         appUpdateAvailable: "¡Hay una nueva actualización!",
@@ -232,6 +238,8 @@
         httpWarning: 'Aviso: todo el tráfico que sea http a partir de ahora será permitido, pero es muy inseguro, ya que todo puede llegar a ser visible para otros usuarios de la red.'
       },
       fr: {
+        mediaGoBackground: "Fond · Media Go", mediaGoOriginal: "Bleu original", mediaGoAlbumColor: "Couleur de la pochette", mediaGoPickColor: "Choisir la couleur du fond", mediaGoBackgroundHint: "Modifie uniquement le fond de Media Go. Le mode pochette suit la couleur de l’album en cours.",
+        mediaGoMusic: "Musique",
         ps3KeyboardOptions: "Ouvrir ou fermer les options △",
         ps3KeyboardViews: "Basculer Lecture / Ma musique",
         ps3SpaceKey: "Espace", ps3KeyboardToggle: "Activer ou désactiver un réglage",
@@ -263,6 +271,7 @@
         musicRecentRetry: "Réessayer",
         musicHome: "Accueil",
         musicPlayQueue: "File de lecture",
+        currentPlaylist: "Liste de lecture en cours",
         musicOpenQueue: "Ouvrir",
         moreOptions: "Plus d’options",
         appUpdateAvailable: "Une nouvelle mise à jour est disponible !",
@@ -335,6 +344,8 @@
         httpWarning: 'Attention : tout le trafic HTTP sera autorisé, mais c\'est très peu sûr, car tout peut devenir visible pour d\'autres utilisateurs du réseau.'
       },
       de: {
+        mediaGoBackground: "Hintergrund · Media Go", mediaGoOriginal: "Originalblau", mediaGoAlbumColor: "Albumcover-Farbe", mediaGoPickColor: "Hintergrundfarbe wählen", mediaGoBackgroundHint: "Ändert nur den Hintergrund von Media Go. Der Cover-Modus folgt der Farbe des aktuellen Albums.",
+        mediaGoMusic: "Musik",
         ps3KeyboardOptions: "Optionen △ öffnen oder schließen",
         ps3KeyboardViews: "Wiedergabe / Meine Musik wechseln",
         ps3SpaceKey: "Leertaste", ps3KeyboardToggle: "Einstellung ein- oder ausschalten",
@@ -366,6 +377,7 @@
         musicRecentRetry: "Erneut versuchen",
         musicHome: "Startseite",
         musicPlayQueue: "Wiedergabeliste",
+        currentPlaylist: "Aktuelle Wiedergabeliste",
         musicOpenQueue: "Öffnen",
         moreOptions: "Weitere Optionen",
         appUpdateAvailable: "Ein neues Update ist verfügbar!",
@@ -437,6 +449,8 @@
         httpWarning: 'Warnung: Der gesamte HTTP-Verkehr wird erlaubt, aber das ist sehr unsicher, da alles für andere Benutzer im Netzwerk sichtbar werden kann.'
       },
       it: {
+        mediaGoBackground: "Sfondo · Media Go", mediaGoOriginal: "Blu originale", mediaGoAlbumColor: "Colore della copertina", mediaGoPickColor: "Scegli il colore dello sfondo", mediaGoBackgroundHint: "Modifica solo lo sfondo di Media Go. La modalità copertina segue il colore dell’album in riproduzione.",
+        mediaGoMusic: "Musica",
         ps3KeyboardOptions: "Apri o chiudi le opzioni △",
         ps3KeyboardViews: "Alterna Riproduzione / La mia musica",
         ps3SpaceKey: "Spazio", ps3KeyboardToggle: "Attiva o disattiva un’impostazione",
@@ -468,6 +482,7 @@
         musicRecentRetry: "Riprova",
         musicHome: "Home",
         musicPlayQueue: "Coda di riproduzione",
+        currentPlaylist: "Lista di riproduzione in corso",
         musicOpenQueue: "Apri",
         moreOptions: "Altre opzioni",
         appUpdateAvailable: "È disponibile un nuovo aggiornamento!",
@@ -539,6 +554,8 @@
         httpWarning: 'Avviso: tutto il traffico HTTP sarà consentito, ma è molto insicuro, poiché tutto può diventare visibile ad altri utenti della rete.'
       },
       pt: {
+        mediaGoBackground: "Fundo · Media Go", mediaGoOriginal: "Azul original", mediaGoAlbumColor: "Cor da capa", mediaGoPickColor: "Escolher a cor de fundo", mediaGoBackgroundHint: "Altera apenas o fundo do Media Go. O modo capa acompanha a cor do álbum em reprodução.",
+        mediaGoMusic: "Música",
         ps3KeyboardOptions: "Abrir ou fechar opções △",
         ps3KeyboardViews: "Alternar Reprodução / A minha música",
         ps3SpaceKey: "Espaço", ps3KeyboardToggle: "Ativar ou desativar uma opção",
@@ -570,6 +587,7 @@
         musicRecentRetry: "Tentar novamente",
         musicHome: "Início",
         musicPlayQueue: "Fila de reprodução",
+        currentPlaylist: "Lista de reprodução em curso",
         musicOpenQueue: "Abrir",
         moreOptions: "Mais opções",
         appUpdateAvailable: "Há uma nova atualização disponível!",

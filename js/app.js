@@ -185,6 +185,7 @@
       initBeatGlow();
       initProgressParticles();
       initXpspLeds();
+      initVisualPerformance();
       initFullscreen();
       fitHeader();
       syncRepeatButton();

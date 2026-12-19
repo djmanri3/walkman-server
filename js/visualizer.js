@@ -88,6 +88,7 @@
         o.classList.toggle('active', o.dataset.vis === style);
       });
       saveLS('walkman_vis_style', style);
+      if (audio.paused && !document.hidden && document.getElementById('visualizer-overlay').classList.contains('open')) renderVisualizer();
       showVisControls();
     }
 
@@ -162,6 +163,29 @@
       }
     }
 
+    let visualFrequencyCache = new Uint8Array(0), visualFrequencyTime = 0, visualFrequencyAnalyser = null;
+    function readVisualFrequencyData(target) {
+      const now = performance.now();
+      const changed = visualFrequencyAnalyser !== analyserNode || visualFrequencyCache.length !== analyserNode.frequencyBinCount;
+      if (changed) {
+        visualFrequencyAnalyser = analyserNode;
+        visualFrequencyCache = new Uint8Array(analyserNode.frequencyBinCount);
+        visualFrequencyTime = 0;
+      }
+      // Glow, LEDs and the visualizer share one spectrum when they draw together.
+      if (!visualFrequencyTime || now - visualFrequencyTime >= 8) {
+        const elapsed = visualFrequencyTime ? Math.min(.2, (now - visualFrequencyTime) / 1000) : 1 / 60;
+        const smoothing = analyserNode.smoothingTimeConstant;
+        // Preserve the attack/release time when mobile rendering uses fewer frames.
+        try {
+          analyserNode.smoothingTimeConstant = Math.pow(smoothing, elapsed * 60);
+          analyserNode.getByteFrequencyData(visualFrequencyCache);
+        } finally { analyserNode.smoothingTimeConstant = smoothing; }
+        visualFrequencyTime = now;
+      }
+      target.set(visualFrequencyCache);
+    }
+
     function getVisData() {
       if (!analyserNode) {
         // Sin AudioContext (p. ej. iOS con procesado Web Audio desactivado):
@@ -194,7 +218,7 @@
       // Beat Glow y los LED Xperia también pueden crear o redimensionar visBands.
       // El búfer normalizado debe comprobar su propio tamaño por separado.
       if (visBinsNorm.length !== n) visBinsNorm = new Float32Array(n);
-      analyserNode.getByteFrequencyData(visBands);
+      readVisualFrequencyData(visBands);
       let sum = 0;
       for (let i = 0; i < n; i++) {
         sum += visBands[i];
@@ -221,8 +245,9 @@
     }
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const scale = isMobileVisualDevice() ? Math.min(1, Math.sqrt(750000 / (innerWidth * innerHeight))) : 1;
+      canvas.width = Math.round(window.innerWidth * scale);
+      canvas.height = Math.round(window.innerHeight * scale);
       initParticles();
     }
     // Debounced resize: evita recomputar partículas a cada evento de resize
@@ -230,14 +255,19 @@
     window.addEventListener('resize', () => {
       if (!document.getElementById('visualizer-overlay').classList.contains('open')) return;
       clearTimeout(resizeCanvasTimer);
-      resizeCanvasTimer = setTimeout(resizeCanvas, 120);
+      resizeCanvasTimer = setTimeout(() => { resizeCanvas(); if (audio.paused) renderVisualizer(); }, 120);
     });
 
     function renderVisualizer() {
-      if (!document.getElementById('visualizer-overlay').classList.contains('open')) return;
-
-      if (SonyVisualizer.render(performance.now())) {
-        visAnimationId = requestAnimationFrame(renderVisualizer);
+      visAnimationId = null;
+      if (document.hidden || !document.getElementById('visualizer-overlay').classList.contains('open')) return;
+      const now = performance.now();
+      if (!audio.paused && isMobileVisualDevice() && overlayVisualLastFrame && now - overlayVisualLastFrame < 1000 / 30) {
+        visAnimationId = requestAnimationFrame(renderVisualizer); return;
+      }
+      overlayVisualLastFrame = now;
+      if (SonyVisualizer.render(now)) {
+        if (!audio.paused) visAnimationId = requestAnimationFrame(renderVisualizer);
         return;
       }
 
@@ -249,7 +279,6 @@
 
       const centerX = canvas.width / 2;
       const centerY = canvas.height / 2 - 40;
-      const now = performance.now();
       if (now - visAccentCacheTime > 500) {
         visAccentCache = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#aa00ff';
         visAccentCacheTime = now;
@@ -292,7 +321,7 @@
         });
       }
 
-      visAnimationId = requestAnimationFrame(renderVisualizer);
+      if (!audio.paused) visAnimationId = requestAnimationFrame(renderVisualizer);
     }
 
     function drawVisRings(centerX, centerY, audioIntensity, accent) {
@@ -768,6 +797,7 @@
         visStyleMenuOpen = false;
         document.getElementById('vis-style-menu').classList.remove('open');
         if (visAnimationId) cancelAnimationFrame(visAnimationId);
+        visAnimationId = null;
       }
     }
 
