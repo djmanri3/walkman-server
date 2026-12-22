@@ -31,6 +31,17 @@ await run(`(()=>{
  currentTrackIndex=0;playTrack(0);return true;
 })()`);
 await new Promise(r=>setTimeout(r,500));
+for (const theme of ['modern', 'classic']) {
+ await run(`applyPlayingTheme('${theme}')`);
+ assert(await run("getComputedStyle(document.querySelector('.modern-classic-queue')).display !== 'none'"), theme + ' queue button is hidden');
+ await run("document.querySelector('.modern-classic-queue').click()");
+ assert(await run("document.getElementById('queue-drawer').classList.contains('open')"), theme + ' queue button did not open the drawer');
+ await run("document.querySelector('.modern-classic-queue').click()");
+ assert(!await run("document.getElementById('queue-drawer').classList.contains('open')"), theme + ' queue button did not close the drawer');
+}
+await run("applyPlayingTheme('z1')");
+assert.equal(await run("getComputedStyle(document.querySelector('.modern-classic-queue')).display"), 'none', 'Queue button leaked into another theme');
+console.log('PASS Modern and Classic queue button opens and closes the drawer');
 // Changing language must preserve loaded song metadata in every player theme.
 for (const theme of ['modern','classic','z1','music','ericsony','walkmanhires','ps3','mediago']) {
  await run(`applyPlayingTheme('${theme}')`);
