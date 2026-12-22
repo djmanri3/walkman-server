@@ -1,5 +1,5 @@
 /* Android-inspired category previews belong only to Modern and Classic. */
-body:not(:is([data-theme="modern"], [data-theme="classic"])) .modern-classic-queue { display: none; }
+body:not(:is([data-theme="modern"], [data-theme="classic"], [data-theme="z1"])) .player-queue-btn { display: none; }
 
 body:is([data-theme="modern"], [data-theme="classic"]) :is(#home-grid, #fav-view) .grid-card {
   background-image: var(--music-preview-image) !important;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'walkman-v172';
+const CACHE_NAME = 'walkman-v173';
 const SHELL_ASSETS = [
   './',
   './index.html',
