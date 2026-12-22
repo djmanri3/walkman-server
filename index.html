@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.1">
-  <meta name="walkman-cache-version" content="walkman-v172">
+  <meta name="walkman-cache-version" content="walkman-v173">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -826,6 +826,9 @@
         <div class="queue-btn-top" id="lyrics-btn" onclick="toggleLyricsView()" title="Letras (Lyrics)">
           <span class="material-icons">menu_book</span>
         </div>
+        <button class="queue-btn-top player-queue-btn" type="button" onclick="toggleQueueDrawer()" data-i18n-title="currentPlaylist" data-i18n-aria-label="currentPlaylist" aria-label="Lista de reproducción en curso" aria-controls="queue-drawer">
+          <span class="material-icons" aria-hidden="true">queue_music</span>
+        </button>
       </div>
       <button class="walkman-hires-only" id="walkman-hires-favorite" type="button" onclick="toggleWalkmanHiResFavorite()" aria-label="Añadir a favoritos" aria-pressed="false"><span class="material-icons">star_border</span></button>
       <button class="walkman-hires-only" id="walkman-hires-queue" type="button" onclick="toggleQueueDrawer()" aria-label="Cola de reproducción" data-a11y="musicPlayQueue" data-i18n-title="musicPlayQueue" aria-controls="queue-drawer"><span class="material-icons">queue_music</span></button>

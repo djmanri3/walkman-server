@@ -31,6 +31,19 @@ await run(`(()=>{
  currentTrackIndex=0;playTrack(0);return true;
 })()`);
 await new Promise(r=>setTimeout(r,500));
+await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+for (const theme of ['modern', 'classic', 'z1']) {
+ await run(`applyPlayingTheme('${theme}')`);
+ assert(await run("(()=>{const b=document.querySelector('.player-queue-btn'),r=b.getBoundingClientRect();return getComputedStyle(b).display !== 'none' && r.width >= 34 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('.player-queue-btn') === b})()"), theme + ' queue button is not visible or reachable on mobile');
+ await run("document.querySelector('.player-queue-btn').click()");
+ assert(await run("document.getElementById('queue-drawer').classList.contains('open')"), theme + ' queue button did not open the drawer');
+ await run("document.querySelector('.player-queue-btn').click()");
+ assert(!await run("document.getElementById('queue-drawer').classList.contains('open')"), theme + ' queue button did not close the drawer');
+}
+await run("applyPlayingTheme('ericsony')");
+assert.equal(await run("getComputedStyle(document.querySelector('.player-queue-btn')).display"), 'none', 'Queue button leaked into another theme');
+await command('Emulation.setDeviceMetricsOverride',{width:1900,height:700,deviceScaleFactor:1,mobile:false});
+console.log('PASS Modern, Classic and Z1 mobile queue button opens and closes the drawer');
 // Changing language must preserve loaded song metadata in every player theme.
 for (const theme of ['modern','classic','z1','music','ericsony','walkmanhires','ps3','mediago']) {
  await run(`applyPlayingTheme('${theme}')`);
