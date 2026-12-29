@@ -174,9 +174,11 @@ Silent tracks and files over 100 MiB are skipped. Unsupported codecs, network er
 - Fix improve XMB ambient timer and album artwork
 
 ### Version 5.2
-- Add SensMe
-- Best animation when change song
-- 
+- Add **SensMe™** to the music library in all themes. Browse eight mood channels and a ninth channel that changes with the time of day. Analysis continues in the background while you browse, with a floating progress indicator and a Stop button.
+- Add a **two-pane My Music layout** to EricSony, Modern, Classic, Z1 and Media Go. It activates in landscape when the library has at least 900 CSS pixels of available width.
+- Keep the album slideshow and category grid in the left pane (45%). The selected category is highlighted, and its contents open in the right pane (55%). Each pane scrolls independently. Z1 and Media Go also show a mini player below the panes.
+- Switch back to a single pane in portrait or when space is limited. Rotating or resizing preserves the current selection, scroll position and playback.
+- Improve the animation when switching tracks.
 
 ### App update notices
 When hosted over HTTP(S), the app checks `version.json` without using the cached response on each page load. It compares the installed cache revision with the available one and shows an update notice in the selected language. **Update** activates the downloaded service worker, removes obsolete app caches and reloads; server configuration, preferences and local-library storage are preserved. **Later** hides the notice until the next page load. Offline checks leave the current installation unchanged.

@@ -461,7 +461,10 @@
       const track = playlist[currentTrackIndex];
       document.body.classList.toggle('z1-playing', document.body.dataset.theme === 'z1' && document.getElementById('view-playing').classList.contains('active'));
       document.body.classList.toggle('music-playing', document.body.dataset.theme === 'music' && document.getElementById('view-playing').classList.contains('active'));
-      const visible = ['z1', 'music', 'walkmanhires'].includes(document.body.dataset.theme) && !!track && document.getElementById('view-music').classList.contains('active');
+      const theme = document.body.dataset.theme;
+      const supportsMini = ['z1', 'music', 'walkmanhires'].includes(theme)
+        || (theme === 'mediago' && document.body.classList.contains('music-split-open'));
+      const visible = supportsMini && !!track && document.getElementById('view-music').classList.contains('active');
       const mini = document.getElementById('z1-mini-player');
       mini.hidden = !visible;
       document.body.classList.toggle('z1-has-mini', visible);
@@ -1091,14 +1094,12 @@
 
         div.onclick = () => {
           if (category === 'Songs') {
-            playlist = [...items];
-            originalPlaylist = [...items];
-            playlistVersion++;
-            renderQueueList();
-            refreshCarouselImages();
-            playTrack(index);
-            saveQueue();
-            switchTab('playing');
+            playTrackList(items, index);
+            if (librarySplit.enabled) {
+              container.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
+              div.setAttribute('aria-current', 'true');
+              div.scrollIntoView({ block: 'nearest' });
+            }
           } else {
             const kindMap = { 'Albums': 'MusicAlbum', 'Artists': 'MusicArtist', 'Playlists': 'Playlist' };
             loadSubItems(item.Id, item.Name, kindMap[category]);
@@ -1265,7 +1266,8 @@
       refreshCarouselImages();
       playTrack(index);
       saveQueue();
-      switchTab('playing');
+      if (librarySplit.enabled) updateZ1MiniPlayer();
+      else switchTab('playing');
     }
 
     function renderTrackList(tracks) {

@@ -361,6 +361,7 @@ const SensMe = (() => {
       view.scrollTop = 0
       showChannels()
       syncMonitor(active)
+      updateMusicLibraryChrome()
       return
     }
     active?.controller?.abort()

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'walkman-v176';
+const CACHE_NAME = 'walkman-v178';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,7 @@ const SHELL_ASSETS = [
   './css/walkmanhires/styles.css',
   './css/shared/beat-glow.css',
   './css/shared/player-artwork.css',
+  './css/shared/library-split.css',
 
   './js/utils.js',
   './js/visual-performance.js',
@@ -64,6 +65,7 @@ const SHELL_ASSETS = [
   './images/sensme/music_sensme_upbeat.png',
   './images/sensme/portal_nav_item_sensme.jpg',
 
+  './js/library-split.js',
   './js/music-theme.js',
   './js/walkman-hires.js',
   './js/walkman-hires-cassette.js',

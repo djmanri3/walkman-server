@@ -321,7 +321,8 @@ function beginMusicLibraryRequest(nextScrollKey = '') {
     musicLibraryScrollPending = !!nextScrollKey;
   }
   const id = ++musicLibraryRequestId;
-  return ['music', 'ps3'].includes(document.body.dataset.theme) ? { id, source: musicLibrarySource() } : null;
+  return ['music', 'ps3'].includes(document.body.dataset.theme) || librarySplit.enabled
+    ? { id, source: musicLibrarySource() } : null;
 }
 
 function isCurrentMusicLibraryRequest(request) {
@@ -398,6 +399,7 @@ function updateMusicLibraryChrome() {
   document.body.classList.toggle('music-detail-open', detail);
   document.body.classList.toggle('music-favorites-open', favorites);
   document.body.classList.toggle('music-favorites-menu', music && favoriteMenu);
+  librarySplit.update();
   const key = `${library}:${detail}:${category}:${favoritesViewKind}`;
   const changed = key !== musicLibraryViewKey;
   if (changed || !music) document.body.classList.remove('music-sort-open');
