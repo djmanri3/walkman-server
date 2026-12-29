@@ -47,6 +47,30 @@ async function test() {
     assert.deepEqual(await counts(), ['1', '1', '2', '1', '2', '3', '0', '0', '1'])
     assert.match(await page.innerText('#sm-status'), /Sin clasificar: 1/)
     if (process.env.SCREENSHOT) await page.screenshot({path: process.env.SCREENSHOT})
+    const themes = ['modern', 'classic', 'z1', 'music', 'ericsony', 'mediago', 'walkmanhires', 'ps3']
+    for (const [width, height] of [[390, 844], [1280, 800], [640, 360]]) {
+      await page.setViewportSize({ width, height })
+      for (const theme of themes) {
+        await page.evaluate(theme => applyPlayingTheme(theme), theme)
+        const dialog = page.locator('#sensme')
+        const box = await dialog.boundingBox()
+        assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 &&
+          box.y + box.height <= height + 1, theme + ' ' + width + ' ' + JSON.stringify(box))
+        if (process.env.THEME_SHOTS && width === 390) {
+          await page.screenshot({path: process.env.THEME_SHOTS + theme + '.png'})
+        }
+        await page.locator('[data-channel="relax"]').click()
+        assert.equal(await dialog.locator('.list-item-info').count(), 2)
+        assert.equal(await dialog.locator('.list-item-more').count(), 0)
+        await page.keyboard.press('ArrowDown')
+        assert.match(await page.evaluate(() => document.activeElement.textContent), /Test0/)
+        if (theme === 'ps3') await page.evaluate(() => ps3ControllerAction('back'))
+        else await page.keyboard.press('Escape')
+        await page.waitForSelector('#sm-list [data-channel=relax]:focus')
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.evaluate(() => applyPlayingTheme('modern'))
     await page.getByText('Relajante', { exact: true }).click()
     await page.keyboard.press('Escape')
     await page.click('#sm-close')

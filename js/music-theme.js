@@ -304,6 +304,7 @@ function restoreMusicLibraryScroll() {
 }
 
 function beginMusicLibraryRequest(nextScrollKey = '') {
+  if (!nextScrollKey.startsWith('sensme:') && typeof SensMe !== 'undefined') SensMe.leave();
   if (document.body.dataset.theme === 'music') {
     const source = musicLibrarySource();
     if (source !== musicLibraryScrollSource) {
@@ -562,14 +563,14 @@ function renderMusicDetailHeader(visible, favorites = false) {
   }
   const item = subItems?.item || subItems?.tracks?.[0];
   const image = document.createElement('img');
-  image.src = getEmbyImageUrl(item);
+  image.src = subItems?.channelArt || getEmbyImageUrl(item);
   image.alt = '';
   image.onerror = () => { image.onerror = null; image.src = defaultPlaceholder; };
   const copy = document.createElement('div');
   const title = document.createElement('h2');
   title.textContent = subItems?.title || document.getElementById('selected-category-title').textContent;
   const artist = document.createElement('p');
-  artist.textContent = item?.AlbumArtist || (item?.Artists || []).join(', ');
+  artist.textContent = subItems?.channelArt ? 'SensMe™' : item?.AlbumArtist || (item?.Artists || []).join(', ');
   const count = document.createElement('p');
   count.textContent = subItems ? musicTrackCount(subItems.tracks.length) : '';
   copy.append(title, artist, count);

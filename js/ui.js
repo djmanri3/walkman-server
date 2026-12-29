@@ -1018,6 +1018,7 @@
 
     async function loadCategory(category) {
       if (category === 'Folders') return loadFolderView();
+      if (category === 'SensMe') return SensMe.open();
       const musicRequest = beginMusicLibraryRequest('category:' + category);
       favoritesViewKind = '';
       subItems = null;
@@ -1308,6 +1309,7 @@
     }
 
     function backToCategories() {
+      if (navStack.at(-1)?.category === 'SensMe' && navStack.length > 1) return SensMe.back();
       if (document.body.dataset.theme === 'walkmanhires' && navStack.at(-1)?.type === 'hires-genre') return openWalkmanHiResCollection('genres');
       if (currentCategory === 'Folders' && navStack.at(-1)?.type === 'folder') {
         const parts = navStack.at(-1).path.split('/');

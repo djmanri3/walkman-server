@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.1">
-  <meta name="walkman-cache-version" content="walkman-v174">
+  <meta name="walkman-cache-version" content="walkman-v175">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -93,7 +93,7 @@
     <button type="button" data-music-target="Songs" onclick="navigateMusicTheme('Songs')"><span class="music-nav-icon music-nav-songs material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Canciones</span></button>
     <button type="button" data-music-target="favorites" onclick="navigateMusicTheme('favorites')"><span class="music-nav-icon music-nav-favorites material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favoritos</span></button>
     <button type="button" data-music-target="Folders" onclick="navigateMusicTheme('Folders')"><span class="music-nav-icon music-nav-folders material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Carpetas</span></button>
-    <button type="button" onclick="closeMusicNavigation(false); SensMe.open()"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
+    <button type="button" data-music-target="SensMe" onclick="navigateMusicTheme('SensMe')"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
     <button type="button" data-music-target="settings" onclick="navigateMusicTheme('settings')"><span class="music-nav-icon music-nav-settings material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button>
     <button type="button" data-music-target="search" onclick="navigateMusicTheme('search')"><span class="music-nav-icon music-nav-search material-icons" aria-hidden="true">search</span><span data-i18n="search">Buscar</span></button>
   </nav>
@@ -137,7 +137,7 @@
     </button>
 
     <div class="settings-group">
-      <button type="button" class="settings-btn" onclick="closeSettingsMenu(); SensMe.open()"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
+      <button type="button" class="settings-btn" onclick="closeSettingsMenu(); navigateMusicTheme('SensMe')"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
       <div class="settings-btn" id="fullscreen-btn" onclick="toggleFullscreen()">
         <span class="material-icons">fullscreen</span>
         <span id="fullscreen-btn-label" data-i18n="fullscreen">Pantalla completa</span>
@@ -809,6 +809,7 @@
     <button type="button" data-media-go-category="Albums" onclick="navigateMediaGo('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Álbumes</span></button>
     <button type="button" data-media-go-category="Artists" onclick="navigateMediaGo('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person_outline</span><span data-i18n="artists">Artistas</span></button>
     <button type="button" data-media-go-category="Playlists" onclick="navigateMediaGo('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Listas</span></button>
+    <button type="button" data-media-go-category="SensMe" onclick="navigateMediaGo('SensMe')" aria-current="false"><span class="material-icons" aria-hidden="true">graphic_eq</span><span>SensMe™</span></button>
     <button type="button" data-media-go-category="settings" onclick="navigateMediaGo('settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button>
   </nav>
   <!-- VISTA: PLAYING -->
@@ -1005,7 +1006,7 @@
 
   <!-- VISTA: MY MUSIC -->
   <div id="view-music" class="view">
-    <nav id="ps3-xmb" class="ps3-only" aria-label="Categorías XMB"><button type="button" data-ps3-category="Settings" onclick="openPS3Category('Settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button><button type="button" data-ps3-category="Songs" onclick="openPS3Category('Songs')" aria-current="false"><span class="material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Songs</span></button><button type="button" data-ps3-category="Albums" onclick="openPS3Category('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Albums</span></button><button type="button" data-ps3-category="Artists" onclick="openPS3Category('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person</span><span data-i18n="artists">Artists</span></button><button type="button" data-ps3-category="Playlists" onclick="openPS3Category('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Playlists</span></button><button type="button" data-ps3-category="Folders" onclick="openPS3Category('Folders')" aria-current="false"><span class="material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Folders</span></button><button type="button" data-ps3-category="Favorites" onclick="openPS3Category('Favorites')" aria-current="false"><span class="material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favorites</span></button><button type="button" data-ps3-category="Search" onclick="openPS3Category('Search')" aria-current="false"><span class="material-icons" aria-hidden="true">search</span><span data-i18n="search">Search</span></button></nav><div class="ps3-only" id="ps3-xmb-clock" aria-hidden="true"></div>
+    <nav id="ps3-xmb" class="ps3-only" aria-label="Categorías XMB"><button type="button" data-ps3-category="Settings" onclick="openPS3Category('Settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button><button type="button" data-ps3-category="Songs" onclick="openPS3Category('Songs')" aria-current="false"><span class="material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Songs</span></button><button type="button" data-ps3-category="Albums" onclick="openPS3Category('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Albums</span></button><button type="button" data-ps3-category="Artists" onclick="openPS3Category('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person</span><span data-i18n="artists">Artists</span></button><button type="button" data-ps3-category="Playlists" onclick="openPS3Category('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Playlists</span></button><button type="button" data-ps3-category="Folders" onclick="openPS3Category('Folders')" aria-current="false"><span class="material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Folders</span></button><button type="button" data-ps3-category="Favorites" onclick="openPS3Category('Favorites')" aria-current="false"><span class="material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favorites</span></button><button type="button" data-ps3-category="SensMe" onclick="openPS3Category('SensMe')" aria-current="false"><span class="material-icons" aria-hidden="true">graphic_eq</span><span>SensMe™</span></button><button type="button" data-ps3-category="Search" onclick="openPS3Category('Search')" aria-current="false"><span class="material-icons" aria-hidden="true">search</span><span data-i18n="search">Search</span></button></nav><div class="ps3-only" id="ps3-xmb-clock" aria-hidden="true"></div>
     <div class="ps3-only" id="ps3-xmb-footer">
       <button type="button" onclick="handlePS3Back()" aria-keyshortcuts="Escape"><span class="ps3-key ps3-input-hint" data-ps3-input-hint="back" aria-hidden="true">Esc</span><span data-i18n="back">Volver</span></button>
       <span class="ps3-xmb-help">← → &nbsp; / &nbsp; ↑ ↓ &nbsp; · &nbsp; Enter</span>
@@ -1019,6 +1020,7 @@
       <button type="button" role="tab" data-music-category="Songs" onclick="navigateMusicTheme('Songs')" data-i18n="songs" aria-selected="false">Canciones</button>
       <button type="button" role="tab" data-music-category="Favorites" onclick="navigateMusicTheme('favorites')" data-i18n="favorites" aria-selected="false">Favoritos</button>
       <button type="button" role="tab" data-music-category="Folders" onclick="navigateMusicTheme('Folders')" data-i18n="folders" aria-selected="false">Carpetas</button>
+      <button type="button" role="tab" data-music-category="SensMe" onclick="navigateMusicTheme('SensMe')" aria-selected="false">SensMe™</button>
     </div>
     <div id="category-view">
       <section class="walkman-hires-only" id="walkman-hires-library-home" hidden>
@@ -1033,7 +1035,7 @@
           <button type="button" data-hires-category="Playlists" onclick="openWalkmanHiResLibrary('Playlists')"><span class="material-icons" aria-hidden="true">playlist_play</span><span data-i18n="playlists">Listas de reproducción</span></button>
           <button type="button" data-hires-category="recent" onclick="openWalkmanHiResCollection('recent')"><span class="material-icons" aria-hidden="true">update</span><span data-i18n="hiresRecent">Más recientes</span></button>
           <button type="button" data-hires-category="hires" onclick="openWalkmanHiResCollection('hires')"><span class="walkman-hires-library-hr" aria-hidden="true">HR</span><span data-i18n="hiresResolution">Alta resolución</span></button>
-          <button type="button" onclick="SensMe.open()"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
+          <button type="button" onclick="loadCategory('SensMe')"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
           <button type="button" data-hires-category="genres" onclick="openWalkmanHiResCollection('genres')"><span class="material-icons" aria-hidden="true">library_music</span><span data-i18n="hiresGenres">Géneros</span></button>
         </div>
       </section>
@@ -1089,7 +1091,7 @@
             <div class="grid-card-sub" id="count-favorites">--</div>
           </div>
         </div>
-        <button id="sensme-home" type="button" onclick="SensMe.open()">SensMe™<span aria-hidden="true">›</span></button>
+        <button id="sensme-home" type="button" onclick="loadCategory('SensMe')">SensMe™<span aria-hidden="true">›</span></button>
       </div>
 
       <!-- SUBMENÚ DE FAVORITOS: Álbumes favoritos / Canciones favoritas -->
@@ -1386,20 +1388,6 @@
   <audio id="audio-player" crossorigin="anonymous" playsinline webkit-playsinline preload="auto"></audio>
 
     <!-- Módulos de la aplicación (divididos desde el monolito original) -->
-  <dialog id="sensme" aria-labelledby="sensme-title">
-    <div class="sm-header">
-      <button type="button" id="sm-back" hidden>‹</button>
-      <h2 id="sensme-title">SensMe™</h2>
-      <button type="button" id="sm-close">×</button>
-    </div>
-    <div id="sm-analysis">
-      <p id="sm-status" role="status"></p>
-      <button type="button" id="sm-start" hidden></button>
-      <progress id="sm-progress" hidden></progress>
-    </div>
-    <div id="sm-list"></div>
-  </dialog>
-
   <script src="js/utils.js"></script>
   <script src="js/visual-performance.js"></script>
   <script src="js/i18n.js"></script>

@@ -150,88 +150,114 @@ const SensMe = (() => {
     }
   }
 
-  const dialog = document.getElementById('sensme')
-  const title = document.getElementById('sensme-title')
-  const list = document.getElementById('sm-list')
-  const analysis = document.getElementById('sm-analysis')
-  const status = document.getElementById('sm-status')
-  const start = document.getElementById('sm-start')
-  const progress = document.getElementById('sm-progress')
-  const back = document.getElementById('sm-back')
-  const close = document.getElementById('sm-close')
+  const list = document.getElementById('items-container')
+  const view = document.getElementById('view-music')
+  const title = document.getElementById('selected-category-title')
   let active
   let labels
+  const start = document.createElement('button')
+  start.type = 'button'
+  start.id = 'sm-start'
+  start.className = 'list-item folder-row'
+  start.innerHTML = `
+    <span class="material-icons folder-icon" aria-hidden="true">graphic_eq</span>
+    <span class="list-item-info">
+      <span class="list-item-title"></span>
+      <span class="list-item-sub" id="sm-status" role="status"></span>
+      <progress id="sm-progress" hidden></progress>
+    </span>`
+  const actionLabel = start.querySelector('.list-item-title')
+  const status = start.querySelector('#sm-status')
+  const progress = start.querySelector('progress')
 
-  function button(name, action) {
-    const node = document.createElement('button')
-    node.type = 'button'
-    const text = document.createElement('span')
-    text.textContent = name
-    node.append(text)
-    node.onclick = action
-    list.append(node)
-    return node
+  function leave() {
+    active?.controller?.abort()
+    active?.db?.close()
+    active = null
   }
 
-  function showTracks(name, tracks) {
-    title.textContent = name
-    analysis.hidden = true
-    back.hidden = false
-    list.replaceChildren()
-    const shuffle = button(t('shuffleAll'), () => {
-      dialog.close()
-      playShuffleAll(tracks)
-    })
-    tracks.forEach((track, i) => {
-      const row = button(track.Name, () => {
-        dialog.close()
-        isShuffle = false
-        document.getElementById('shuffle-btn')?.classList.remove('active')
-        playTrackList(tracks, i)
-      })
-      const artist = document.createElement('small')
-      artist.textContent = track.Artists?.join(', ') || track.AlbumArtist || ''
-      row.firstChild.append(artist)
-    })
-    list.scrollTop = 0
-    shuffle.focus()
+  function showTracks(key, tracks) {
+    active.scroll = view.scrollTop
+    beginMusicLibraryRequest('sensme:' + key)
+    navStack.push({ type: 'subitems', category: 'SensMe', key })
+    title.textContent = labels.names[key]
+    subItems = { title: title.textContent, kind: 'SensMe', tracks, ordenable: false,
+      channelArt: 'images/sensme/music_sensme_' + key + '.png' }
+    view.scrollTop = 0
+    renderTrackList(tracks)
+  }
+
+  function back() {
+    if (!active || active.source !== libraryMediaSource()) return open()
+    const { key } = navStack.pop()
+    beginMusicLibraryRequest('sensme:channels')
+    subItems = null
+    showChannels()
+    view.scrollTop = active.scroll
+    const row = list.querySelector('[data-channel="' + key + '"]')
+    if (!row) return
+    if (document.body.dataset.theme === 'ps3') {
+      queueMicrotask(() => { if (row.isConnected) selectPS3Row(row, true) })
+    } else row.focus({ preventScroll: true })
+  }
+
+  function setChannelState(busy) {
+    for (const row of list.querySelectorAll('[data-channel]')) {
+      row.setAttribute('aria-disabled', String(busy || row.dataset.empty === 'true'))
+    }
   }
 
   function showChannels() {
-    const { rows, controller, remote } = active
+    const { rows, remote } = active
     const pending = rows.filter(row => !row.tags).length
     const skipped = rows.filter(row => row.tags?.length === 0 || row.failed).length
     title.textContent = 'SensMe™'
-    analysis.hidden = false
-    back.hidden = true
-    if (!controller) {
-      status.textContent = [
-        t('songs') + ': ' + rows.length,
-        pending && labels.pending + ': ' + pending,
-        skipped && labels.skipped + ': ' + skipped,
-        pending && remote && labels.remote
-      ].filter(Boolean).join(' · ')
-      start.hidden = !pending
-      start.textContent = labels.analyze
-      start.onclick = analyze
-      progress.hidden = true
+    const fragment = document.createDocumentFragment()
+    progress.hidden = true
+    if (pending) {
+      status.textContent = [labels.pending + ': ' + pending, skipped && labels.skipped + ': ' + skipped,
+        remote && labels.remote].filter(Boolean).join(' · ')
+      actionLabel.textContent = labels.analyze
+      start.onclick = () => active.controller ? active.controller.abort() : analyze()
+      fragment.append(start)
+    } else {
+      const summary = document.createElement('div')
+      summary.id = 'sm-status'
+      summary.className = 'sm-summary'
+      summary.textContent = [musicTrackCount(rows.length), skipped && labels.skipped + ': ' + skipped].filter(Boolean).join(' · ')
+      fragment.append(summary)
     }
     const [time, keys] = timeChannel()
-    list.replaceChildren()
     for (const key of [time, ...Object.keys(channels)]) {
       const selection = key === time ? keys : [key]
       const tracks = rows.filter(row => row.tags?.some(tag => selection.includes(tag))).map(row => row.track)
-      const name = labels.names[key]
-      const row = button(name, () => showTracks(name, tracks))
-      row.disabled = !tracks.length || !!controller
+      const row = document.createElement('button')
+      row.type = 'button'
+      row.className = 'list-item folder-row'
+      row.dataset.channel = key
+      row.dataset.empty = String(!tracks.length)
+      row.onclick = () => {
+        if (tracks.length && !active.controller) showTracks(key, tracks)
+      }
       const img = document.createElement('img')
       img.src = 'images/sensme/music_sensme_' + key + '.png'
       img.alt = ''
-      const count = document.createElement('strong')
-      count.textContent = tracks.length
-      row.prepend(img)
-      row.append(count)
+      const info = document.createElement('span')
+      info.className = 'list-item-info'
+      const name = document.createElement('span')
+      name.className = 'list-item-title'
+      name.textContent = labels.names[key]
+      const count = document.createElement('span')
+      count.className = 'list-item-sub'
+      count.textContent = musicTrackCount(tracks.length)
+      info.append(name, count)
+      row.append(img, info)
+      fragment.append(row)
     }
+    list.replaceChildren(fragment)
+    setChannelState(false)
+    updateMusicLibraryChrome()
+    restoreMusicLibraryScroll()
   }
 
   async function analyze() {
@@ -239,12 +265,11 @@ const SensMe = (() => {
     const pending = session.rows.filter(row => !row.tags)
     const controller = new AbortController()
     session.controller = controller
-    start.textContent = labels.stop
-    start.onclick = () => controller.abort()
+    actionLabel.textContent = labels.stop
     progress.max = pending.length
     progress.value = 0
     progress.hidden = false
-    showChannels()
+    setChannelState(true)
     for (const row of pending) {
       if (controller.signal.aborted || session.source !== libraryMediaSource()) break
       status.textContent = (progress.value + 1) + ' / ' + pending.length + ' · ' + row.track.Name
@@ -269,17 +294,22 @@ const SensMe = (() => {
   }
 
   async function open() {
+    leave()
+    beginMusicLibraryRequest('sensme:channels')
     const session = { source: libraryMediaSource(), remote: embyConfig.serverType !== 'local' }
     active = session
     labels = messages[currentLang] || messages.en
-    close.setAttribute('aria-label', labels.close)
-    back.setAttribute('aria-label', t('back'))
+    currentCategory = 'SensMe'
+    currentCategoryItems = subItems = null
+    favoritesViewKind = ''
+    navStack = [{ type: 'category', category: currentCategory }]
+    document.getElementById('category-view').style.display = 'none'
+    document.getElementById('list-view').style.display = 'block'
+    showSortBar(false)
     title.textContent = 'SensMe™'
-    analysis.hidden = false
-    back.hidden = start.hidden = progress.hidden = true
-    status.textContent = labels.loading
-    list.replaceChildren()
-    dialog.showModal()
+    list.textContent = labels.loading
+    view.scrollTop = 0
+    updateMusicLibraryChrome()
     try {
       const data = await fetchItems(SERVER_TYPES[embyConfig.serverType].Audio)
       if (session !== active) return
@@ -289,26 +319,12 @@ const SensMe = (() => {
     } catch {
       if (session !== active) return
       status.textContent = labels.error
-      start.hidden = false
-      start.textContent = labels.retry
+      actionLabel.textContent = labels.retry
+      progress.hidden = true
       start.onclick = open
+      list.replaceChildren(start)
     }
   }
 
-  back.onclick = () => { showChannels(); list.scrollTop = 0 }
-  close.onclick = () => dialog.close()
-  dialog.onkeydown = event => event.stopPropagation()
-  dialog.oncancel = event => {
-    if (!back.hidden) {
-      event.preventDefault()
-      back.click()
-    }
-  }
-  dialog.onclose = () => {
-    active?.controller?.abort()
-    active?.db?.close()
-    active = null
-    list.replaceChildren()
-  }
-  return { open }
+  return { open, back, leave }
 })()

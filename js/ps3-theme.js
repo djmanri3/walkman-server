@@ -309,7 +309,6 @@ function openPS3Settings() {
     ['customization','palette',()=>openPS3SettingsPanel('customization')],
     ['effects','auto_awesome',()=>openPS3SettingsPanel('effects')],
     ['soundControl','tune',()=>openPS3SettingsPanel('soundControl')],
-    ['SensMe™','graphic_eq',()=>SensMe.open()],
     ['soundEnhancements','equalizer',()=>openPS3SettingsPanel('equalizer')],
     ['language','language',()=>openPS3SettingsPanel('language')],
     ['serverSettings','storage',()=>showServerModal()],
@@ -1241,6 +1240,7 @@ const ps3IconPaths = {
  Albums:'M32 5a27 27 0 1 0 0 54 27 27 0 0 0 0-54zm0 20a7 7 0 1 1 0 14 7 7 0 0 1 0-14z',
  Artists:'M23 7a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM3 53V42c0-15 40-15 40 0v11zM46 9c16 0 16 21 0 21v-5c8 0 8-11 0-11zM48 34c10 0 14 5 14 11v8H48z',
  Playlists:'M5 10h35v5H5zm0 12h35v5H5zm0 12h24v5H5zm40-16v27a8 8 0 1 1-4-7V22l19-4v7z',
+ SensMe:'M4 25h6v14H4zM16 14h6v36h-6zM29 5h6v54h-6zM42 17h6v30h-6zM54 23h6v18h-6z',
  Folders:'M4 13h21l7 7h28v33H4z',
  Favorites:'m32 4 9 18 20 3-15 14 4 21-18-10-18 10 4-21L3 25l20-3z',
  Search:'M26 7a19 19 0 1 1 0 38 19 19 0 1 1 0-38zm0 7a12 12 0 1 0 0 24 12 12 0 1 0 0-24zM35 40l5-5 16 16a3.54 3.54 0 0 1-5 5z'
@@ -1371,9 +1371,10 @@ function updatePS3Favorites() {
     document.getElementById('list-view').classList.add('ps3-search-open');
     document.getElementById('ps3-search-bar').hidden=ps3DetailDepth>0;
   }else if(document.getElementById('list-view').classList.contains('ps3-search-open'))restorePS3Search();
-  context.textContent=inFavorites ? document.getElementById('selected-category-title').textContent : '';
-  context.hidden=!inFavorites;
-  document.getElementById('ps3-options').hidden=navStack.at(-1)?.type==='ps3-settings' || inSearch || (document.getElementById('category-view').style.display!=='none' && document.getElementById('fav-view').style.display==='block');
+  const channel=navStack.at(-1)?.category==='SensMe' && navStack.length>1;
+  context.textContent=inFavorites || channel ? document.getElementById('selected-category-title').textContent : '';
+  context.hidden=!inFavorites && !channel;
+  document.getElementById('ps3-options').hidden=(navStack.at(-1)?.category==='SensMe' && !channel) || navStack.at(-1)?.type==='ps3-settings' || inSearch || (document.getElementById('category-view').style.display!=='none' && document.getElementById('fav-view').style.display==='block');
 }
 for (const kind of ['albums','songs']) {
   new MutationObserver(updatePS3Favorites).observe(document.getElementById('count-fav-'+kind),{childList:true,characterData:true,subtree:true});
