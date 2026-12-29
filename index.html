@@ -93,7 +93,7 @@
     <button type="button" data-music-target="Songs" onclick="navigateMusicTheme('Songs')"><span class="music-nav-icon music-nav-songs material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Canciones</span></button>
     <button type="button" data-music-target="favorites" onclick="navigateMusicTheme('favorites')"><span class="music-nav-icon music-nav-favorites material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favoritos</span></button>
     <button type="button" data-music-target="Folders" onclick="navigateMusicTheme('Folders')"><span class="music-nav-icon music-nav-folders material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Carpetas</span></button>
-    <button type="button" data-music-target="SensMe" onclick="navigateMusicTheme('SensMe')"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
+    <button type="button" data-music-target="SensMe" onclick="navigateMusicTheme('SensMe')"><svg class="music-nav-icon sensme-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M28 20C32 12 42 12 44 20C46 28 40 36 28 48C16 36 10 28 12 20C14 12 24 12 28 20zM38 44a6 6 0 1 1 12 0a6 6 0 1 1-12 0zM45 12h3v30h-3zM48 12l7 5-7 5z"/></svg>SensMe™</button>
     <button type="button" data-music-target="settings" onclick="navigateMusicTheme('settings')"><span class="music-nav-icon music-nav-settings material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button>
     <button type="button" data-music-target="search" onclick="navigateMusicTheme('search')"><span class="music-nav-icon music-nav-search material-icons" aria-hidden="true">search</span><span data-i18n="search">Buscar</span></button>
   </nav>
@@ -809,7 +809,7 @@
     <button type="button" data-media-go-category="Albums" onclick="navigateMediaGo('Albums')" aria-current="false"><span class="material-icons" aria-hidden="true">album</span><span data-i18n="albums">Álbumes</span></button>
     <button type="button" data-media-go-category="Artists" onclick="navigateMediaGo('Artists')" aria-current="false"><span class="material-icons" aria-hidden="true">person_outline</span><span data-i18n="artists">Artistas</span></button>
     <button type="button" data-media-go-category="Playlists" onclick="navigateMediaGo('Playlists')" aria-current="false"><span class="material-icons" aria-hidden="true">queue_music</span><span data-i18n="playlists">Listas</span></button>
-    <button type="button" data-media-go-category="SensMe" onclick="navigateMediaGo('SensMe')" aria-current="false"><span class="material-icons" aria-hidden="true">graphic_eq</span><span>SensMe™</span></button>
+    <button type="button" data-media-go-category="SensMe" onclick="navigateMediaGo('SensMe')" aria-current="false"><svg class="sensme-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M28 20C32 12 42 12 44 20C46 28 40 36 28 48C16 36 10 28 12 20C14 12 24 12 28 20zM38 44a6 6 0 1 1 12 0a6 6 0 1 1-12 0zM45 12h3v30h-3zM48 12l7 5-7 5z"/></svg><span>SensMe™</span></button>
     <button type="button" data-media-go-category="settings" onclick="navigateMediaGo('settings')" aria-current="false"><span class="material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button>
   </nav>
   <!-- VISTA: PLAYING -->
@@ -1035,7 +1035,7 @@
           <button type="button" data-hires-category="Playlists" onclick="openWalkmanHiResLibrary('Playlists')"><span class="material-icons" aria-hidden="true">playlist_play</span><span data-i18n="playlists">Listas de reproducción</span></button>
           <button type="button" data-hires-category="recent" onclick="openWalkmanHiResCollection('recent')"><span class="material-icons" aria-hidden="true">update</span><span data-i18n="hiresRecent">Más recientes</span></button>
           <button type="button" data-hires-category="hires" onclick="openWalkmanHiResCollection('hires')"><span class="walkman-hires-library-hr" aria-hidden="true">HR</span><span data-i18n="hiresResolution">Alta resolución</span></button>
-          <button type="button" onclick="loadCategory('SensMe')"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
+          <button type="button" onclick="loadCategory('SensMe')"><svg class="sensme-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M28 20C32 12 42 12 44 20C46 28 40 36 28 48C16 36 10 28 12 20C14 12 24 12 28 20zM38 44a6 6 0 1 1 12 0a6 6 0 1 1-12 0zM45 12h3v30h-3zM48 12l7 5-7 5z"/></svg>SensMe™</button>
           <button type="button" data-hires-category="genres" onclick="openWalkmanHiResCollection('genres')"><span class="material-icons" aria-hidden="true">library_music</span><span data-i18n="hiresGenres">Géneros</span></button>
         </div>
       </section>

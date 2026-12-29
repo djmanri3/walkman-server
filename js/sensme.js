@@ -169,11 +169,46 @@ const SensMe = (() => {
   const actionLabel = start.querySelector('.list-item-title')
   const status = start.querySelector('#sm-status')
   const progress = start.querySelector('progress')
+  // Floating monitor: keeps showing live progress while the channels view is closed.
+  const monitor = document.createElement('div')
+  monitor.id = 'sensme-monitor'
+  monitor.hidden = true
+  monitor.innerHTML = `
+    <span class="sm-monitor-title">SensMe™</span>
+    <progress id="sm-monitor-progress"></progress>
+    <span class="sm-monitor-status" id="sm-monitor-status" role="status"></span>
+    <button type="button" class="sm-monitor-stop" id="sm-monitor-stop"></button>`
+  document.body.append(monitor)
+  const monitorProgress = monitor.querySelector('progress')
+  const monitorStatus = monitor.querySelector('#sm-monitor-status')
+  const monitorStop = monitor.querySelector('#sm-monitor-stop')
+  monitorStop.onclick = () => active?.controller?.abort()
 
-  function leave() {
-    active?.controller?.abort()
-    active?.db?.close()
-    active = null
+  let monitorTimer = 0
+  function inSensMeView() {
+    return currentCategory === 'SensMe' && view.classList.contains('active')
+  }
+  function syncMonitor(session) {
+    const running = session?.controller
+    // The channels view shows its own progress, so the popup only appears elsewhere.
+    monitor.hidden = !running || inSensMeView()
+    if (!running) { clearInterval(monitorTimer); monitorTimer = 0; return }
+    if (!monitorTimer) monitorTimer = setInterval(() => syncMonitor(active), 400)
+    monitorProgress.max = session.total
+    monitorProgress.value = session.done
+    monitorStatus.textContent = session.done + ' / ' + session.total + ' · ' + session.current
+    monitorStop.textContent = labels.stop
+  }
+
+  // The SensMe view can be left while analysis keeps running in the background.
+  function attached(session) {
+    return session === active && currentCategory === 'SensMe'
+  }
+  function paintProgress(session) {
+    syncMonitor(session)
+    if (!attached(session)) return
+    progress.value = session.done
+    status.textContent = session.done + ' / ' + session.total + ' · ' + session.current
   }
 
   function showTracks(key, tracks) {
@@ -208,24 +243,38 @@ const SensMe = (() => {
   }
 
   function showChannels() {
-    const { rows, remote } = active
+    const { rows, remote, controller } = active
     const pending = rows.filter(row => !row.tags).length
     const skipped = rows.filter(row => row.tags?.length === 0 || row.failed).length
     title.textContent = 'SensMe™'
     const fragment = document.createDocumentFragment()
-    progress.hidden = true
-    if (pending) {
-      status.textContent = [labels.pending + ': ' + pending, skipped && labels.skipped + ': ' + skipped,
-        remote && labels.remote].filter(Boolean).join(' · ')
-      actionLabel.textContent = labels.analyze
-      start.onclick = () => active.controller ? active.controller.abort() : analyze()
+    if (controller) {
+      // Re-entering while a background analysis runs shows its live progress.
+      progress.hidden = false
+      progress.max = active.total
+      progress.value = active.done
+      status.textContent = active.done + ' / ' + active.total + ' · ' + active.current
+      actionLabel.textContent = labels.stop
+      start.onclick = () => controller.abort()
       fragment.append(start)
+      setChannelState(true)
     } else {
-      const summary = document.createElement('div')
-      summary.id = 'sm-status'
-      summary.className = 'sm-summary'
-      summary.textContent = [musicTrackCount(rows.length), skipped && labels.skipped + ': ' + skipped].filter(Boolean).join(' · ')
-      fragment.append(summary)
+      progress.hidden = true
+      if (pending) {
+        status.textContent = [labels.pending + ': ' + pending, skipped && labels.skipped + ': ' + skipped,
+          remote && labels.remote].filter(Boolean).join(' · ')
+        actionLabel.textContent = labels.analyze
+        start.onclick = analyze
+        fragment.append(start)
+        setChannelState(false)
+      } else {
+        const summary = document.createElement('div')
+        summary.id = 'sm-status'
+        summary.className = 'sm-summary'
+        summary.textContent = [musicTrackCount(rows.length), skipped && labels.skipped + ': ' + skipped].filter(Boolean).join(' · ')
+        fragment.append(summary)
+        setChannelState(false)
+      }
     }
     const [time, keys] = timeChannel()
     for (const key of [time, ...Object.keys(channels)]) {
@@ -255,7 +304,6 @@ const SensMe = (() => {
       fragment.append(row)
     }
     list.replaceChildren(fragment)
-    setChannelState(false)
     updateMusicLibraryChrome()
     restoreMusicLibraryScroll()
   }
@@ -265,6 +313,9 @@ const SensMe = (() => {
     const pending = session.rows.filter(row => !row.tags)
     const controller = new AbortController()
     session.controller = controller
+    session.total = pending.length
+    session.done = 0
+    session.current = ''
     actionLabel.textContent = labels.stop
     progress.max = pending.length
     progress.value = 0
@@ -272,7 +323,9 @@ const SensMe = (() => {
     setChannelState(true)
     for (const row of pending) {
       if (controller.signal.aborted || session.source !== libraryMediaSource()) break
-      status.textContent = (progress.value + 1) + ' / ' + pending.length + ' · ' + row.track.Name
+      session.done++
+      session.current = row.track.Name
+      paintProgress(session)
       try {
         const file = await audioFile(row.track, controller.signal)
         const tags = file ? await classify(file) : []
@@ -287,14 +340,32 @@ const SensMe = (() => {
         if (controller.signal.aborted) break
         row.failed = true // Allow a retry after network or decoding errors.
       }
-      progress.value++
     }
     session.controller = null
-    if (session === active) showChannels()
+    syncMonitor(session)
+    if (attached(session)) showChannels()
   }
 
   async function open() {
-    leave()
+    if (active?.rows && active.source === libraryMediaSource()) {
+      // Re-entering keeps the session; a background analysis may still be running.
+      beginMusicLibraryRequest('sensme:channels')
+      currentCategory = 'SensMe'
+      currentCategoryItems = subItems = null
+      favoritesViewKind = ''
+      navStack = [{ type: 'category', category: currentCategory }]
+      document.getElementById('category-view').style.display = 'none'
+      document.getElementById('list-view').style.display = 'block'
+      showSortBar(false)
+      title.textContent = 'SensMe™'
+      view.scrollTop = 0
+      showChannels()
+      syncMonitor(active)
+      return
+    }
+    active?.controller?.abort()
+    active?.db?.close()
+    active = null
     beginMusicLibraryRequest('sensme:channels')
     const session = { source: libraryMediaSource(), remote: embyConfig.serverType !== 'local' }
     active = session
@@ -312,12 +383,12 @@ const SensMe = (() => {
     updateMusicLibraryChrome()
     try {
       const data = await fetchItems(SERVER_TYPES[embyConfig.serverType].Audio)
-      if (session !== active) return
+      if (session !== active || !attached(session)) return
       session.rows = data.Items.map(track => ({ track, key: cacheKey(track) }))
       await restore(session)
-      if (session === active) showChannels()
+      if (attached(session)) showChannels()
     } catch {
-      if (session !== active) return
+      if (session !== active || !attached(session)) return
       status.textContent = labels.error
       actionLabel.textContent = labels.retry
       progress.hidden = true
@@ -326,5 +397,5 @@ const SensMe = (() => {
     }
   }
 
-  return { open, back, leave }
+  return { open, back }
 })()

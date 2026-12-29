@@ -173,6 +173,11 @@ Silent tracks and files over 100 MiB are skipped. Unsupported codecs, network er
 - Optimize PS3 -XMB theme
 - Fix improve XMB ambient timer and album artwork
 
+### Version 5.2
+- Add SensMe
+- Best animation when change song
+- 
+
 ### App update notices
 When hosted over HTTP(S), the app checks `version.json` without using the cached response on each page load. It compares the installed cache revision with the available one and shows an update notice in the selected language. **Update** activates the downloaded service worker, removes obsolete app caches and reloads; server configuration, preferences and local-library storage are preserved. **Later** hides the notice until the next page load. Offline checks leave the current installation unchanged.
 

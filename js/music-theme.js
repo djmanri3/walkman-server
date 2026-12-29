@@ -304,7 +304,7 @@ function restoreMusicLibraryScroll() {
 }
 
 function beginMusicLibraryRequest(nextScrollKey = '') {
-  if (!nextScrollKey.startsWith('sensme:') && typeof SensMe !== 'undefined') SensMe.leave();
+
   if (document.body.dataset.theme === 'music') {
     const source = musicLibrarySource();
     if (source !== musicLibraryScrollSource) {
