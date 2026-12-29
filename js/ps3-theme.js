@@ -309,6 +309,7 @@ function openPS3Settings() {
     ['customization','palette',()=>openPS3SettingsPanel('customization')],
     ['effects','auto_awesome',()=>openPS3SettingsPanel('effects')],
     ['soundControl','tune',()=>openPS3SettingsPanel('soundControl')],
+    ['SensMe™','graphic_eq',()=>SensMe.open()],
     ['soundEnhancements','equalizer',()=>openPS3SettingsPanel('equalizer')],
     ['language','language',()=>openPS3SettingsPanel('language')],
     ['serverSettings','storage',()=>showServerModal()],

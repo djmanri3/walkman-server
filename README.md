@@ -50,6 +50,16 @@ docker run -d --name walkman-server --restart unless-stopped -p 8081:80 walkman-
 
 Open <http://localhost:8081>. The existing Compose file uses the artwork service once the updated image has been built and published.
 
+# SensMe™
+
+Open **My music → SensMe™** or **Settings → SensMe™**. In the Music theme, use the navigation drawer. In XMB, use Settings. Choose **Analyze music on this device**, then select a channel to play its tracks in order or shuffle them.
+
+The classifier from `walkman-z1-web/channels.js` uses energy, brightness, dynamics and attacks in 50 ms windows at 12 kHz. A track can belong to several of the eight mood channels. A ninth channel combines moods according to local time. This is a heuristic and can differ from Sony’s classification.
+
+Analysis is optional and runs in the browser, one track at a time. For Emby, Jellyfin and Plex it downloads each pending track from your server, so check your data connection first. Stop or close the panel to interrupt analysis. Completed results are stored in IndexedDB when available. Local folders must still be selected again after reload. Clearing the app cache also removes the classifications.
+
+Silent tracks and files over 100 MiB are skipped. Unsupported codecs, network errors and server restrictions can leave tracks pending for retry. The analyzer does not upload audio or save downloaded songs for offline playback.
+
 # Features
 - Mobile rendering budget: touch devices use one composited background wave, 20 fps PS3 scenes, up to 30 fps audio effects and visualizers, and capped canvas resolution. Audio-reactive effects stop while hidden or paused without interrupting background audio; decorative waves keep moving while playback is paused and stop when the app is hidden. Disconnected controllers do not poll.
 - Native equaliser with 5 bands [not working on iPad and iPhone]

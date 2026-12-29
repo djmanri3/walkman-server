@@ -1,0 +1,61 @@
+#sensme-home {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  min-height: 64px;
+  background: linear-gradient(90deg, #000b, #0002, #0008),
+              url('../../images/sensme/portal_nav_item_sensme.jpg') center / cover;
+  border: 0;
+  color: white;
+  font-family: inherit;
+  font-size: 20px;
+  text-shadow: 0 1px 3px #000;
+  cursor: pointer;
+}
+#sensme {
+  margin: auto;
+  padding: 0;
+  width: min(460px, 94vw);
+  max-height: 88vh;
+  max-height: 88dvh;
+  color: #fff;
+  background: #141417;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  box-shadow: 0 20px 70px #0009;
+  overflow: hidden;
+}
+#sensme[open] { display: flex; flex-direction: column; }
+#sensme::backdrop { background: #000a; }
+#sensme [hidden] { display: none; }
+#sensme button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+#sensme button:enabled:hover { background-color: #ffffff15; }
+#sensme button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+#sensme button:disabled { opacity: .58; cursor: default; }
+#sensme .sm-header { display: flex; align-items: center; padding: 4px; background: #242429; }
+#sensme-title { flex: 1; padding-left: 12px; font-size: 21px; font-weight: 400; }
+#sensme .sm-header button { font-size: 27px; justify-content: center; width: 44px; }
+#sm-analysis { padding: 12px 16px; }
+#sm-status { font-size: 14px; color: #ddd; line-height: 1.4; }
+#sensme #sm-start { margin-top: 10px; background: #ffffff12; border: 1px solid #ffffff42; border-radius: 6px; justify-content: center; width: 100%; }
+#sm-progress { width: 100%; height: 6px; accent-color: var(--accent-color); }
+#sm-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+#sensme #sm-list button { width: 100%; border-top: 1px solid #ffffff14; min-height: 54px; }
+#sm-list img { width: 46px; height: 46px; object-fit: cover; border-radius: 4px; }
+#sm-list span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#sm-list small { display: block; color: #bbb; font-size: 13px; }
+#sm-list strong { font-weight: 400; font-variant-numeric: tabular-nums; color: #ddd; }

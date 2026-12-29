@@ -1256,6 +1256,17 @@
     // Pinta las pistas de un álbum, un artista o una playlist. Va aparte de
     // loadSubItems para poder reordenar una playlist en el sitio, sin volver a
     // pedirle las pistas al servidor.
+    function playTrackList(tracks, index) {
+      playlist = [...tracks];
+      originalPlaylist = [...tracks];
+      playlistVersion++;
+      renderQueueList();
+      refreshCarouselImages();
+      playTrack(index);
+      saveQueue();
+      switchTab('playing');
+    }
+
     function renderTrackList(tracks) {
       const container = document.getElementById('items-container');
       container.innerHTML = '';
@@ -1283,16 +1294,7 @@
         renderMediaRow(div, imgUrl, track.Name, track.Artists ? track.Artists.join(', ') : t('unknown'), isHiResAudio(track));
         decorateMusicMediaRow(div, track, index, true);
 
-        div.onclick = () => {
-          playlist = [...tracks];
-          originalPlaylist = [...tracks];
-          playlistVersion++;
-          renderQueueList();
-          refreshCarouselImages();
-          playTrack(index);
-          saveQueue();
-          switchTab('playing');
-        };
+        div.onclick = () => playTrackList(tracks, index);
         div.querySelector('.list-item-more').onclick = (e) => {
           e.stopPropagation();
           openContextMenu(e, track);

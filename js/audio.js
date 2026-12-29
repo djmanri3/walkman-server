@@ -692,6 +692,14 @@
 
     ['playing', 'pause', 'ended'].forEach(event => audio.addEventListener(event, syncPlaybackButtons));
 
+    function trackStreamUrl(track) {
+      return track.IsLocal
+        ? track.objUrl || track.Path
+        : embyConfig.serverType === 'plex'
+          ? `${embyConfig.host}/library/parts/${track._plexPartId}/stream?X-Plex-Token=${embyConfig.token}`
+          : `${embyConfig.host}/Audio/${track.Id}/stream?static=true&api_key=${embyConfig.token}`;
+    }
+
     function playTrack(index, skipAnimation = false, options = {}) {
       if (playlist.length === 0) return;
       if (playbackRestoreCleanup) playbackRestoreCleanup();
@@ -800,11 +808,7 @@
         });
       }
 
-      const streamUrl = track.IsLocal
-        ? track.objUrl || track.Path
-        : embyConfig.serverType === 'plex'
-          ? `${embyConfig.host}/library/parts/${track._plexPartId}/stream?X-Plex-Token=${embyConfig.token}`
-          : `${embyConfig.host}/Audio/${track.Id}/stream?static=true&api_key=${embyConfig.token}`;
+      const streamUrl = trackStreamUrl(track);
       const doSwitch = () => {
         audio._crossfadeAdvancing = false;
         const autoplay = options.autoplay !== false;

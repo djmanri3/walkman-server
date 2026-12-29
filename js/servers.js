@@ -752,6 +752,7 @@ let audioQuality = null;
     }
 
     function clearCache() {
+      try { window.indexedDB?.deleteDatabase('walkman-sensme'); } catch { /* Storage may be disabled. */ }
       // The reload must not save the playback session we are explicitly clearing.
       if (typeof suspendPlaybackPersistence === 'function') suspendPlaybackPersistence();
       // 1) Cachés del service worker (protegido: falla en APK con origin null)

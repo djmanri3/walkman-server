@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.1">
-  <meta name="walkman-cache-version" content="walkman-v173">
+  <meta name="walkman-cache-version" content="walkman-v174">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -40,6 +40,7 @@
   <script src="config.js"></script>
   
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/shared/sensme.css">
 </head>
 <body>
 
@@ -92,6 +93,7 @@
     <button type="button" data-music-target="Songs" onclick="navigateMusicTheme('Songs')"><span class="music-nav-icon music-nav-songs material-icons" aria-hidden="true">music_note</span><span data-i18n="songs">Canciones</span></button>
     <button type="button" data-music-target="favorites" onclick="navigateMusicTheme('favorites')"><span class="music-nav-icon music-nav-favorites material-icons" aria-hidden="true">star</span><span data-i18n="favorites">Favoritos</span></button>
     <button type="button" data-music-target="Folders" onclick="navigateMusicTheme('Folders')"><span class="music-nav-icon music-nav-folders material-icons" aria-hidden="true">folder</span><span data-i18n="folders">Carpetas</span></button>
+    <button type="button" onclick="closeMusicNavigation(false); SensMe.open()"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
     <button type="button" data-music-target="settings" onclick="navigateMusicTheme('settings')"><span class="music-nav-icon music-nav-settings material-icons" aria-hidden="true">settings</span><span data-i18n="settings">Ajustes</span></button>
     <button type="button" data-music-target="search" onclick="navigateMusicTheme('search')"><span class="music-nav-icon music-nav-search material-icons" aria-hidden="true">search</span><span data-i18n="search">Buscar</span></button>
   </nav>
@@ -135,6 +137,7 @@
     </button>
 
     <div class="settings-group">
+      <button type="button" class="settings-btn" onclick="closeSettingsMenu(); SensMe.open()"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
       <div class="settings-btn" id="fullscreen-btn" onclick="toggleFullscreen()">
         <span class="material-icons">fullscreen</span>
         <span id="fullscreen-btn-label" data-i18n="fullscreen">Pantalla completa</span>
@@ -1030,6 +1033,7 @@
           <button type="button" data-hires-category="Playlists" onclick="openWalkmanHiResLibrary('Playlists')"><span class="material-icons" aria-hidden="true">playlist_play</span><span data-i18n="playlists">Listas de reproducción</span></button>
           <button type="button" data-hires-category="recent" onclick="openWalkmanHiResCollection('recent')"><span class="material-icons" aria-hidden="true">update</span><span data-i18n="hiresRecent">Más recientes</span></button>
           <button type="button" data-hires-category="hires" onclick="openWalkmanHiResCollection('hires')"><span class="walkman-hires-library-hr" aria-hidden="true">HR</span><span data-i18n="hiresResolution">Alta resolución</span></button>
+          <button type="button" onclick="SensMe.open()"><span class="material-icons" aria-hidden="true">graphic_eq</span>SensMe™</button>
           <button type="button" data-hires-category="genres" onclick="openWalkmanHiResCollection('genres')"><span class="material-icons" aria-hidden="true">library_music</span><span data-i18n="hiresGenres">Géneros</span></button>
         </div>
       </section>
@@ -1085,6 +1089,7 @@
             <div class="grid-card-sub" id="count-favorites">--</div>
           </div>
         </div>
+        <button id="sensme-home" type="button" onclick="SensMe.open()">SensMe™<span aria-hidden="true">›</span></button>
       </div>
 
       <!-- SUBMENÚ DE FAVORITOS: Álbumes favoritos / Canciones favoritas -->
@@ -1381,6 +1386,20 @@
   <audio id="audio-player" crossorigin="anonymous" playsinline webkit-playsinline preload="auto"></audio>
 
     <!-- Módulos de la aplicación (divididos desde el monolito original) -->
+  <dialog id="sensme" aria-labelledby="sensme-title">
+    <div class="sm-header">
+      <button type="button" id="sm-back" hidden>‹</button>
+      <h2 id="sensme-title">SensMe™</h2>
+      <button type="button" id="sm-close">×</button>
+    </div>
+    <div id="sm-analysis">
+      <p id="sm-status" role="status"></p>
+      <button type="button" id="sm-start" hidden></button>
+      <progress id="sm-progress" hidden></progress>
+    </div>
+    <div id="sm-list"></div>
+  </dialog>
+
   <script src="js/utils.js"></script>
   <script src="js/visual-performance.js"></script>
   <script src="js/i18n.js"></script>
@@ -1397,6 +1416,7 @@
   <script src="js/queue.js"></script>
   <script src="js/favorites.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/sensme.js"></script>
   <script src="js/folders.js"></script>
   <script src="js/music-theme.js"></script>
   <script src="js/walkman-hires.js"></script>
