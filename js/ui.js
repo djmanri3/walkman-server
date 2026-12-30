@@ -1214,9 +1214,9 @@
       restoreMusicLibraryScroll();
     }
 
-    async function loadSubItems(parentId, title, parentKind) {
+    async function loadSubItems(parentId, title, parentKind, shortcutItem) {
       const musicRequest = beginMusicLibraryRequest('detail:' + parentKind + ':' + parentId);
-      const parentItem = [...document.querySelectorAll('#items-container .list-item')]
+      const parentItem = shortcutItem || [...document.querySelectorAll('#items-container .list-item')]
         .map(row => row._musicPresentation?.[0]).find(item => item && String(item.Id) === String(parentId));
       subItems = null;
       favoritesViewKind = '';
@@ -1235,6 +1235,10 @@
       const current = navStack.length ? navStack[navStack.length - 1] : null;
       navStack.push({
         type: 'subitems',
+        shortcut: ['MusicAlbum', 'MusicArtist'].includes(parentKind)
+          ? { Type: parentKind, Id: parentId, Name: title, AlbumId: parentItem?.AlbumId,
+              PrimaryImageTag: parentItem?.ImageTags?.Primary || parentItem?.PrimaryImageTag,
+              _plexThumb: parentItem?._plexThumb || parentItem?._plexGrandparentThumb } : null,
         category: current ? current.category : '',
         favKind: current ? current.favKind : ''
       });

@@ -476,6 +476,7 @@
     }
 
     function updateLocalCounts() {
+      homeGrid.refreshLocal();
       document.getElementById('count-songs').textContent = localTracks.filter(t => t.Type !== 'Playlist').length;
       document.getElementById('count-albums').textContent = new Set(localTracks.filter(t => t.Type !== 'Playlist').map(t => t.Album)).size;
       document.getElementById('count-artists').textContent = new Set(localTracks.filter(t => t.Type !== 'Playlist').map(t => t.AlbumArtist)).size;

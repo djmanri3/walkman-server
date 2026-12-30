@@ -8,7 +8,7 @@ const librarySplit = (() => {
   const right = document.getElementById('list-view')
   const mini = document.getElementById('z1-mini-player')
   const favorites = document.getElementById('fav-view')
-  const cards = [...document.querySelectorAll('#home-grid [data-category], #sensme-home')]
+  const cards = document.getElementById('home-grid').children
   const title = document.getElementById('selected-category-title')
   for (const card of cards) {
     if (card.tagName === 'BUTTON') continue
@@ -37,6 +37,7 @@ const librarySplit = (() => {
   }
 
   function update() {
+    const pinned = homeGrid.sync()
     const active = view.classList.contains('active')
     if (!active && themes.has(body.dataset.theme)) { wasWide = false; return }
     const themeChanged = previousTheme !== body.dataset.theme
@@ -63,7 +64,7 @@ const librarySplit = (() => {
     const category = navStack[0]?.type === 'favmenu' ? 'favorites' :
       (navStack[0]?.category || currentCategory || '').toLowerCase()
     for (const card of cards) {
-      const match = split && (card.dataset.category || 'sensme') === category
+      const match = split && (pinned ? card === pinned : !card.dataset.shortcut && (card.dataset.category || 'sensme') === category)
       if (resized && card.tagName !== 'BUTTON') {
         if (split) {
           card.tabIndex = 0
@@ -92,7 +93,7 @@ const librarySplit = (() => {
     const detail = entry?.type === 'subitems' ? subItems : null
     if (changed || resized || themeChanged || previousDetail !== detail) {
       previousDetail = detail
-      const card = cards.find(node => node.classList.contains('music-split-active'))
+      const card = [...cards].find(node => node.classList.contains('music-split-active'))
       const art = detail?.channelArt || (detail?.item && getEmbyImageUrl(detail.item, 320))
       const background = art ? 'url(' + JSON.stringify(art) + ')' :
         card ? getComputedStyle(card).backgroundImage : 'none'

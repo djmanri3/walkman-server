@@ -149,6 +149,7 @@
     function openContextMenu(event, item, queueIdx = -1) {
       if(document.body.dataset.theme==='ps3' && typeof openPS3Options==='function'){openPS3Options(item,queueIdx);return;}
       ctxMenuItem = item;
+      homeGrid.context(item);
       ctxQueueIdx = queueIdx;
       const overlay = document.getElementById('context-menu-overlay');
       const title = document.getElementById('ctx-menu-title');

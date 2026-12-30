@@ -2,6 +2,8 @@
     // ---- Sistema de idiomas (i18n) ----
     const I18N = {
       en: {
+        addShortcut: "Add shortcut", removeShortcut: "Remove shortcut", shortcutAdded: "Shortcut added", shortcutRemoved: "Shortcut removed",
+        hiddenItems: "Hidden items", itemHidden: "Item hidden", itemRestored: "Item restored", allVisible: "All items are visible",
         mediaGoBackground: "Background · Media Go", mediaGoOriginal: "Original blue", mediaGoAlbumColor: "Album cover color", mediaGoPickColor: "Choose background color", mediaGoBackgroundHint: "Only changes the Media Go background. Album mode follows the color of the album currently playing.",
         mediaGoMusic: "Music",
         ps3KeyboardOptions: "Open or close options △",
@@ -120,6 +122,8 @@
         httpWarning: 'Warning: all HTTP traffic will be allowed, but it is very insecure, since everything may become visible to other users on the network.'
       },
       es: {
+        addShortcut: "Añadir acceso directo", removeShortcut: "Quitar acceso directo", shortcutAdded: "Acceso directo añadido", shortcutRemoved: "Acceso directo eliminado",
+        hiddenItems: "Elementos ocultos", itemHidden: "Elemento oculto", itemRestored: "Elemento restaurado", allVisible: "Todos los elementos están visibles",
         mediaGoBackground: "Fondo · Media Go", mediaGoOriginal: "Azul original", mediaGoAlbumColor: "Color de la carátula", mediaGoPickColor: "Elegir color de fondo", mediaGoBackgroundHint: "Solo cambia el fondo de Media Go. El modo carátula sigue el color del álbum que está sonando.",
         mediaGoMusic: "Música",
         ps3KeyboardOptions: "Abrir o cerrar opciones △",
@@ -238,6 +242,8 @@
         httpWarning: 'Aviso: todo el tráfico que sea http a partir de ahora será permitido, pero es muy inseguro, ya que todo puede llegar a ser visible para otros usuarios de la red.'
       },
       fr: {
+        addShortcut: "Ajouter un raccourci", removeShortcut: "Retirer le raccourci", shortcutAdded: "Raccourci ajouté", shortcutRemoved: "Raccourci retiré",
+        hiddenItems: "Éléments masqués", itemHidden: "Élément masqué", itemRestored: "Élément restauré", allVisible: "Tous les éléments sont visibles",
         mediaGoBackground: "Fond · Media Go", mediaGoOriginal: "Bleu original", mediaGoAlbumColor: "Couleur de la pochette", mediaGoPickColor: "Choisir la couleur du fond", mediaGoBackgroundHint: "Modifie uniquement le fond de Media Go. Le mode pochette suit la couleur de l’album en cours.",
         mediaGoMusic: "Musique",
         ps3KeyboardOptions: "Ouvrir ou fermer les options △",
@@ -344,6 +350,8 @@
         httpWarning: 'Attention : tout le trafic HTTP sera autorisé, mais c\'est très peu sûr, car tout peut devenir visible pour d\'autres utilisateurs du réseau.'
       },
       de: {
+        addShortcut: "Verknüpfung hinzufügen", removeShortcut: "Verknüpfung entfernen", shortcutAdded: "Verknüpfung hinzugefügt", shortcutRemoved: "Verknüpfung entfernt",
+        hiddenItems: "Ausgeblendete Elemente", itemHidden: "Element ausgeblendet", itemRestored: "Element wiederhergestellt", allVisible: "Alle Elemente sind sichtbar",
         mediaGoBackground: "Hintergrund · Media Go", mediaGoOriginal: "Originalblau", mediaGoAlbumColor: "Albumcover-Farbe", mediaGoPickColor: "Hintergrundfarbe wählen", mediaGoBackgroundHint: "Ändert nur den Hintergrund von Media Go. Der Cover-Modus folgt der Farbe des aktuellen Albums.",
         mediaGoMusic: "Musik",
         ps3KeyboardOptions: "Optionen △ öffnen oder schließen",
@@ -449,6 +457,8 @@
         httpWarning: 'Warnung: Der gesamte HTTP-Verkehr wird erlaubt, aber das ist sehr unsicher, da alles für andere Benutzer im Netzwerk sichtbar werden kann.'
       },
       it: {
+        addShortcut: "Aggiungi collegamento", removeShortcut: "Rimuovi collegamento", shortcutAdded: "Collegamento aggiunto", shortcutRemoved: "Collegamento rimosso",
+        hiddenItems: "Elementi nascosti", itemHidden: "Elemento nascosto", itemRestored: "Elemento ripristinato", allVisible: "Tutti gli elementi sono visibili",
         mediaGoBackground: "Sfondo · Media Go", mediaGoOriginal: "Blu originale", mediaGoAlbumColor: "Colore della copertina", mediaGoPickColor: "Scegli il colore dello sfondo", mediaGoBackgroundHint: "Modifica solo lo sfondo di Media Go. La modalità copertina segue il colore dell’album in riproduzione.",
         mediaGoMusic: "Musica",
         ps3KeyboardOptions: "Apri o chiudi le opzioni △",
@@ -554,6 +564,8 @@
         httpWarning: 'Avviso: tutto il traffico HTTP sarà consentito, ma è molto insicuro, poiché tutto può diventare visibile ad altri utenti della rete.'
       },
       pt: {
+        addShortcut: "Adicionar atalho", removeShortcut: "Remover atalho", shortcutAdded: "Atalho adicionado", shortcutRemoved: "Atalho removido",
+        hiddenItems: "Itens ocultos", itemHidden: "Item oculto", itemRestored: "Item restaurado", allVisible: "Todos os itens estão visíveis",
         mediaGoBackground: "Fundo · Media Go", mediaGoOriginal: "Azul original", mediaGoAlbumColor: "Cor da capa", mediaGoPickColor: "Escolher a cor de fundo", mediaGoBackgroundHint: "Altera apenas o fundo do Media Go. O modo capa acompanha a cor do álbum em reprodução.",
         mediaGoMusic: "Música",
         ps3KeyboardOptions: "Abrir ou fechar opções △",

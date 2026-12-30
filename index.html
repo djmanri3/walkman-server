@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.1">
-  <meta name="walkman-cache-version" content="walkman-v185">
+  <meta name="walkman-cache-version" content="walkman-v189">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -1135,6 +1135,7 @@
       <div class="back-btn" onclick="backToCategories()">
         <span class="material-icons">arrow_back</span> <span data-i18n="back">Volver</span>
       </div>
+      <button id="home-pin" type="button" hidden></button>
         <div class="menu-header" id="selected-category-title">Categoría</div>
         <div class="list-sortbar" id="list-sortbar" style="display:none;">
           <div class="list-sort-field">
@@ -1287,6 +1288,9 @@
         <span class="material-icons">queue_music</span>
         <span data-i18n="addToQueue">Añadir a la cola</span>
       </div>
+      <div class="context-menu-option" id="ctx-shortcut" style="display:none">
+        <span class="material-icons" aria-hidden="true"></span><span></span>
+      </div>
       <div class="context-menu-option" id="ctx-remove-option" onclick="ctxRemoveFromQueue()" style="color:#ff5555; display:none;">
         <span class="material-icons">delete</span>
         <span data-i18n="removeFromQueue">Eliminar de la cola</span>
@@ -1406,6 +1410,7 @@
   <script src="js/ui.js"></script>
   <script src="js/sensme.js"></script>
   <script src="js/folders.js"></script>
+  <script src="js/home-grid.js"></script>
   <script src="js/library-split.js"></script>
   <script src="js/music-theme.js"></script>
   <script src="js/walkman-hires.js"></script>

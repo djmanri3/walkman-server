@@ -143,18 +143,26 @@ async function loadFolderView(path = '', refresh = !path) {
     if (requestId !== musicLibraryRequestId || source !== musicLibrarySource()) return;
     let node = library.tree;
     let parent = null;
-    for (const name of path.split('/').filter(Boolean)) { parent = node; node = node?.folders.get(name); }
-    if (!node) return loadFolderView('', false);
-    if (library.native && (!node.loaded || refresh)) {
-      const items = await fetchServerFolderChildren(node.id);
-      if (requestId !== musicLibraryRequestId || source !== musicLibrarySource()) return;
-      node = populateServerFolder(node, items);
-      if (parent) parent.folders.set(node.key, node);
-      else library.tree = node;
+    // A saved shortcut can be the first visit to a nested server folder.
+    const parts = path.split('/').filter(Boolean);
+    for (let depth = 0; depth <= parts.length; depth++) {
+      const destination = depth === parts.length;
+      if (library.native && (!node.loaded || (destination && refresh))) {
+        const children = await fetchServerFolderChildren(node.id);
+        if (requestId !== musicLibraryRequestId || source !== musicLibrarySource()) return;
+        node = populateServerFolder(node, children);
+        if (parent) parent.folders.set(node.key, node);
+        else library.tree = node;
+      }
+      if (destination) break;
+      parent = node;
+      node = node.folders.get(parts[depth]);
+      if (!node) return loadFolderView('', false);
     }
     folderLibrary = library;
     document.getElementById('count-folders').textContent = library.tree.folders.size;
     document.getElementById('selected-category-title').textContent = node.name || t('folders');
+    if (path) navStack.at(-1).shortcut = { Type: 'Folder', Id: path, Name: node.name };
     renderFolderView(node);
     restoreMusicLibraryScroll();
   } catch (error) {
