@@ -332,6 +332,81 @@ if(!fileMode){
  })()`),'Existing shortcuts should recover album and artist images');
 }
 
+// Playlists become shortcuts too: pinning one from its row menu adds a tile
+// with the playlist artwork, clicking it opens the sortable playlist view,
+// and dragging it onto the trash removes the tile and its saved entry while
+// the playlist and its tracks stay intact.
+await viewport(1280,800);
+await run(`(()=>{
+ const cover=color=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="'+color+'"/></svg>');
+ localTracks.push({Id:'lp-test',Name:'Test Playlist',Type:'Playlist',PlaylistIds:['ls-2','ls-1'],IsLocal:true,coverUrl:cover('#7a4fd0'),SongCount:2});
+ return true;
+})()`);
+await run("loadCategory('Playlists')");
+await settle();
+assert(await run("!!document.querySelector('#items-container .list-item')"),'The Playlists category lists local playlists');
+await run("document.querySelector('#items-container .list-item-more').click()");
+await settle();
+assert(await run("getComputedStyle(document.getElementById('ctx-shortcut')).display!=='none'"),'Playlist rows offer the shortcut action');
+await run("document.getElementById('ctx-shortcut').click()");
+await settle();
+assert.equal((await order()).at(-1),'Playlist:lp-test');
+assert(await run(`(async()=>{
+ const img=document.querySelector('#home-grid .home-shortcut[data-shortcut="Playlist:lp-test"] img');
+ if(!img)return false;
+ await img.decode();
+ return img.naturalWidth>0 && img.src===localTracks.find(t=>t.Id==='lp-test').coverUrl;
+})()`),'The playlist shortcut tile shows the playlist artwork');
+await run(`document.querySelector('#home-grid .home-shortcut[data-shortcut="Playlist:lp-test"]').click()`);
+await settle(140);
+assert.equal(await run('navStack.at(-1).shortcut?.Type'),'Playlist','A playlist shortcut opens its playlist');
+assert.equal(await run("getComputedStyle(document.getElementById('list-sortbar')).display"),'flex','Playlist views stay sortable');
+assert.equal(await run("document.querySelectorAll('#items-container .list-item:not(.list-item-shuffle)').length"),2);
+assert.equal(await run("document.getElementById('home-pin').hidden"),false,'The open playlist offers the pin button');
+assert.equal(await run("document.getElementById('home-pin').getAttribute('aria-pressed')"),'true','The pin reflects the saved playlist shortcut');
+assert.equal(await run("document.querySelector('#home-grid .music-split-active')?.dataset.shortcut"),'Playlist:lp-test');
+if(!fileMode){
+ const saved=await run("JSON.parse(localStorage.getItem('walkman_home_grid:'+musicLibrarySource())||'{}').shortcuts||[]");
+ assert(saved.some(entry=>entry.Type==='Playlist'&&entry.Id==='lp-test'&&entry.Name==='Test Playlist'),'The playlist shortcut persists with its identity');
+}
+await run("backToCategories()");
+await settle();
+await run("document.getElementById('category-view').scrollTop=0");
+// Drag the shortcut onto the corner trash: the tile and its saved entry go
+// away for good, but the playlist itself is never touched.
+const playlistTile=await run(`(()=>{const r=document.querySelector('#home-grid .home-shortcut[data-shortcut="Playlist:lp-test"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+const corner=await run(`(()=>{const r=document.getElementById('home-grid-tool').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+const categoryBefore=await run('currentCategory');
+for(let attempt=0;attempt<2;attempt++){
+ await command('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,...playlistTile});
+ let moving=false;
+ for(let i=0;i<30;i++){ if(await run("!!document.querySelector('#home-grid .moving')")){moving=true;break} await settle(50); }
+ if(moving)break;
+ await command('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...playlistTile});
+ await settle(120);
+}
+assert(await run("!!document.querySelector('#home-grid .moving')"),'A playlist tile starts the same drag gesture');
+await command('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,...corner});
+await settle(80);
+await command('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...corner});
+await settle(220);
+assert(await run("!document.querySelector('#home-grid .home-shortcut[data-shortcut=\"Playlist:lp-test\"]')"),'Dropping a shortcut on the trash removes the tile');
+assert.equal(await run('currentCategory'),categoryBefore,'Dropping on the trash must not navigate');
+assert.equal(await run("document.getElementById('home-grid-tool').classList.contains('show')"),false,'The trash hides after the drop');
+assert(await run("document.getElementById('context-toast').classList.contains('show')"),'Removing a shortcut confirms with a toast');
+if(!fileMode){
+ const saved=await run("JSON.parse(localStorage.getItem('walkman_home_grid:'+musicLibrarySource())||'{}').shortcuts||[]");
+ assert(!saved.some(entry=>entry.Type==='Playlist'),'The removed playlist shortcut is gone from storage');
+}
+// The playlist keeps its content: the entry and both of its tracks survive.
+await run("loadCategory('Playlists')");
+await settle();
+assert(await run("localTracks.find(t=>t.Id==='lp-test')?.PlaylistIds?.length===2"),'Removing a shortcut never deletes the playlist');
+assert(await run("document.querySelectorAll('#items-container .list-item').length>0"),'The playlist still renders after its shortcut was removed');
+await run('backToCategories()');
+await settle();
+await run("localTracks=localTracks.filter(t=>t.Id!=='lp-test')");
+
 // 6) Hide items by dragging them onto the trash icon anchored to the featured
 //    artwork corner, re-enable them from the gear menu, and keep both the
 //    visibility and the order persisted. Hiding never removes the data.

@@ -7,7 +7,8 @@ const homeGrid = (() => {
   const kinds = {
     MusicAlbum: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10 M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
     MusicArtist: 'M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M3 21v-2c0-8 18-8 18 0v2Z',
-    Folder: 'M2 5h8l2 2h10v13H2Z'
+    Folder: 'M2 5h8l2 2h10v13H2Z',
+    Playlist: 'M3 5h18v2H3zM3 10h12v2H3zM3 15h18v2H3z'
   }
   const enabled = () => themes.has(document.body.dataset.theme)
   const keyOf = item => item.Type + ':' + item.Id
@@ -24,11 +25,17 @@ const homeGrid = (() => {
     const local = embyConfig.serverType === 'local'
     if (local) {
       // Blob URLs belong to the current import. The first track may lack art.
-      const track = localTracks.find(song => song.coverUrl && song.coverUrl !== defaultPlaceholder &&
-        song.coverUrl !== thumbnailPlaceholder && (item.Type === 'MusicAlbum'
-          ? (song.Album || 'Desconocido') === item.Name
-          : song.Artists?.includes(item.Name) || song.AlbumArtist === item.Name))
-      source.coverUrl = track?.coverUrl
+      // A playlist borrows the cover it already has, or the first track's art.
+      const playlist = item.Type === 'Playlist'
+        ? localTracks.find(entry => entry.Type === 'Playlist' && entry.Id === item.Id) : null
+      const track = playlist
+        ? localTracks.find(song => playlist.PlaylistIds?.includes(song.Id) && song.coverUrl &&
+            song.coverUrl !== defaultPlaceholder && song.coverUrl !== thumbnailPlaceholder)
+        : localTracks.find(song => song.coverUrl && song.coverUrl !== defaultPlaceholder &&
+            song.coverUrl !== thumbnailPlaceholder && (item.Type === 'MusicAlbum'
+              ? (song.Album || 'Desconocido') === item.Name
+              : song.Artists?.includes(item.Name) || song.AlbumArtist === item.Name))
+      source.coverUrl = playlist?.coverUrl || track?.coverUrl
     } else if (embyConfig.serverType === 'plex' && !source._plexThumb && /^\d+$/.test(item.Id)) {
       source._plexThumb = '/library/metadata/' + item.Id + '/thumb'
     }
@@ -90,7 +97,7 @@ const homeGrid = (() => {
     paintArtwork(tile, item)
     tile.onclick = () => {
       if (item.Type === 'Folder') return loadFolderView(item.Id, false)
-      navStack = [{type:'category', category:item.Type === 'MusicAlbum' ? 'Albums' : 'Artists'}]
+      navStack = [{type:'category', category:item.Type === 'MusicAlbum' ? 'Albums' : item.Type === 'Playlist' ? 'Playlists' : 'Artists'}]
       loadSubItems(item.Id, item.Name, item.Type, { ...item, coverUrl:tile.querySelector('img')?.src })
     }
     return tile
@@ -156,13 +163,13 @@ const homeGrid = (() => {
     }
     save()
     librarySplit.update()
-    showToast(t(existing ? 'shortcutRemoved' : 'shortcutAdded'), 'success')
+    showToast(t(existing ? 'shortcutRemoved' : 'shortcutAdded'))
   }
   pin.onclick = () => toggle(selected)
 
   function context(item) {
     const option = document.getElementById('ctx-shortcut')
-    const visible = enabled() && (isArtistItem(item) || isAlbumItem(item))
+    const visible = enabled() && (isArtistItem(item) || isAlbumItem(item) || isPlaylistItem(item))
     option.style.display = visible ? 'flex' : 'none'
     if (!visible) return
     sync()
@@ -213,7 +220,7 @@ const homeGrid = (() => {
     tool.removeAttribute('aria-label')
   }
   const ICONS = { songs:'music_note', albums:'album', artists:'person', playlists:'queue_music',
-    folders:'folder', favorites:'star', sensme:'graphic_eq', MusicAlbum:'album', MusicArtist:'person', Folder:'folder' }
+    folders:'folder', favorites:'star', sensme:'graphic_eq', MusicAlbum:'album', MusicArtist:'person', Folder:'folder', Playlist:'queue_music' }
   const labelFor = tile => tile.querySelector('.grid-card-title')?.textContent ||
     tile.firstChild?.textContent?.trim() || tile.textContent.trim() || tileKey(tile)
   const iconFor = tile => ICONS[tileKey(tile)] || ICONS[tileKey(tile).split(':')[0]] || 'album'
@@ -222,7 +229,7 @@ const homeGrid = (() => {
     tile.classList.add('home-hidden')
     save()
     librarySplit.update()
-    showToast(t('itemHidden'), 'success')
+    showToast(t('itemHidden'))
   }
   // A shortcut is only a link: dropping it on the trash deletes the tile and
   // its saved entry from the grid, never the files or folders it points to.
@@ -232,7 +239,7 @@ const homeGrid = (() => {
     shortcuts = shortcuts.filter(entry => keyOf(entry) !== key)
     save()
     librarySplit.update()
-    showToast(t('shortcutRemoved'), 'success')
+    showToast(t('shortcutRemoved'))
   }
   function restoreTile(key) {
     hiddenSet.delete(key)
@@ -240,7 +247,7 @@ const homeGrid = (() => {
     if (tile) tile.classList.remove('home-hidden')
     save()
     librarySplit.update()
-    showToast(t('itemRestored'), 'success')
+    showToast(t('itemRestored'))
     closeMenu()
   }
   const menu = document.createElement('div')

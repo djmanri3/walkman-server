@@ -1235,7 +1235,7 @@
       const current = navStack.length ? navStack[navStack.length - 1] : null;
       navStack.push({
         type: 'subitems',
-        shortcut: ['MusicAlbum', 'MusicArtist'].includes(parentKind)
+        shortcut: ['MusicAlbum', 'MusicArtist', 'Playlist'].includes(parentKind)
           ? { Type: parentKind, Id: parentId, Name: title, AlbumId: parentItem?.AlbumId,
               PrimaryImageTag: parentItem?.ImageTags?.Primary || parentItem?.PrimaryImageTag,
               _plexThumb: parentItem?._plexThumb || parentItem?._plexGrandparentThumb } : null,

@@ -179,6 +179,7 @@ Silent tracks and files over 100 MiB are skipped. Unsupported codecs, network er
 - Keep the album slideshow and category grid in the left pane (45%). The selected category is highlighted, and its contents open in the right pane (55%). Each pane scrolls independently. Z1 and Media Go also show a mini player below the panes.
 - Switch back to a single pane in portrait or when space is limited. Rotating or resizing preserves the current selection, scroll position and playback.
 - Improve the animation when switching tracks.
+- Add the ability to create direct access to any artist, album or playlist, reopenable from the home grid and kept between sessions.
 
 ### App update notices
 When hosted over HTTP(S), the app checks `version.json` without using the cached response on each page load. It compares the installed cache revision with the available one and shows an update notice in the selected language. **Update** activates the downloaded service worker, removes obsolete app caches and reloads; server configuration, preferences and local-library storage are preserved. **Later** hides the notice until the next page load. Offline checks leave the current installation unchanged.
