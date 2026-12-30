@@ -17,8 +17,9 @@ body[data-theme=mediago] #media-go-background {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
   background: radial-gradient(ellipse at 60% 65%, var(--media-go-bg-glow, #283d9b) 0, transparent 65%), linear-gradient(160deg, var(--media-go-bg-top, #070a24), var(--media-go-bg-middle, #121c62) 65%, var(--media-go-bg-bottom, #0c123d));
 }
-#media-go-background svg { width: 120%; height: 100%; margin-left: -10%; filter: drop-shadow(0 0 9px var(--media-go-wave-glow, #729bff)); }
-#media-go-background path { fill: url(#media-go-ribbon); stroke: var(--media-go-wave-edge, #b2d0ff); stroke-width: 1.5; animation: media-go-wave 19s ease-in-out infinite alternate; }
+#media-go-background svg { width: 120%; height: 100%; margin-left: -10%; }
+/* Cache each wave's glow independently instead of filtering the whole viewport on every frame. */
+#media-go-background path { filter: drop-shadow(0 0 9px var(--media-go-wave-glow, #729bff)); fill: url(#media-go-ribbon); stroke: var(--media-go-wave-edge, #b2d0ff); stroke-width: 1.5; animation: media-go-wave 19s ease-in-out infinite alternate; }
 #media-go-background path:nth-child(2) { animation-delay: -8s; animation-duration: 25s; opacity: .6; }
 #media-go-background path:last-child { fill: none; opacity: .5; animation-delay: -12s; }
 @keyframes media-go-wave { from { transform: translateY(-45px) rotate(-3deg); } to { transform: translateY(55px) rotate(3deg); } }

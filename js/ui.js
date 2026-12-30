@@ -1632,16 +1632,80 @@
       el.style.display = 'none';
     }
 
-    // Buttons and touch gestures share the same positions, scales and cover order.
-    function createModernCarouselMotion(source, target, initialPositions) {
+    const slidingCoverThemes = new Set(['modern', 'classic', 'z1', 'mediago']);
+
+    // The Xperia player slides the front sleeve off to the left at full size.
+    // The next sleeve grows out of the stack. Previous retraces the same path.
+    // Integer positions always match the resting transforms of the active theme.
+    function coverMotionLayout(theme, carousel) {
+      if (theme === 'modern') {
+        return {
+          ...modernCoverLayout(), duration: 400, dragWidth: () => .58,
+          pose(position) {
+            const distance = Math.abs(position);
+            return [position * .58, modernCoverScale(distance), 0, 1 - .3 * Math.min(1, distance), 1];
+          }
+        };
+      }
+      const stacked = theme === 'classic' || theme === 'z1';
+      const mediaGo = theme === 'mediago';
+      const mobile = matchMedia('(max-width: 760px)').matches;
+      const style = getComputedStyle(carousel);
+      const near = mediaGo ? (mobile ? .6 : Number(style.getPropertyValue('--media-go-near-offset'))) : .58;
+      const far = mediaGo ? 2 * Number(style.getPropertyValue('--media-go-far-offset')) : 0;
+      const last = mediaGo && mobile ? 1 : 2;
+      const range = { first: stacked ? 0 : -last, last };
+      // Each stop is [horizontal offset, scale, Y rotation, brightness, opacity].
+      const stack = theme === 'classic'
+        ? [[0,1,0,1,1], [.34,.86,0,.8,.85], [.62,.72,0,.6,.7], [.8,.6,0,.5,0]]
+        : [[0,1,0,1,1], [.36,.66,-32,.88,1], [.57,.5,-38,.75,1], [.78,.38,-45,.65,0]];
+      const sides = [[0,1,0,1,1], [near,.8,-25,.7,.85], [far,.65,0,1,.65], [far+.2,.55,0,1,0]];
+      function interpolate(stops, distance) {
+        const i = Math.min(2, Math.floor(distance)), t = Math.min(1, distance - i);
+        return stops[i].map((value, k) => value + (stops[i+1][k] - value) * t);
+      }
+      function pose(position) {
+        if (stacked) return position < 0
+          ? [position * 1.45, 1, 0, 1, 1] : interpolate(stack, position);
+        const d = Math.abs(position);
+        const state = interpolate(sides, d);
+        if (position < 0) {
+          state[0] *= -1;
+          state[2] *= -1;
+          // Clear the incoming cover before dropping behind it in a two-sided
+          // carousel. At the handoff the sleeves do not overlap.
+          if (d < 1) {
+            const travel = Math.min(1, d * 2);
+            state[0] = d < .5 ? -d * (2 - near)
+              : -near - (1 - 1.5 * near) * (2 - 2*d) ** 2;
+            const depth = d ** 3;
+            state[1] = 1 - (1 - state[1]) * depth;
+            state[2] *= depth;
+            state[3] = 1 - (1 - state[3]) * travel;
+            state[4] = 1 - (1 - state[4]) * depth;
+          }
+        }
+        return state;
+      }
+      return { ...range, stacked, pose, duration: 460, dragWidth: direction =>
+        stacked ? (direction < 0 ? 1.45 : .85) : direction < 0 ? 2 - near : near };
+    }
+
+    function createCarouselMotion(source, target, initialPositions) {
       const carousel = document.querySelector('#view-playing .carousel-container');
       const current = document.getElementById('card-current');
       current.classList.remove('card-pop');
       const rect = current.getBoundingClientRect(), root = carousel.getBoundingClientRect();
       if (!current.offsetWidth || !rect.width) return null;
       const zoom = rect.width / current.offsetWidth, width = current.offsetWidth;
-      const layout = modernCoverLayout();
-      const delta = source === playlist.length - 1 && target === 0 && repeatMode === 1 ? 1 : target - source;
+      const theme = document.getElementById('view-playing').dataset.theme;
+      const layout = coverMotionLayout(theme, carousel);
+      const repeating = source !== target && source === playlist.length - 1 && target === 0 && repeatMode === 1;
+      // Bound the travel for distant queue selections so the carousel never goes blank.
+      const span = layout.last - layout.first + 1;
+      const wrap = repeating && theme !== 'modern';
+      const travel = repeating ? 1 : target - source;
+      const delta = theme === 'modern' ? travel : Math.max(-span, Math.min(span, travel));
       const entries = new Map();
       for (let slot = layout.first; slot <= layout.last; slot++) {
         if (playlist[source + slot]) entries.set(source + slot, { start: slot, end: slot - delta });
@@ -1652,50 +1716,67 @@
       for (let slot = layout.first; slot <= layout.last; slot++) {
         const index = target + slot;
         if (!playlist[index]) continue;
-        if (entries.has(index)) entries.get(index).end = slot;
+        // A short repeating queue can show the same song leaving and re-entering.
+        if (wrap) entries.set(index + playlist.length, { start: slot + 1, end: slot, index });
+        else if (entries.has(index)) entries.get(index).end = slot;
         else entries.set(index, { start: slot + delta, end: slot });
       }
       const layer = document.createElement('div');
       layer.className = 'album-swipe-layer';
+      if (theme === 'mediago') layer.style.perspective = getComputedStyle(carousel).perspective;
       layer.setAttribute('aria-hidden', 'true');
       carousel.appendChild(layer);
-      entries.forEach((entry, index) => {
-        const copy = current.cloneNode(true);
-        [copy, ...copy.querySelectorAll('[id], [onclick]')].forEach(el => {
-          el.removeAttribute('id'); el.removeAttribute('onclick');
-        });
+      entries.forEach((entry, key) => {
+        const index = entry.index ?? key;
+        // Only copy artwork, never the active album's video player.
+        const copy = document.createElement('div');
+        const image = new Image();
+        setCardImg(image, getEmbyImageUrl(playlist[index]));
+        copy.appendChild(image);
         copy.className = 'art-card swipe-card';
         copy.dataset.trackIndex = index;
         copy.style.cssText = `left:${(rect.left-root.left)/zoom}px;top:${(rect.top-root.top)/zoom}px;width:${width}px;height:${current.offsetHeight}px;transition:none;animation:none;pointer-events:none;opacity:1;`;
-        copy.querySelector('img').src = getEmbyImageUrl(playlist[index]);
-        const badge = copy.querySelector('.hires-badge');
-        if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(playlist[index]));
+        let badge = null;
+        if (isPlayingHiResEnabled() && isHiResAudio(playlist[index])) {
+          badge = current.querySelector('.hires-badge').cloneNode(true);
+          badge.removeAttribute('id');
+          badge.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+          badge.classList.remove('hidden');
+          copy.appendChild(badge);
+        }
         layer.appendChild(copy);
         entry.copy = copy;
+        entry.badge = badge;
       });
       let currentProgress = 0;
       const draw = progress => {
         currentProgress = progress;
-        entries.forEach(({ copy, start, end }) => {
+        entries.forEach(({ copy, badge, start, end }) => {
           const position = start + (end - start) * progress, distance = Math.abs(position);
+          const [x, scale, angle, light, opacity] = layout.pose(position);
+          const transform = theme === 'z1'
+            ? `perspective(${width * 3}px) rotateY(${angle}deg) scale(${scale})`
+            : `scale(${scale}) rotateY(${angle}deg)`;
+          copy.style.transform = `translateX(${x * width}px) ${transform}`;
+          copy.style.filter = `brightness(${light})`;
+          const visibility = wrap ? (end < 0 ? 1 - progress : Math.min(1, progress * 3)) : 1;
+          copy.style.opacity = String(opacity * visibility);
+          copy.style.zIndex = String(10000 - Math.round((layout.stacked ? position : distance) * 100));
           const edge = position < 0 ? -layout.first : layout.last;
-          copy.style.transform = `translateX(${position * width * .58}px) scale(${modernCoverScale(distance)})`;
-          copy.style.filter = `brightness(${1 - .3 * Math.min(1, distance)})`;
-          copy.style.zIndex = String(10000 - Math.round(distance * 100));
-          // Reveal entering sleeves at the edge without making them translucent.
-          const clipped = Math.min(100, Math.max(0, distance - edge) * 100);
-          copy.style.visibility = clipped >= 100 ? 'hidden' : 'visible';
+          const clipped = layout.stacked
+            ? (position < 0 ? Math.max(0, -x - .45) : 0)
+            : Math.max(0, distance - edge);
+          copy.style.visibility = clipped >= 1 ? 'hidden' : 'visible';
           copy.style.clipPath = clipped > 0
-            ? `inset(0 ${position > 0 ? clipped : 0}% 0 ${position < 0 ? clipped : 0}%)` : 'none';
-          const badge = copy.querySelector('.hires-badge');
+            ? `inset(0 ${position > 0 ? clipped*100 : 0}% 0 ${position < 0 ? clipped*100 : 0}%)` : 'none';
           if (badge) badge.style.opacity = String(Math.max(0, 1 - distance));
         });
       };
       carousel.classList.add('album-swiping');
       draw(0);
-      const snapshot = () => new Map([...entries].map(([index, { start, end }]) =>
-        [index, { position: start + (end - start) * currentProgress, end }]));
-      return { layer, draw, width, zoom, snapshot };
+      const snapshot = () => new Map([...entries].map(([key, { start, end, index }]) =>
+        [index ?? key, { position: start + (end - start) * currentProgress, end }]));
+      return { layer, draw, width, zoom, snapshot, duration: layout.duration, dragWidth: layout.dragWidth };
     }
 
     function initAlbumSwipe() {
@@ -1713,19 +1794,20 @@
       function cancel() { gesture = null; clearMotion(); }
       carousel.cancelAlbumSwipe = cancel;
       window.addEventListener('resize', cancel);
-      carousel.captureModernTransition = () => motion?.visual?.snapshot();
-      carousel.animateModernTransition = (source, target, initialPositions) => {
+      carousel.captureCoverTransition = () => motion?.visual?.snapshot();
+      carousel.animateCoverTransition = (source, target, initialPositions) => {
         cancel();
-        const visual = createModernCarouselMotion(source, target, initialPositions);
+        const visual = createCarouselMotion(source, target, initialPositions);
         if (!visual) return false;
         motion = { layer: visual.layer, visual };
-        const started = performance.now();
+        let started;
         function tick(now) {
           if (currentTrackIndex !== target) { cancel(); return; }
-          const t = Math.min(1, (now - started) / 400);
+          started ??= now;
+          const t = Math.max(0, Math.min(1, (now - started) / visual.duration));
           visual.draw(1 - Math.pow(1 - t, 3));
           if (t < 1) frame = requestAnimationFrame(tick);
-          else clearMotion();
+          else frame = requestAnimationFrame(clearMotion);
         }
         frame = requestAnimationFrame(tick);
         return true;
@@ -1733,6 +1815,8 @@
 
       function copyCard(source, layer, left, top, width, height) {
         const copy = source.cloneNode(true);
+        copy.querySelector('video')?.remove();
+        copy.querySelector('img').style.opacity = '';
         [copy, ...copy.querySelectorAll('*')].forEach(el => {
           el.removeAttribute('id'); el.removeAttribute('onclick');
         });
@@ -1742,12 +1826,12 @@
         return copy;
       }
       function beginMotion(g, direction) {
-        if (document.getElementById('view-playing').dataset.theme === 'modern') {
+        if (slidingCoverThemes.has(document.getElementById('view-playing').dataset.theme)) {
           const index = direction < 0
             ? (g.index + 1 < playlist.length ? g.index + 1 : (repeatMode === 1 ? 0 : g.index))
             : Math.max(0, g.index - 1);
-          const visual = createModernCarouselMotion(g.index, index);
-          motion = { ...visual, visual, index, source: g.index, direction, progress: 0 };
+          const visual = createCarouselMotion(g.index, index);
+          if (visual) motion = { ...visual, visual, index, source: g.index, direction, progress: 0 };
           return;
         }
         const cards = ['card-prev', 'card-current', 'card-next'].map(id => document.getElementById(id));
@@ -1760,61 +1844,43 @@
         const layer = document.createElement('div');
         layer.className = 'album-swipe-layer'; layer.setAttribute('aria-hidden', 'true');
         carousel.appendChild(layer);
-        const classic = document.getElementById('view-playing').dataset.theme === 'classic';
-        const z1 = document.getElementById('view-playing').dataset.theme === 'z1';
         const music = document.getElementById('view-playing').dataset.theme === 'music';
         const index = direction < 0
           ? (g.index + 1 < playlist.length ? g.index + 1 : (repeatMode === 1 ? 0 : g.index))
           : Math.max(0, g.index - 1);
-        const incomingCard = music ? null : classic || z1 ? (direction < 0 ? cards[0] : null) : (direction < 0 ? cards[2] : cards[0]);
+        const incomingCard = music ? null : (direction < 0 ? cards[2] : cards[0]);
         const backgrounds = [];
         // Move each queued cover once, keeping the remaining stack behind it.
         cards.filter(card => card !== current && card !== incomingCard && getComputedStyle(card).display !== 'none').forEach(card => {
           const r = card.getBoundingClientRect(), style = getComputedStyle(card);
           const copy = copyCard(card, layer, (r.left-root.left)/zoom, (r.top-root.top)/zoom, r.width/zoom, r.height/zoom);
           copy.style.opacity = style.opacity; copy.style.filter = style.filter; copy.style.zIndex = '1';
-          backgrounds.push({copy, side:card.id, opacity:Number(style.opacity)});
+          backgrounds.push(copy);
         });
         const outgoing = copyCard(current, layer, left, top, width, height);
         const incoming = copyCard(current, layer, left, top, width, height);
         const track = playlist[index];
-        incoming.querySelector('img').src = getEmbyImageUrl(track);
+        setCardImg(incoming.querySelector('img'), getEmbyImageUrl(track));
         const badge = incoming.querySelector('.hires-badge');
         if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(track));
         outgoing.style.zIndex = direction < 0 ? '4' : '2';
         incoming.style.zIndex = direction < 0 ? '3' : '4';
-        outgoing.style.transformOrigin = incoming.style.transformOrigin = classic ? 'left center' : 'center';
-        motion = { layer, outgoing, incoming, index, source: g.index, direction, width, zoom, classic, z1, music, backgrounds, progress: 0 };
-        if (z1) {
-          motion.z1Cards = [{copy:outgoing,slot:0}, {copy:incoming,slot:-direction}];
-          backgrounds.forEach(({copy,side}) => {
-            Object.assign(copy.style, {left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
-            motion.z1Cards.push({copy,slot:side==='card-prev'?1:2});
-          });
-          // The third queued cover enters the back of the stack on advance.
-          const outerTrack = direction < 0 && index !== g.index ? playlist[g.index + 3] : null;
-          if (outerTrack) {
-            const copy = copyCard(current,layer,left,top,width,height);
-            copy.querySelector('img').src = getEmbyImageUrl(outerTrack);
-            const badge = copy.querySelector('.hires-badge');
-            if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(outerTrack));
-            motion.z1Cards.push({copy,slot:3});
-          }
-        } else if (!classic && !music) {
+        outgoing.style.transformOrigin = incoming.style.transformOrigin = 'center';
+        motion = { layer, outgoing, incoming, index, source: g.index, direction, width, zoom, music, progress: 0 };
+        if (!music) {
           motion.modernCards = [{copy:outgoing,slot:0}, {copy:incoming,slot:-direction}];
-          backgrounds.forEach(({copy}) => {
+          backgrounds.forEach(copy => {
             Object.assign(copy.style, {left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
             motion.modernCards.push({copy,slot:direction});
           });
           const outerIndex = index-direction;
           if (index!==g.index && playlist[outerIndex]) {
             const copy = copyCard(current,layer,left,top,width,height);
-            copy.querySelector('img').src = getEmbyImageUrl(playlist[outerIndex]);
+            setCardImg(copy.querySelector('img'), getEmbyImageUrl(playlist[outerIndex]));
             const badge = copy.querySelector('.hires-badge');
             if (badge) badge.classList.toggle('hidden', !isPlayingHiResEnabled() || !isHiResAudio(playlist[outerIndex]));
             motion.modernCards.push({copy,slot:-direction*2});
           }
-
         }
         carousel.classList.add('album-swiping');
       }
@@ -1828,70 +1894,22 @@
           m.incoming.style.opacity = m.index === m.source ? '0' : '1';
           return;
         }
-        if (m.z1) {
-          const slots = [
-            {x:0,scale:1,angle:0,light:1,opacity:1},
-            {x:.36,scale:.66,angle:-32,light:.88,opacity:1},
-            {x:.57,scale:.5,angle:-38,light:.75,opacity:1},
-            {x:.78,scale:.38,angle:-45,light:.65,opacity:0}
-          ];
-          m.z1Cards.forEach(({copy,slot}) => {
-            const position = slot + m.direction * progress;
-            let state;
-            if (position < 0) {
-              const t = Math.min(1, -position);
-              state = {x:-.85*t,scale:1-.15*t,angle:10*t,light:1,opacity:1-Math.max(0,t-.6)/.4};
-            } else {
-              const i = Math.min(2, Math.floor(position)), t = Math.min(1, position-i);
-              state = Object.fromEntries(Object.keys(slots[0]).map(key => [key, slots[i][key]+(slots[i+1][key]-slots[i][key])*t]));
-            }
-            copy.style.transformOrigin = 'center';
-            copy.style.transform = `translateX(${state.x*m.width}px) perspective(${m.width*3}px) rotateY(${state.angle}deg) scale(${state.scale})`;
-            copy.style.opacity = String(copy===m.incoming&&m.index===m.source?0:state.opacity);
-            copy.style.filter = `brightness(${state.light})`;
-            copy.style.zIndex = String(100-Math.round(Math.abs(position)*20));
-            const badge = copy.querySelector('.hires-badge');
-            if (badge) badge.style.opacity = String(Math.max(0,1-Math.abs(position)));
-          });
-          return;
-        }
-        if (!m.classic) {
-          m.modernCards.forEach(({copy,slot}) => {
-            const position = slot+m.direction*progress;
-            const distance = Math.abs(position);
-            const scale = 1-0.18*Math.min(2,distance);
-            // The cover nearest the center stays opaque, so the artwork
-            // behind it does not bleed through while the front order swaps.
-            let opacity = distance<=1 ? Math.min(1,1.5-distance) : Math.max(0,(2-distance)*0.5);
-
-            if (copy===m.incoming && m.index===m.source) opacity = 0;
-            if (copy===m.outgoing && m.index!==m.source-m.direction) opacity *= 1-progress;
-            copy.style.transformOrigin = 'center';
-            copy.style.transform = `translateX(${position*m.width*0.58}px) scale(${scale})`;
-            copy.style.opacity = String(opacity);
-            copy.style.filter = `brightness(${1-0.3*Math.min(1,distance)})`;
-            copy.style.zIndex = String(210-Math.round(distance*100));
-            const badge = copy.querySelector('.hires-badge');
-            if (badge) badge.style.opacity = String(Math.max(0,1-distance));
-          });
-          return;
-        }
-        const start = m.classic && m.direction < 0 ? 0.34 : 0.65;
-        const scale = m.classic ? 0.86 : 0.82;
-        const outgoingDistance = m.direction > 0 && m.classic ? 0.34 : 0.95;
-        m.outgoing.style.transform = `translateX(${m.direction*progress*m.width*outgoingDistance}px) scale(${1-progress*(1-scale)}) rotate(${m.direction<0?-progress*4:0}deg)`;
-        m.outgoing.style.opacity = String(m.direction<0 ? Math.max(0,1-Math.max(0,progress-0.65)/0.35) : 1-progress*0.15);
-        m.incoming.style.transform = `translateX(${-m.direction*start*m.width*(1-progress)}px) scale(${scale+(1-scale)*progress})`;
-        m.incoming.style.opacity = String(m.direction<0 ? 1 : progress);
-        m.incoming.style.filter = `brightness(${0.75+progress*0.25})`;
-        if (m.index === m.source) m.incoming.style.opacity = '0';
-        if (m.classic) m.backgrounds.forEach(({copy,side,opacity}) => {
-          if (m.direction<0) {
-            copy.style.transform = `translateX(${-0.28*m.width*progress}px) scale(${1+(0.86/0.72-1)*progress})`;
-            copy.style.opacity = String(opacity+(0.85-opacity)*progress);
-          } else if (side==='card-prev') {
-            copy.style.transform = `translateX(${0.28*m.width*progress}px) scale(${1+(0.72/0.86-1)*progress})`;
-          } else copy.style.opacity = String(opacity*(1-progress));
+        m.modernCards.forEach(({copy,slot}) => {
+          const position = slot+m.direction*progress;
+          const distance = Math.abs(position);
+          const scale = 1-0.18*Math.min(2,distance);
+          // The cover nearest the center stays opaque, so the artwork
+          // behind it does not bleed through while the front order swaps.
+          let opacity = distance<=1 ? Math.min(1,1.5-distance) : Math.max(0,(2-distance)*0.5);
+          if (copy===m.incoming && m.index===m.source) opacity = 0;
+          if (copy===m.outgoing && m.index!==m.source-m.direction) opacity *= 1-progress;
+          copy.style.transformOrigin = 'center';
+          copy.style.transform = `translateX(${position*m.width*0.58}px) scale(${scale})`;
+          copy.style.opacity = String(opacity);
+          copy.style.filter = `brightness(${1-0.3*Math.min(1,distance)})`;
+          copy.style.zIndex = String(210-Math.round(distance*100));
+          const badge = copy.querySelector('.hires-badge');
+          if (badge) badge.style.opacity = String(Math.max(0,1-distance));
         });
       }
       function settle(commit) {
@@ -1901,7 +1919,7 @@
         const started = performance.now(), duration = commit ? 260 : 200;
         function tick(now) {
           if (currentTrackIndex !== m.source) { cancel(); return; }
-          const t = Math.min(1, (now-started)/duration);
+          const t = Math.max(0, Math.min(1, (now-started)/duration));
           draw(from+(to-from)*(1-Math.pow(1-t,3)));
           if (t < 1) { frame = requestAnimationFrame(tick); return; }
           // Swap real artwork underneath the final frame, avoiding a second pop.
@@ -1930,8 +1948,9 @@
         const direction = dx < 0 ? -1 : 1;
         if (motion && motion.direction !== direction) clearMotion();
         if (!motion) beginMotion(gesture, direction);
+        if (!motion) return;
         const distance = Math.abs(dx) / motion.zoom;
-        draw(Math.min(motion.index===motion.source?0.12:0.95, distance/(motion.width*(motion.classic||motion.z1?0.85:0.58))));
+        draw(Math.min(motion.index===motion.source?0.12:0.95, distance/(motion.width*(motion.visual?.dragWidth(direction) ?? .58))));
       });
       carousel.addEventListener('pointerup', event => {
         if (!gesture || event.pointerId !== gesture.id) return;

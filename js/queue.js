@@ -321,11 +321,21 @@
       });
     }
 
-    function renderQueueList() {
-      if (document.body.dataset.theme === 'mediago') refreshCarouselImages();
+    let renderedQueue = [];
+    function renderQueueList({ trackChange = false } = {}) {
+      if (!trackChange && document.body.dataset.theme === 'mediago') refreshCarouselImages();
       if (typeof renderMusicLibrary === 'function') renderMusicLibrary();
       if (typeof updateWalkmanHiResQueuePlayer === 'function') updateWalkmanHiResQueuePlayer();
       const container = document.getElementById('queue-list-container');
+      // Keep loaded thumbnails, drag handlers and scroll position on a track change.
+      if (trackChange && renderedQueue.length === playlist.length &&
+          container.childElementCount === playlist.length &&
+          playlist.every((item, index) => renderedQueue[index] === item)) {
+        container.querySelector('.queue-item.active')?.classList.remove('active');
+        container.children[currentTrackIndex]?.classList.add('active');
+        return;
+      }
+      renderedQueue = playlist.slice();
       container.innerHTML = '';
 
       if (playlist.length === 0) {
@@ -359,7 +369,6 @@
         div.onclick = () => {
           if (window.__queueDragMoved) { window.__queueDragMoved = false; return; }
           playTrack(idx, true);
-          renderQueueList();
         };
         div.querySelector('.list-item-more').onclick = (e) => {
           e.stopPropagation();
@@ -373,11 +382,37 @@
       container.appendChild(fragment);
     }
 
-    function setCardImg(imgEl, src) {
+    function setCardImg(imgEl, src, transitioning = false) {
+      if (imgEl.getAttribute('src') === src && (!imgEl.complete || imgEl.naturalWidth)) return;
       // Local file artwork cannot be loaded with a CORS request.
       if (src && new URL(src, document.baseURI).protocol === 'file:') imgEl.removeAttribute('crossorigin');
-      else if (imgEl.id === 'img-current') imgEl.crossOrigin = 'anonymous';
+      else if (imgEl.id === 'img-current' && !imgEl.crossOrigin) imgEl.crossOrigin = 'anonymous';
+      // A slow or failed request must never expose the card's black backing.
+      // Keep the last displayed cover on single-cover players while loading.
+      const current = imgEl.id === 'img-current' || imgEl.id === 'ps3-player-cover';
+      const previous = current && !transitioning
+        && imgEl.naturalWidth && imgEl.currentSrc;
+      imgEl.style.backgroundImage = 'url(' + JSON.stringify(previous || thumbnailPlaceholder) + ')';
+      imgEl.style.backgroundSize = 'cover';
+      // Browsers can keep painting the previous src after the motion layer
+      // disappears. Match the incoming sleeve until the new image is ready.
+      const card = imgEl.id === 'img-current' ? imgEl.parentElement : null;
+      if (card) {
+        card.style.backgroundImage = transitioning ? imgEl.style.backgroundImage : '';
+        card.style.backgroundSize = 'cover';
+        imgEl.style.opacity = transitioning ? '0' : '';
+      }
+      imgEl.onload = () => {
+        if (card) {
+          imgEl.style.opacity = '';
+          card.style.backgroundImage = '';
+        }
+        imgEl.style.backgroundImage = '';
+        imgEl.onload = null;
+      };
       setArtworkImage(imgEl, src);
+      // Decode neighbours before their first visible animation frame.
+      if (imgEl.id === 'img-prev' || imgEl.id === 'img-next') imgEl.decode().catch(() => {});
     }
 
     function setupQueueDrag(dragBtn, itemDiv, idx, container) {

@@ -707,7 +707,7 @@
       
       const prevIndex = currentTrackIndex;
       const carousel = document.querySelector('#view-playing .carousel-container');
-      const animationState = carousel.captureModernTransition?.();
+      const animationState = carousel.captureCoverTransition?.();
       const wasSwiping = carousel.classList.contains('album-swiping');
       carousel.cancelAlbumSwipe?.();
       currentTrackIndex = index;
@@ -730,7 +730,7 @@
       const nextUrl = index < playlist.length - 1 ? getEmbyImageUrl(playlist[index + 1]) : null;
 
       function applyImages() {
-        setCardImg(imgCurrentEl, newUrl);
+        setCardImg(imgCurrentEl, newUrl, animated || wasSwiping);
         updateModernCovers();
         if (['classic', 'z1'].includes(document.getElementById('view-playing').dataset.theme)) {
           refreshCarouselImages();
@@ -767,11 +767,13 @@
         lastSeenPlaylistVersion = playlistVersion;
       }
 
-      const canAnimate = document.getElementById('view-playing').dataset.theme === 'modern' && !skipAnimation && trackHasLoaded && prevIndex !== index;
+      const sliding = slidingCoverThemes.has(document.getElementById('view-playing').dataset.theme);
+      const reduceMotion = sliding && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canAnimate = sliding && !reduceMotion && !skipAnimation && trackHasLoaded && prevIndex !== index;
 
-      const animated = canAnimate && carousel.animateModernTransition?.(prevIndex, index, animationState);
+      const animated = canAnimate && carousel.animateCoverTransition?.(prevIndex, index, animationState);
       applyImages();
-      if (!animated && !wasSwiping && !skipAnimation) triggerCardPop();
+      if (!animated && !wasSwiping && !skipAnimation && !reduceMotion) triggerCardPop();
 
       trackHasLoaded = true;
 
@@ -869,7 +871,7 @@
       }
       
       updateVisualizerOverlayData();
-      renderQueueList();
+      renderQueueList({ trackChange: true });
       notifyAndroidMedia();
       if (!options.restoring) showNowPlayingNotification(track);
       setupMediaSessionHandlers();

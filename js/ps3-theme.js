@@ -349,7 +349,7 @@ function updatePS3Metadata() {
   const artwork=item ? getEmbyImageUrl(item) : defaultPlaceholder;
   if(cover.dataset.ps3Source!==artwork){
     cover.dataset.ps3Source=artwork;
-    setArtworkImage(cover,artwork);
+    setCardImg(cover,artwork);
   }
   document.getElementById('ps3-codec').textContent = item ? musicTrackCodec(item) || 'AUDIO' : 'AUDIO';
   const percent = audio.duration > 0 ? Math.min(100, audio.currentTime / audio.duration * 100) : 0;

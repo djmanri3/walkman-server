@@ -2,7 +2,13 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const root=process.env.THEME_WEBAPP_ROOT || path.resolve(__dirname,'../..');
 const fileMode = process.env.THEME_TEST_FILE === '1';
 const artifacts=fs.mkdtempSync(path.join(os.tmpdir(),'player-swipe-evidence-'));console.log('Evidence',artifacts);
-const server=http.createServer((q,r)=>{let name=decodeURIComponent(new URL(q.url,'http://local').pathname);if(name==='/'){r.setHeader('Content-Type','text/html');r.end(fs.readFileSync(path.join(root,'index.html')));return;}try{let file=path.join(root,name);r.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.js')?'text/javascript':file.endsWith('.wasm')?'application/wasm':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'application/octet-stream');r.end(fs.readFileSync(file));}catch{r.statusCode=404;r.end();}});
+const server=http.createServer((q,r)=>{let name=decodeURIComponent(new URL(q.url,'http://local').pathname);
+ if(name==='/slow-cover.svg'){
+  r.setHeader('Content-Type','image/svg+xml');
+  setTimeout(()=>r.end('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="orange"/></svg>'),900);
+  return;
+ }
+ if(name==='/'){r.setHeader('Content-Type','text/html');r.end(fs.readFileSync(path.join(root,'index.html')));return;}try{let file=path.join(root,name);r.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.js')?'text/javascript':file.endsWith('.wasm')?'application/wasm':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'application/octet-stream');r.end(fs.readFileSync(file));}catch{r.statusCode=404;r.end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let chrome;try{
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'player-swipe-test-'));
 chrome=spawn('/usr/bin/google-chrome',['--headless','--disable-background-timer-throttling','--disable-renderer-backgrounding','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-proxy-server','--autoplay-policy=no-user-gesture-required','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
@@ -13,7 +19,7 @@ const run=async expression=>{let r=await command('Runtime.evaluate',{expression,
 await command('Runtime.enable');await command('Emulation.setDeviceMetricsOverride',{width:1900,height:700,deviceScaleFactor:1,mobile:false});
 await command('Page.navigate',{url:fileMode?require('node:url').pathToFileURL(path.join(root,'index.html')).href:'http://127.0.0.1:'+server.address().port+'/'});
 
-for(let i=0;i<100;i++){if(await run("typeof toggleVisualizerView==='function' && typeof audio!=='undefined'"))break;await new Promise(r=>setTimeout(r,100));}
+for(let i=0;i<400;i++){if(await run("document.readyState!=='loading' && typeof setMediaSessionPlayback==='function' && typeof audio!=='undefined'"))break;await new Promise(r=>setTimeout(r,100));}
 
 await run(`(async()=>{
  const rate=44100,count=rate*10,bytes=new Uint8Array(44+count*2),v=new DataView(bytes.buffer);
@@ -124,10 +130,12 @@ await command('Emulation.setDeviceMetricsOverride',{width:1900,height:700,device
 await run('setCarouselZoom(55)');await wait(700);
 assert.equal(await run('document.querySelectorAll(".modern-extra").length'),maximum-3,'Count must recover on a larger screen');
 // Button changes must move every sleeve and meet the settled layout exactly.
-for (const count of [3,5,7]) {
+for (const [theme,count] of [['classic'],['z1'],['mediago'],['modern',3],['modern',5],['modern',7]]) {
+ await run(`setPlayingTheme('${theme}');playTrack(30,true)`);
+ await wait(700);
  for (const step of [1,-1,3]) {
   const animation=await run(`(async()=>{
-   setModernCoverCount(${count});playTrack(30,true);
+   if ('${theme}'==='modern') setModernCoverCount(${count});playTrack(30,true);
    const sample=()=>[...document.querySelectorAll('.album-swipe-layer .swipe-card')].map(card=>{
     const r=card.getBoundingClientRect();return {index:Number(card.dataset.trackIndex),x:r.x+r.width/2,width:r.width,opacity:Number(getComputedStyle(card).opacity)};
    });
@@ -138,14 +146,31 @@ for (const count of [3,5,7]) {
     requestAnimationFrame(tick);
    });
    const settled=[...document.querySelectorAll('#view-playing .carousel-container > .art-card')].filter(card=>getComputedStyle(card).display!=='none').map(card=>{
-    const slot=card.dataset.modernSlot?Number(card.dataset.modernSlot):card.id==='card-prev'?-1:card.id==='card-next'?1:0;
+    const stacked=['classic','z1'].includes('${theme}');
+    const slot=Number(card.dataset.modernSlot||card.dataset.mediaGoSlot)||
+     (card.id==='card-prev'?(stacked?1:-1):card.id==='card-next'?(stacked?2:1):0);
     const r=card.getBoundingClientRect();return {index:currentTrackIndex+slot,x:r.x+r.width/2,width:r.width};
    });
    return {frames,settled};
   })()`);
   assert(animation.frames.length>3,'Button change must animate rather than jump');
   const first=animation.frames[0],mid=animation.frames[Math.floor(animation.frames.length/2)],last=animation.frames.at(-1);
-  for(const initial of first) {
+  if(theme==='modern' && step===1) {
+   const front=first.find(card=>card.index===30);
+   for(const cards of animation.frames) {
+    const current=cards.find(card=>card.index===30);
+    const distance=(front.x-current.x)/(.58*front.width);
+    assert(Math.abs(current.width-front.width*.82**distance)<1,'Modern must shrink continuously along its original path');
+   }
+  }
+  if(theme!=='modern' && step===1) {
+   const front=first.find(card=>card.index===30),next=first.find(card=>card.index===31);
+   assert(animation.frames.some(cards=>{
+    const outgoing=cards.find(card=>card.index===30),incoming=cards.find(card=>card.index===31);
+    return outgoing.x<front.x-front.width*.1&&outgoing.width>front.width*.94&&incoming.width>next.width;
+   }),theme+' must slide the front cover left at full size while enlarging the next');
+  }
+  if(theme==='modern') for(const initial of first) {
    const moved=mid.find(card=>card.index===initial.index);
    assert(Math.sign(moved.x-initial.x)===-Math.sign(step),'Every cover must move in the direction of the song change');
    assert.equal(moved.opacity,1,'Moving covers must remain opaque');
@@ -153,7 +178,7 @@ for (const count of [3,5,7]) {
   for(const card of animation.settled) {
    const previous=last.find(copy=>copy.index===card.index);
    assert(previous,'Destination cover must participate in the animation');
-   assert(Math.abs(previous.x-card.x)<2&&Math.abs(previous.width-card.width)<2,'Cover jumps when animation ends');
+   assert(Math.abs(previous.x-card.x)<2&&Math.abs(previous.width-card.width)<2,'Cover jumps when animation ends '+JSON.stringify({previous,card,theme,count,step}));
   }
  }
 }
@@ -172,7 +197,7 @@ assert.equal(await run('currentTrackIndex'),33,'Rapid changes must keep the late
 assert.equal(await run('document.querySelectorAll(".album-swipe-layer").length'),0,'Rapid changes must clean up animation');
 assert(await run('document.getElementById("img-current").src===playlist[33].coverUrl'),'An old animation must not restore stale artwork');
 await run('setModernCoverCount(999);playTrack(30,true)');
-console.log('PASS synchronized Modern button animations with 3/5/7 covers, forward/backward/jumps, final geometry and rapid changes');
+console.log('PASS Classic, Z1, Media Go and Modern (3/5/7 covers) button animations, forward/backward/jumps, final geometry and rapid changes');
 await drag(-75);assert.equal(await run('currentTrackIndex'),31,'Expanded Modern swipe must advance once');
 await drag(75);assert.equal(await run('currentTrackIndex'),30,'Expanded Modern swipe must go back');
 const target=await run('currentTrackIndex+Number(document.querySelector(".modern-extra").dataset.modernSlot)');
@@ -187,7 +212,7 @@ await run(`playlist=${JSON.stringify(originalQueue)};setPlayingTheme('modern');s
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 await wait(700);
 console.log('PASS Modern count minimum/maximum, steps of two, geometry, resize persistence, expanded swipes, clicks and theme isolation');
-for(const theme of ['modern','classic','z1']) {
+for(const theme of ['modern','classic','mediago','z1']) {
  await run(`setPlayingTheme('${theme}');playTrack(0)`);await wait(700);
  await drag(-110,0,{verifyMotion:true});
  assert.equal(await run('currentTrackIndex'),1,theme+' left swipe must advance exactly once');
@@ -228,4 +253,34 @@ await run("document.getElementById('view-lyrics').classList.add('active')");
 await drag(-110);assert.equal(await run('currentTrackIndex'),0,'Lyrics gesture changed songs');
 await run("document.getElementById('view-lyrics').classList.remove('active')");
 console.log('PASS queue boundaries, repeat and lyrics isolation');
+if(!fileMode) {
+ for(const theme of ['modern','classic','z1','mediago','music','ericsony','walkmanhires','ps3']) {
+  const state=await run(`(async()=>{
+   setPlayingTheme('${theme}');
+   playlist[1]={...playlist[1],coverUrl:location.origin+'/slow-cover.svg?${theme}'};
+   playTrack(0,true);
+   const row=document.querySelector('#queue-list-container .queue-item');
+   const cover=document.getElementById('${theme}'==='ps3'?'ps3-player-cover':'img-current');
+   const ready=async index=>{
+    const url=new URL(playlist[index].coverUrl,document.baseURI).href;
+    for(let i=0;i<150;i++){
+     if(cover.currentSrc===url&&cover.complete&&cover.naturalWidth&&!cover.style.opacity)return true;
+     await new Promise(resolve=>setTimeout(resolve,20));
+    }
+    return false;
+   };
+   if(!await ready(0))throw Error('${theme} initial artwork unavailable');
+   playTrack(1);
+   const active=row===document.querySelector('#queue-list-container .queue-item')&&row.nextElementSibling.classList.contains('active');
+   const visible=img=>img.naturalWidth>0||getComputedStyle(img).backgroundImage!=='none';
+   const incoming=document.querySelector('.swipe-card[data-track-index="1"] img')||cover;
+   const preview=visible(incoming);
+   await new Promise(resolve=>setTimeout(resolve,560));
+   const pending=visible(cover)&&(incoming===cover||cover.parentElement.style.backgroundImage.includes('default-album-cover-small'));
+   return {active,preview,pending,loaded:await ready(1)};
+  })()`);
+  assert.deepEqual(state,{active:true,preview:true,pending:true,loaded:true},theme+' must retain artwork and queue rows while loading');
+ }
+ console.log('PASS slow artwork, final cover and queue reuse in all eight themes');
+}
 ws.close();}finally{chrome?.kill();server.close();}})().catch(e=>{console.error(e);process.exitCode=1});
