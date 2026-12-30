@@ -6,6 +6,7 @@ const librarySplit = (() => {
   const view = document.getElementById('view-music')
   const left = document.getElementById('category-view')
   const right = document.getElementById('list-view')
+  const mini = document.getElementById('z1-mini-player')
   const favorites = document.getElementById('fav-view')
   const cards = [...document.querySelectorAll('#home-grid [data-category], #sensme-home')]
   const title = document.getElementById('selected-category-title')
@@ -77,6 +78,9 @@ const librarySplit = (() => {
       else card.removeAttribute('aria-current')
     }
     if (resized) {
+      // Dock the existing controls outside the scrolling category grid.
+      if (split) view.append(mini)
+      else view.after(mini)
       updateZ1MiniPlayer()
       if (list || favMenu) (split ? pane : view).scrollTop = scroll
       if (split) left.scrollTop = leftScroll

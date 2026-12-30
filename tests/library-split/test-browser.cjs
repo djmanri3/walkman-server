@@ -59,6 +59,16 @@ const layout=()=>run(`(()=>{
  };
 })()`);
 
+const checkDock=async theme=>{
+ const [cat,mini,list,view]=await run(`['category-view','z1-mini-player','list-view','view-music'].map(id=>{
+  const el=document.getElementById(id),r=el.getBoundingClientRect();
+  return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,overflow:el.scrollWidth-el.clientWidth};
+ })`);
+ assert.ok(Math.abs(mini.left-cat.left)<1&&Math.abs(mini.right-cat.right)<1,theme+' mini matches category width');
+ assert.ok(Math.abs(mini.top-cat.bottom)<1&&Math.abs(mini.bottom-view.bottom)<1,theme+' mini below categories');
+ assert.ok(Math.abs(list.bottom-view.bottom)<1&&mini.overflow<=1,theme+' full-height list and controls fit');
+};
+
 const openSection=async theme=>{
  await run(`(async()=>{setPlayingTheme(${JSON.stringify(theme)});switchTab('music');await loadCategory('Songs');return true})()`);
  await settle(500);
@@ -81,6 +91,11 @@ for(const theme of ['ericsony','modern','classic','z1','mediago']){
  assert.ok(state.catRight<=state.listLeft+1,theme+`: sidebar (right ${state.catRight}) must not overlap the list (left ${state.listLeft})`);
  assert.ok(state.catWidth<state.listWidth,theme+': sidebar should be narrower than the list pane');
  assert.deepEqual(state.active,['songs'],theme+': the open category should be the only highlighted card');
+ if(hasMini)await checkDock(theme);
+ assert(await run(`(()=>{
+  const [cat,featured,list]=['category-view','home-featured','list-view'].map(id=>document.getElementById(id).getBoundingClientRect());
+  return Math.abs(cat.top-list.top)<1 && Math.abs(featured.top-list.top)<1;
+ })()`),theme+': visible category and list panels must start at the same height');
  if(theme==='z1')await screenshot('z1-split');
 }
 
@@ -89,6 +104,7 @@ for(const theme of ['ericsony','modern','classic','z1','mediago']){
 await viewport(899,540);
 assert.equal((await layout()).split,false);
 await viewport(900,540);
+await checkDock("mediago");
 assert.equal((await layout()).split,true);
 await viewport(640,960);
 let state=await layout();
@@ -142,6 +158,11 @@ assert.deepEqual(await scroll(),[160,340,0]);
 await run("document.querySelector('#items-container .list-item:not(.list-item-shuffle)').click()");
 await settle(700);
 const playback=()=>run("[audio.paused,audio.currentTime,playlistVersion,currentTrackIndex,document.getElementById('view-music').classList.contains('active')]");
+const inPlayer=()=>run("document.getElementById('view-playing').classList.contains('active') && !document.getElementById('view-music').classList.contains('active')");
+assert(await inPlayer(),'Selecting a song opens Playing in split mode');
+await run("switchTab('music')");
+await settle();
+assert.deepEqual(await scroll(),[160,340,0]);
 const playing=await playback();
 assert.equal(playing[0],false);assert.equal(playing[4],true);
 await viewport(780,1040);
@@ -162,6 +183,11 @@ await viewport(1280,800);
 assert.deepEqual(await detail(),selected);
 await run("setFeaturedZoom(100)");
 await screenshot('album-detail');
+await run("document.querySelector('#items-container .list-item:not(.list-item-shuffle)').click()");
+assert(await inPlayer(),'Selecting a track from an album opens Playing');
+await run("switchTab('music')");
+await settle();
+assert.deepEqual(await detail(),selected);
 await run("backToCategories()");
 await settle();
 assert.deepEqual((await layout()).active,['albums']);

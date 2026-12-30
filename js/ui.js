@@ -1094,12 +1094,11 @@
 
         div.onclick = () => {
           if (category === 'Songs') {
-            playTrackList(items, index);
             if (librarySplit.enabled) {
               container.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
               div.setAttribute('aria-current', 'true');
-              div.scrollIntoView({ block: 'nearest' });
             }
+            playTrackList(items, index);
           } else {
             const kindMap = { 'Albums': 'MusicAlbum', 'Artists': 'MusicArtist', 'Playlists': 'Playlist' };
             loadSubItems(item.Id, item.Name, kindMap[category]);
@@ -1266,8 +1265,7 @@
       refreshCarouselImages();
       playTrack(index);
       saveQueue();
-      if (librarySplit.enabled) updateZ1MiniPlayer();
-      else switchTab('playing');
+      switchTab('playing');
     }
 
     function renderTrackList(tracks) {

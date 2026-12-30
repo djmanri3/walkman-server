@@ -5,7 +5,7 @@ body.music-split-open #view-music.active {
   display: grid;
   grid-template-columns: var(--pane-columns);
   grid-template-rows: minmax(0, 1fr);
-  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--pane-space) 0 env(safe-area-inset-bottom, 0px);
   min-height: 0;
   overflow: hidden;
 }
@@ -17,7 +17,7 @@ body.music-split-open #list-view {
   overscroll-behavior: contain;
   padding: var(--pane-space);
 }
-body.music-split-open #view-music #category-view { display: block !important; padding-right: 8px; }
+body.music-split-open #view-music #category-view { display: block !important; padding-top: 0; padding-right: 8px; }
 body.music-split-open #view-music #category-view > #fav-view { display: none !important; }
 body.music-split-open #view-music > #fav-view {
   grid-area: 1 / 2; overflow-y: auto; min-width: 0; padding: var(--pane-space);
@@ -130,7 +130,17 @@ body.music-split-open #category-view :is(.featured-slide-title, .featured-slide-
   max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 body.music-split-open #home-grid .grid-card:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+body.music-split-open.z1-has-mini #view-music.active {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-bottom: 0;
+}
+body.music-split-open.z1-has-mini #view-music > :is(#list-view, #fav-view) {
+  grid-area: 1 / 2 / -1 / 3;
+  padding-bottom: calc(var(--pane-space) + env(safe-area-inset-bottom, 0px));
+}
 body.music-split-open #z1-mini-player:not([hidden]) {
+  grid-area: 2 / 1;
+  min-width: 0;
   --z1-mini-height: 64px;
   display: flex;
   position: relative;
@@ -142,5 +152,6 @@ body.music-split-open #z1-mini-player:not([hidden]) {
 }
 body.music-split-open #z1-mini-title { font-size: 17px; }
 body.music-split-open #z1-mini-artist { font-size: 14px; }
+body.music-split-open .z1-mini-controls { padding-inline: clamp(8px, 1vw, 18px); gap: clamp(8px, 1.2vw, 20px); }
 body.music-split-open .z1-mini-controls button { width: 38px; height: 38px; }
 body.music-split-open .z1-mini-controls .z1-mini-play { width: 46px; height: 46px; }
