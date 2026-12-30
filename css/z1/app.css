@@ -95,7 +95,7 @@ body[data-theme="z1"] .z1-mini-player:not([hidden]) { display: flex; position: f
 .z1-mini-controls { display: flex; gap: 28px; align-items: center; padding: 0 24px; }
 .z1-mini-controls button { display: flex; justify-content: center; align-items: center; border: 2px solid white; border-radius: 50%; width: 44px; height: 44px; }
 .z1-mini-controls .z1-mini-play { width: 56px; height: 56px; }
-.z1-mini-play span { font-size: 38px; }
+.z1-mini-play span { font-size: 30px; }
 @media (min-width: 800px) {
   body[data-theme="z1"] #list-view .menu-header { font-size: 24px; }
   body[data-theme="z1"] #list-view .list-item { min-height: 64px; padding: 8px; gap: 12px; }
