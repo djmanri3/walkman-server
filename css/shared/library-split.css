@@ -51,7 +51,7 @@ body.music-split-open #home-grid .grid-card-title {
 body.music-split-open #home-grid .grid-card-content { padding-inline: 0; }
 body.music-split-open #view-music #home-grid .grid-card::after { font-size: 16px; bottom: 6px; right: 6px; }
 body[data-theme=z1].music-split-open #home-grid .grid-card-title { font-weight: 400; }
-body.music-split-open #sensme-home {
+body.music-split-open #sensme-home:not(.grid-card) {
   grid-column: auto;
   aspect-ratio: 1;
   align-items: flex-end;
@@ -62,7 +62,7 @@ body.music-split-open #sensme-home {
   font-size: clamp(14px, 1.15vw, 19px);
   background-image: linear-gradient(transparent 35%, #000d), url('../../images/sensme/portal_nav_item_sensme.jpg');
 }
-body.music-split-open #sensme-home span { display: none; }
+body.music-split-open #sensme-home > [aria-hidden] { display: none; }
 .music-split-active {
   outline: 2px solid color-mix(in srgb, var(--accent-color) 75%, white);
   outline-offset: -2px;

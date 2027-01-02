@@ -45,7 +45,7 @@ To build and run the current checkout (including changes not yet published to GH
 
 ```sh
 docker build -t walkman-server:local .
-docker run -d --name walkman-server --restart unless-stopped -p 8081:80 walkman-server:local
+docker run -d --name walkman-server --restart unless-stopped -p 8081:80 -v walkman-data:/var/cache/walkman walkman-server:local
 ```
 
 Open <http://localhost:8081>. The existing Compose file uses the artwork service once the updated image has been built and published.
@@ -56,7 +56,10 @@ Open **My music → SensMe™** or **Settings → SensMe™**. In the Music them
 
 The classifier from `walkman-z1-web/channels.js` uses energy, brightness, dynamics and attacks in 50 ms windows at 12 kHz. A track can belong to several of the eight mood channels. A ninth channel combines moods according to local time. This is a heuristic and can differ from Sony’s classification.
 
-Analysis is optional and runs in the browser, one track at a time. For Emby, Jellyfin and Plex it downloads each pending track from your server, so check your data connection first. Stop or close the panel to interrupt analysis. Completed results are stored in IndexedDB when available. Local folders must still be selected again after reload. Clearing the app cache also removes the classifications.
+Analysis is optional and runs in the browser, one track at a time. For Emby, Jellyfin and Plex it downloads each pending track from your server, so check your data connection first. Use Stop to interrupt analysis. Local folders must still be selected again after reload.
+
+- **Self-hosted** installations use the Walkman Python service (`POST /api/sensme`). It saves hashed track identifiers and channel labels in SQLite. Devices using the same Walkman instance can reuse results for matching tracks. On first access, missing results are imported from older IndexedDB caches when the browser supports database discovery. The Compose volume `walkman-data` preserves results across container replacements. Clearing browser data leaves the server copy intact. The API is shared and has no separate login, so restrict access to trusted users.
+- **GitHub Pages** builds use IndexedDB on each client, including on custom domains. Clearing the app cache removes those classifications.
 
 Silent tracks and files over 100 MiB are skipped. Unsupported codecs, network errors and server restrictions can leave tracks pending for retry. The analyzer does not upload audio or save downloaded songs for offline playback.
 

@@ -1,6 +1,7 @@
 // The same tiles serve the single-pane library and the split sidebar.
 const homeGrid = (() => {
   const grid = document.getElementById('home-grid')
+  const sensme = document.getElementById('sensme-home')
   const originals = [...grid.children]
   const pin = document.getElementById('home-pin')
   const themes = new Set(['ericsony', 'modern', 'classic', 'z1'])
@@ -107,6 +108,7 @@ const homeGrid = (() => {
     const key = enabled() ? 'walkman_home_grid:' + musicLibrarySource() : null
     if (storageKey !== key || lastTheme !== document.body.dataset.theme) {
       lastTheme = document.body.dataset.theme
+      sensme.classList.toggle('grid-card', ['classic', 'modern', 'ericsony'].includes(lastTheme))
       cancel()
       storageKey = key
       let data

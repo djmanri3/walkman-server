@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local animated artwork lookup and optional static web server; standard library only."""
+"""Local SensMe storage, animated artwork lookup and optional static web server; standard library only."""
 import argparse
 import concurrent.futures
 import html.parser
@@ -141,11 +141,39 @@ def lookup(artist, album, load=load_text):
     return {'status': 'missing', 'url': ''}
 
 
+SENSME_CHANNELS = {'energetic', 'relax', 'upbeat', 'mellow', 'lounge', 'emotional', 'dance', 'extreme'}
+
+
+def sensme(path, payload):
+    if not isinstance(payload, dict) or set(payload) not in ({'keys'}, {'entries'}):
+        raise ValueError
+    writing = 'entries' in payload
+    keys = payload['entries'] if writing else payload['keys']
+    if not isinstance(keys, dict if writing else list) or not 1 <= len(keys) <= 250:
+        raise ValueError
+    if any(not isinstance(key, str) or not re.fullmatch('[a-f0-9]{64}', key) for key in keys):
+        raise ValueError
+    with sqlite3.connect(path, timeout=10) as db:
+        if writing:
+            for tags in keys.values():
+                if (not isinstance(tags, list) or len(tags) > len(SENSME_CHANNELS)
+                        or any(not isinstance(tag, str) or tag not in SENSME_CHANNELS for tag in tags)
+                        or len(set(tags)) != len(tags)):
+                    raise ValueError
+            db.executemany('INSERT OR REPLACE INTO sensme VALUES (?, ?)',
+                           [(key, json.dumps(tags)) for key, tags in keys.items()])
+            return {'saved': len(keys)}
+        placeholders = ','.join('?' for _ in keys)
+        rows = db.execute(f'SELECT key, tags FROM sensme WHERE key IN ({placeholders})', keys)
+        return {key: json.loads(tags) for key, tags in rows}
+
+
 class ArtworkService:
     def __init__(self, path, search=lookup):
         self.path, self.search = str(path), search
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.path) as db:
+            db.execute('CREATE TABLE IF NOT EXISTS sensme (key TEXT PRIMARY KEY, tags TEXT NOT NULL)')
             db.execute('CREATE TABLE IF NOT EXISTS artwork (key TEXT PRIMARY KEY, result TEXT NOT NULL, checked REAL NOT NULL)')
         self.lock = threading.Lock()
         self.pending = {}
@@ -216,6 +244,26 @@ def handler(service, root=ROOT, api_only=False):
                 self.send_header('Vary', 'Origin')
             self.end_headers()
             self.wfile.write(body)
+
+        def do_POST(self):
+            if urllib.parse.urlsplit(self.path).path != '/api/sensme':
+                return self.respond(404, {'error': 'Not found'})
+            origin = self.headers.get('Origin')
+            host = self.headers.get('Host', '')
+            if origin and origin not in ('http://' + host, 'https://' + host):
+                return self.respond(403, {'error': 'Origin not allowed'})
+            if self.headers.get_content_type() != 'application/json':
+                return self.respond(415, {'error': 'Expected JSON'})
+            try:
+                size = int(self.headers.get('Content-Length', 0))
+                if not 0 < size <= 65536:
+                    return self.respond(413, {'error': 'Invalid request size'})
+                data = sensme(service.path, json.loads(self.rfile.read(size)))
+            except (ValueError, RecursionError):
+                return self.respond(400, {'error': 'Invalid SensMe data'})
+            except sqlite3.Error:
+                return self.respond(503, {'error': 'SensMe storage unavailable'})
+            return self.respond(200, data)
 
         def do_GET(self):
             parsed = urllib.parse.urlsplit(self.path)

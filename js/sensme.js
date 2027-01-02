@@ -109,21 +109,68 @@ const SensMe = (() => {
     })
   }
 
+  // The Pages build sets this flag even when published on a custom domain.
+  const clientStorage = window.WALKMAN_CONFIG?.sensmeStorage === 'client' || location.hostname.endsWith('.github.io')
+
+  async function serverCache(payload) {
+    const response = await fetch('./api/sensme', {
+      method: 'POST', cache: 'no-store', mode: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(15000)
+    })
+    if (!response.ok) throw new Error('SensMe HTTP ' + response.status)
+    return response.json()
+  }
+
+  async function openCache() {
+    // On server deployments only open a pre-existing database for migration.
+    if (!clientStorage) {
+      const databases = await indexedDB.databases?.()
+      if (!databases?.some(db => db.name === 'walkman-sensme')) return
+    }
+    const request = indexedDB.open('walkman-sensme', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('channels')
+    const db = await result(request)
+    db.onversionchange = () => db.close()
+    return db
+  }
+
   async function restore(session) {
+    let db
     try {
-      const request = indexedDB.open('walkman-sensme', 1)
-      request.onupgradeneeded = () => request.result.createObjectStore('channels')
-      const db = await result(request)
-      if (session !== active) return db.close()
-      session.db = db
-      db.onversionchange = () => db.close()
+      db = await openCache()
+    } catch { /* IndexedDB may be disabled in private browsing. */ }
+    if (session !== active) return db?.close()
+    if (clientStorage) session.db = db
+    try {
       for (let i = 0; i < session.rows.length && active === session; i += 250) {
+        const batch = session.rows.slice(i, i + 250)
+        if (!clientStorage) {
+          // Keep file paths and media server identifiers out of the API.
+          for (const row of batch) row.id = sha256(JSON.stringify(row.key))
+          const saved = await serverCache({ keys: batch.map(row => row.id) })
+          for (const row of batch) row.tags = saved[row.id]
+        }
+        if (!db) continue
         const store = db.transaction('channels').objectStore('channels')
-        await Promise.all(session.rows.slice(i, i + 250).map(async row => {
+        const entries = {}
+        await Promise.all(batch.filter(row => !row.tags).map(async row => {
           row.tags = await result(store.get(row.key))
+          if (!clientStorage && row.tags) entries[row.id] = row.tags
         }))
+        if (Object.keys(entries).length) await serverCache({ entries })
       }
-    } catch { /* Storage is optional in private browsing and WebViews. */ }
+    } finally {
+      if (!clientStorage) db?.close()
+    }
+  }
+
+  async function save(session, row, tags) {
+    if (!clientStorage) return serverCache({ entries: { [row.id]: tags } })
+    try {
+      const store = session.db?.transaction('channels', 'readwrite').objectStore('channels')
+      if (store) await result(store.put(tags, row.key))
+    } catch { /* Keep in-memory results if browser storage is full. */ }
   }
 
   async function audioFile(track, signal) {
@@ -330,12 +377,15 @@ const SensMe = (() => {
         const file = await audioFile(row.track, controller.signal)
         const tags = file ? await classify(file) : []
         if (controller.signal.aborted) break
+        try {
+          await save(session, row, tags)
+        } catch {
+          // Stop downloading tracks while the server cannot save results.
+          row.failed = true
+          break
+        }
         row.tags = tags
         row.failed = false
-        try {
-          const store = session.db?.transaction('channels', 'readwrite').objectStore('channels')
-          if (store) await result(store.put(tags, row.key))
-        } catch { /* Continue with in-memory results if storage is full. */ }
       } catch {
         if (controller.signal.aborted) break
         row.failed = true // Allow a retry after network or decoding errors.
@@ -347,7 +397,7 @@ const SensMe = (() => {
   }
 
   async function open() {
-    if (active?.rows && active.source === libraryMediaSource()) {
+    if (active?.ready && active.source === libraryMediaSource()) {
       // Re-entering keeps the session; a background analysis may still be running.
       beginMusicLibraryRequest('sensme:channels')
       currentCategory = 'SensMe'
@@ -387,9 +437,11 @@ const SensMe = (() => {
       if (session !== active || !attached(session)) return
       session.rows = data.Items.map(track => ({ track, key: cacheKey(track) }))
       await restore(session)
+      session.ready = true
       if (attached(session)) showChannels()
     } catch {
       if (session !== active || !attached(session)) return
+      session.db?.close()
       status.textContent = labels.error
       actionLabel.textContent = labels.retry
       progress.hidden = true

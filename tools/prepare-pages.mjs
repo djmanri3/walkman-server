@@ -13,7 +13,7 @@ await mkdir(output,{recursive:true});
 if((await readdir(output)).length)throw new Error('The Pages output directory must be empty. Choose a new --out directory.');
 const assets=['index.html','manifest.json','version.json','sw.js','css','js','vendor','sounds','icons','images','backgrounds','artwork'];
 for(const asset of assets)await cp(resolve(root,asset),resolve(output,asset),{recursive:true});
-const config={language:'English',serverType:'Emby',serverUrl:''};
+const config={language:'English',serverType:'Emby',serverUrl:'',sensmeStorage:'client'};
 await writeFile(resolve(output,'config.js'),'// Public configuration generated for GitHub Pages.\nwindow.WALKMAN_CONFIG = '+JSON.stringify(config,null,2)+';\n');
 await writeFile(resolve(output,'.nojekyll'),'');
 console.log('Pages artifact generated.');

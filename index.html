@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>WALKMAN</title>
   <meta name="walkman-version" content="5.1">
-  <meta name="walkman-cache-version" content="walkman-v191">
+  <meta name="walkman-cache-version" content="walkman-v193">
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
@@ -1091,7 +1091,10 @@
             <div class="grid-card-sub" id="count-favorites">--</div>
           </div>
         </div>
-        <button id="sensme-home" type="button" onclick="loadCategory('SensMe')">SensMe™<span aria-hidden="true">›</span></button>
+        <button id="sensme-home" data-category="sensme" type="button" onclick="loadCategory('SensMe')">
+          <span class="grid-card-content grid-card-title">SensMe™</span>
+          <span aria-hidden="true">›</span>
+        </button>
       </div>
 
       <!-- SUBMENÚ DE FAVORITOS: Álbumes favoritos / Canciones favoritas -->
@@ -1408,6 +1411,7 @@
   <script src="js/queue.js"></script>
   <script src="js/favorites.js"></script>
   <script src="js/ui.js"></script>
+  <script src="vendor/js-sha256/sha256.min.js"></script>
   <script src="js/sensme.js"></script>
   <script src="js/folders.js"></script>
   <script src="js/home-grid.js"></script>

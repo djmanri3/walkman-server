@@ -1,4 +1,16 @@
-#sensme-home {
+#sensme-home.grid-card {
+  --music-preview-image: url('../../images/sensme/portal_nav_item_sensme.jpg');
+  --music-preview-icon: 'graphic_eq';
+  background: var(--music-preview-image) center / cover;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+body[data-theme="ericsony"] #sensme-home { border: 0; }
+#sensme-home.grid-card > [aria-hidden] { display: none; }
+#sensme-home:not(.grid-card) .grid-card-title { font: inherit; padding: 0; }
+
+#sensme-home:not(.grid-card) {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
